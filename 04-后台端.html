@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>仁安中医 · 后台管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #6d28d9;
+    --primary-dark: #4c1d95;
+    --primary-deeper: #2e1065;
+    --primary-light: #ede9fe;
+    --primary-mid: #a78bfa;
+    --primary-glow: rgba(109,42,217,0.10);
+    --primary-glow-strong: rgba(109,42,217,0.20);
+    --bg: #f5f4f7;
+    --card: rgba(255,255,255,0.92);
+    --text: #1e1b2e;
+    --text-secondary: #7c7894;
+    --border: #e2dff0;
+    --border-light: #f0eef6;
+    --shadow-sm: 0 1px 3px rgba(30,27,46,0.04);
+    --shadow: 0 2px 12px rgba(30,27,46,0.06);
+    --shadow-lg: 0 8px 32px rgba(30,27,46,0.10);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+    --font-serif: 'Noto Serif SC', 'Songti SC', serif;
+    --font-sans: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(109,42,217,0.04) 1px, transparent 0);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .app { max-width: 1280px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; }
+
+  /* ====== Top Ornament ====== */
+  .top-ornament {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--primary), var(--primary-mid), var(--primary), transparent);
+    position: relative;
+    overflow: hidden;
+  }
+  .top-ornament::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0% { transform: translateX(-100%) } 100% { transform: translateX(100%) } }
+
+  /* ====== Status Bar ====== */
+  .status-bar {
+    padding: 6px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-light);
+    letter-spacing: 0.3px;
+  }
+  .status-bar .status-indicators { display: flex; align-items: center; gap: 12px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .status-dot.green { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+
+  /* ====== Header ====== */
+  .header {
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, var(--primary-deeper) 0%, var(--primary-dark) 50%, var(--primary) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.035'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -60%;
+    right: -10%;
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(circle, rgba(167,139,250,0.10) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    position: relative;
+    letter-spacing: 0.5px;
+    font-family: var(--font-serif);
+  }
+  .header .back {
+    font-size: 26px;
+    cursor: pointer;
+    padding: 2px 8px 2px 4px;
+    color: rgba(255,255,255,0.8);
+    position: relative;
+    transition: all var(--transition);
+    line-height: 1;
+    border-radius: 6px;
+  }
+  .header .back:hover { color: #fff; background: rgba(255,255,255,0.10); }
+  .header .back:active { transform: scale(0.92); }
+  .header .user-badge {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    padding: 5px 16px 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.95);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(4px);
+    position: relative;
+  }
+
+  /* ====== Pages ====== */
+  .page { display: none; padding: 20px 28px; padding-bottom: 80px; animation: pageIn 0.35s ease; }
+  .page.active { display: block; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ====== Cards ====== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    transition: box-shadow var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+  .card-header {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+  .card-header .icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    background: linear-gradient(135deg, var(--primary-light), #f5f3ff);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(109,42,217,0.08);
+  }
+  .card-header .badge-count {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--border-light);
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+
+  /* ====== Fields ====== */
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    outline: none;
+    transition: all var(--transition);
+    background: #faf9fc;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+
+  /* ====== Buttons ====== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(109,42,217,0.30);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(109,42,217,0.40); }
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+  }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-success {
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #fff;
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: #fff;
+  }
+  .btn-sm { padding: 8px 16px; font-size: 13px; width: auto; }
+  .btn-block { width: 100%; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--primary);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .btn-ghost:hover { background: var(--primary-light); border-radius: var(--radius-sm); }
+
+  /* ====== Segmented Tabs ====== */
+  .segmented {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background: #eeecf3;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .segmented .seg {
+    flex: 1;
+    min-width: 80px;
+    padding: 9px 14px;
+    text-align: center;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+  }
+  .segmented .seg.active {
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 2px 10px rgba(30,27,46,0.08);
+  }
+  .segmented .seg:hover:not(.active) { color: var(--text); }
+
+  /* ====== Search ====== */
+  .search { position: relative; margin-bottom: 14px; }
+  .search input {
+    width: 100%;
+    padding: 10px 14px 10px 40px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    outline: none;
+    transition: all var(--transition);
+    background: #faf9fc;
+    font-family: inherit;
+  }
+  .search input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+  .search .s-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #c5c0d6;
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  /* ====== Tables ====== */
+  .table-wrap { overflow-x: auto; }
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+  }
+  .table thead th {
+    padding: 11px 10px 9px;
+    text-align: left;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border);
+    background: #faf9fc;
+    position: sticky;
+    top: 0;
+  }
+  .table thead th:first-child { border-radius: 6px 0 0 0; }
+  .table thead th:last-child { border-radius: 0 6px 0 0; }
+  .table tbody tr td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border-light);
+    transition: background var(--transition);
+    vertical-align: middle;
+  }
+  .table tbody tr:nth-child(even) td { background: rgba(245,244,247,0.5); }
+  .table tbody tr:hover td { background: var(--primary-light); }
+  .table tbody tr:last-child td:first-child { border-radius: 0 0 0 6px; }
+  .table tbody tr:last-child td:last-child { border-radius: 0 0 6px 0; }
+  .table tbody tr:last-child td { border-bottom: none; }
+
+  /* ====== Tags ====== */
+  .tag {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+  }
+  .tag.green { background: #d1fae5; color: #065f46; }
+  .tag.purple { background: var(--primary-light); color: var(--primary-dark); }
+  .tag.orange { background: #fef3c7; color: #92400e; }
+  .tag.red { background: #fee2e2; color: #991b1b; }
+  .tag.blue { background: #dbeafe; color: #1e40af; }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.gray { background: #f3f4f6; color: #4b5563; }
+
+  /* ====== Toggle Switch ====== */
+  .switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .sl {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #d4d0dc;
+    border-radius: 26px;
+    transition: all 0.3s ease;
+  }
+  .switch .sl::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    left: 2px;
+    bottom: 2px;
+    background: #fff;
+    border-radius: 50%;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .switch input:checked + .sl { background: linear-gradient(135deg, var(--primary), var(--primary-mid)); }
+  .switch input:checked + .sl::before { transform: translateX(20px); }
+
+  /* ====== Config Items ====== */
+  .config-group { margin-bottom: 6px; }
+  .config-group:last-child { margin-bottom: 0; }
+  .config-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-light);
+    gap: 12px;
+  }
+  .config-item:last-child { border-bottom: none; }
+  .config-item .ci h4 { font-size: 14px; font-weight: 600; color: var(--text); }
+  .config-item .ci p { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+  .config-item .ci { flex: 1; min-width: 0; }
+
+  /* ====== Stat Grid ====== */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .stat-card {
+    text-align: center;
+    padding: 22px 12px 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+    border-radius: var(--radius);
+    border: 1px solid var(--border-light);
+    backdrop-filter: blur(4px);
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-mid));
+    border-radius: 0 0 4px 4px;
+  }
+  .stat-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+  .stat-card .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+    font-family: var(--font-serif);
+    line-height: 1.2;
+  }
+  .stat-card .lbl {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* ====== Bottom Tabbar ====== */
+  .tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 1280px;
+    width: 100%;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: flex;
+    border-top: 1px solid var(--border);
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    box-shadow: 0 -2px 20px rgba(30,27,46,0.06);
+  }
+  .tabbar .tab {
+    flex: 1;
+    padding: 8px 0 6px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+    user-select: none;
+  }
+  .tabbar .tab:hover { color: var(--text); }
+  .tabbar .tab.active { color: var(--primary); }
+  .tabbar .tab.active::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-mid));
+    border-radius: 0 0 4px 4px;
+  }
+  .tabbar .tab .ti {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 2px;
+    line-height: 1.2;
+  }
+
+  /* ====== Utility ====== */
+  .row-flex { display: flex; gap: 10px; align-items: center; }
+  .link { color: var(--primary); font-size: 12px; cursor: pointer; font-weight: 500; }
+  .link:hover { text-decoration: underline; }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mb-8 { margin-bottom: 8px; }
+  .mb-12 { margin-bottom: 12px; }
+  .flex-1 { flex: 1; }
+  .text-right { text-align: right; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d4d0dc; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #b8b2c4; }
+
+  /* ====== Toast ====== */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--text);
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    z-index: 300;
+    transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ====== Skeleton ====== */
+  .skeleton {
+    background: linear-gradient(90deg, #eeecf3 25%, #f8f7fa 50%, #eeecf3 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+    border-radius: 6px;
+  }
+  @keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .skeleton-row { height: 44px; margin-bottom: 10px; border-radius: 6px; }
+  .skeleton-row:last-child { margin-bottom: 0; }
+  .skeleton-pulse { animation: skeleton-pulse 2s ease-in-out infinite; }
+  @keyframes skeleton-pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  /* ====== Empty / Error States ====== */
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-state .e-icon { font-size: 44px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+  .error-state { text-align: center; padding: 40px 20px; }
+  .error-state .e-icon { font-size: 44px; margin-bottom: 12px; }
+  .error-state h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .error-state p { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+
+  /* ====== Network Banner ====== */
+  .network-banner {
+    display: none;
+    padding: 10px 24px;
+    background: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    font-size: 13px;
+    color: #92400e;
+    align-items: center;
+    gap: 10px;
+  }
+  .network-banner.show { display: flex; }
+  .network-banner .nb-btn {
+    margin-left: auto;
+    padding: 5px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #92400e;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity var(--transition);
+  }
+  .network-banner .nb-btn:hover { opacity: 0.85; }
+
+  /* ====== Confirm Modal ====== */
+  .confirm-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(30,27,46,0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+  }
+  .confirm-overlay.active { display: flex; }
+  .confirm-box {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    width: 92%;
+    max-width: 400px;
+    box-shadow: 0 24px 64px rgba(30,27,46,0.20);
+    animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .confirm-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-mid));
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.92) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .confirm-box .modal-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+    background: #fef3c7;
+  }
+  .confirm-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .confirm-box p { font-size: 14px; color: var(--text-secondary); margin-bottom: 22px; line-height: 1.6; }
+  .confirm-box .actions { display: flex; gap: 12px; }
+  .confirm-box .actions .btn { flex: 1; }
+
+  /* ====== Charts ====== */
+  .chart-bar-wrap { margin: 12px 0 4px; }
+  .chart-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .chart-bar-item:last-child { margin-bottom: 0; }
+  .chart-bar-item .c-label {
+    width: 70px;
+    color: var(--text);
+    font-weight: 500;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  .chart-bar-item .c-bar {
+    flex: 1;
+    height: 22px;
+    background: #eeecf3;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .chart-bar-item .c-bar .c-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-mid));
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .chart-bar-item .c-bar .c-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.25), transparent);
+    border-radius: 6px 6px 0 0;
+  }
+  .chart-bar-item .c-val {
+    width: 50px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--text);
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* ====== Drug Status Colors ====== */
+  .stock-normal { color: #065f46; font-weight: 600; }
+  .stock-warning { color: #92400e; font-weight: 600; }
+  .stock-danger { color: #991b1b; font-weight: 700; }
+
+  /* ====== Drug Disease Cards ====== */
+  .disease-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-light);
+    gap: 12px;
+  }
+  .disease-item:last-child { border-bottom: none; }
+  .disease-item .di-name { font-weight: 600; font-size: 14px; min-width: 90px; color: var(--text); }
+  .disease-item .di-drugs { font-size: 13px; color: var(--text-secondary); flex: 1; line-height: 1.5; }
+  .disease-item .di-action { font-size: 12px; color: var(--primary); cursor: pointer; font-weight: 500; flex-shrink: 0; }
+  .disease-item .di-action:hover { text-decoration: underline; }
+
+  /* ====== Log Role Tags ====== */
+  .role-tag {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .role-tag.admin { background: #e0e7ff; color: #3730a3; }
+  .role-tag.pharmacist { background: #fef3c7; color: #92400e; }
+  .role-tag.doctor { background: #d1fae5; color: #065f46; }
+
+  /* ====== Alert Items ====== */
+  .alert-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-light);
+    gap: 12px;
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-item .ai-info { flex: 1; }
+  .alert-item .ai-info h4 { font-size: 14px; font-weight: 600; color: var(--text); }
+  .alert-item .ai-info p { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+  /* ====== Select Inline ====== */
+  .select-inline {
+    padding: 7px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    outline: none;
+    background: #faf9fc;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .select-inline:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+  /* ====== Login Page ====== */
+  .login-brand {
+    padding: 48px 0 28px;
+    text-align: center;
+    position: relative;
+  }
+  .login-brand .logo-mark {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 34px;
+    box-shadow: 0 8px 24px rgba(109,42,217,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .login-brand .logo-mark::after {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -30%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(255,255,255,0.20), transparent);
+    border-radius: 50%;
+  }
+  .login-brand h2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    letter-spacing: 2px;
+    font-family: var(--font-serif);
+  }
+  .login-brand p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+  .login-brand .brand-line {
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-mid));
+    border-radius: 4px;
+    margin: 14px auto 0;
+  }
+
+  /* ====== Responsive ====== */
+  @media (max-width: 800px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .page { padding: 16px 16px 80px; }
+    .header { padding: 14px 16px; }
+    .status-bar { padding: 6px 16px; }
+    .card { padding: 16px; }
+    .app { max-width: 100%; }
+    .tabbar { max-width: 100%; }
+    .login-brand h2 { font-size: 22px; }
+    .stat-card .num { font-size: 24px; }
+    .chart-bar-item { flex-wrap: wrap; }
+    .chart-bar-item .c-label { width: 60px; font-size: 12px; }
+    .stock-normal, .stock-warning, .stock-danger { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-ornament"></div>
+  <div class="status-bar">
+    <span class="time" id="clock">09:30</span>
+    <span class="status-indicators">
+      <span class="status-dot green"></span>
+      <span style="font-size:11px;opacity:0.7;">系统运行中</span>
+    </span>
+  </div>
+
+  <!-- Network Error Banner -->
+  <div class="network-banner" id="networkBanner">
+    <span>&#9888;&#65039; 网络连接异常</span>
+    <button class="nb-btn" onclick="checkNetwork()">重试</button>
+  </div>
+
+  <!-- ====== Login ====== -->
+  <div class="page active" id="login">
+    <div class="login-brand">
+      <div class="logo-mark">&#x2696;&#xFE0F;</div>
+      <h2>后台管理</h2>
+      <p>仁安中医诊所</p>
+      <div class="brand-line"></div>
+    </div>
+    <div class="card" style="max-width:420px;margin:0 auto;">
+      <div class="field">
+        <label>管理员账号</label>
+        <input placeholder="请输入账号" value="admin">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" value="&middot;&middot;&middot;&middot;&middot;&middot;">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="go('users')">登 录</button>
+    </div>
+  </div>
+
+  <!-- ====== Users Management ====== -->
+  <div class="page" id="users">
+    <div class="header">
+      <h1>用户管理</h1>
+      <div class="user-badge">&#x1F464; 管理员</div>
+    </div>
+    <div style="padding:20px 28px 88px;">
+      <div class="segmented" id="userTab">
+        <button class="seg active" onclick="switchUserTab('doc',this)">&#x1F468;&#x200D;&#x2695;&#xFE0F; 医生</button>
+        <button class="seg" onclick="switchUserTab('pharm',this)">&#x1F48A; 药房</button>
+        <button class="seg" onclick="switchUserTab('pat',this)">&#x1F465; 患者</button>
+      </div>
+
+      <!-- Doctors -->
+      <div id="u-doc">
+        <div class="row-flex" style="margin-bottom:12px;">
+          <div class="search" style="flex:1;margin-bottom:0;">
+            <span class="s-icon">&#x1F50D;</span>
+            <input placeholder="搜索医生姓名...">
+          </div>
+          <button class="btn btn-primary btn-sm">+ 添加</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>姓名</th><th>科室</th><th>职称</th><th>状态</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>王建国</td><td>中医内科</td><td>主任医师</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span></td></tr>
+                <tr><td>李淑芳</td><td>中医内科</td><td>副主任医师</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span></td></tr>
+                <tr><td>张伟</td><td>针灸推拿科</td><td>主治医师</td><td><span class="tag orange">休息</span></td><td><span class="link">编辑</span></td></tr>
+                <tr><td>陈丽华</td><td>骨伤科</td><td>主任医师</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pharmacy -->
+      <div id="u-pharm" style="display:none">
+        <div class="row-flex" style="margin-bottom:12px;">
+          <div class="search" style="flex:1;margin-bottom:0;">
+            <span class="s-icon">&#x1F50D;</span>
+            <input placeholder="搜索姓名...">
+          </div>
+          <button class="btn btn-primary btn-sm">+ 添加</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>姓名</th><th>岗位</th><th>窗口</th><th>状态</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>李药师</td><td>药剂师</td><td>1号窗口</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span></td></tr>
+                <tr><td>王药师</td><td>药剂师</td><td>2号窗口</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patients -->
+      <div id="u-pat" style="display:none">
+        <div class="search">
+          <span class="s-icon">&#x1F50D;</span>
+          <input placeholder="搜索患者姓名 / 档案号 / 身份证号...">
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>档案号</th><th>姓名</th><th>性别</th><th>手机</th><th>建档日</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>P20240001</td><td>张三</td><td>男</td><td>138****5678</td><td>2024-01-15</td></tr>
+                <tr><td>P20240002</td><td>赵丽</td><td>女</td><td>139****1234</td><td>2024-01-15</td></tr>
+                <tr><td>P20240003</td><td>李明</td><td>男</td><td>137****9012</td><td>2024-01-10</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab active"><span class="ti">&#x1F465;</span>用户</div>
+      <div class="tab" onclick="go('config')"><span class="ti">&#x2699;&#xFE0F;</span>配置</div>
+      <div class="tab" onclick="go('drugs')"><span class="ti">&#x1F48A;</span>药品</div>
+      <div class="tab" onclick="go('stats')"><span class="ti">&#x1F4CA;</span>统计</div>
+      <div class="tab" onclick="go('logs')"><span class="ti">&#x1F4CB;</span>日志</div>
+    </div>
+  </div>
+
+  <!-- ====== System Config ====== -->
+  <div class="page" id="config">
+    <div class="header">
+      <span class="back" onclick="go('users')">&#x2039;</span>
+      <h1>系统配置</h1>
+    </div>
+    <div style="padding:20px 28px 88px;">
+      <!-- Module Switches -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">&#x1F50C;</div>
+          模块开关
+          <span class="badge-count">5 项</span>
+        </div>
+        <div class="config-group">
+          <div class="config-item">
+            <div class="ci">
+              <h4>排队进度查看</h4>
+              <p>患者端实时显示候诊排队</p>
+            </div>
+            <div class="switch-wrapper">
+              <label class="switch"><input type="checkbox" checked><span class="sl"></span></label>
+            </div>
+          </div>
+          <div class="config-item">
+            <div class="ci">
+              <h4>在线缴费</h4>
+              <p>患者端在线缴纳费用</p>
+            </div>
+            <div class="switch-wrapper">
+              <label class="switch"><input type="checkbox" checked><span class="sl"></span></label>
+            </div>
+          </div>
+          <div class="config-item">
+            <div class="ci">
+              <h4>疾病推荐药品</h4>
+              <p>看诊端根据诊断推荐中成药</p>
+            </div>
+            <div class="switch-wrapper">
+              <label class="switch"><input type="checkbox" checked><span class="sl"></span></label>
+            </div>
+          </div>
+          <div class="config-item">
+            <div class="ci">
+              <h4>采购管理</h4>
+              <p>药房端采购与供应商管理</p>
+            </div>
+            <div class="switch-wrapper">
+              <label class="switch"><input type="checkbox"><span class="sl"></span></label>
+            </div>
+          </div>
+          <div class="config-item">
+            <div class="ci">
+              <h4>批次效期管理</h4>
+              <p>药品批次和有效期追踪</p>
+            </div>
+            <div class="switch-wrapper">
+              <label class="switch"><input type="checkbox"><span class="sl"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dispensing Windows -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">&#x1F3EA;</div>
+          发药窗口
+        </div>
+        <div class="config-item">
+          <div class="ci"><h4>窗口数量</h4></div>
+          <select class="select-inline">
+            <option>1个</option>
+            <option selected>2个</option>
+            <option>3个</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:10px;">
+          <div class="field" style="flex:1;margin-bottom:0;">
+            <label>1号窗口</label>
+            <input value="1号窗口">
+          </div>
+          <div class="field" style="flex:1;margin-bottom:0;">
+            <label>2号窗口</label>
+            <input value="2号窗口">
+          </div>
+        </div>
+      </div>
+
+      <!-- Triage Rules -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">&#x1F3B2;</div>
+          分诊规则
+        </div>
+        <div class="config-item">
+          <div class="ci"><h4>自动分诊策略</h4></div>
+          <select class="select-inline">
+            <option>分配排队最少的医生</option>
+            <option>按排班轮转分配</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Departments -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">&#x1F3E5;</div>
+          科室管理
+        </div>
+        <div class="search" style="margin-bottom:10px;">
+          <span class="s-icon">&#x1F50D;</span>
+          <input placeholder="搜索科室...">
+        </div>
+        <div class="config-item">
+          <div class="ci"><h4>中医内科</h4></div>
+          <span style="font-size:12px;color:var(--primary);cursor:pointer;font-weight:500;">编辑 | 删除</span>
+        </div>
+        <div class="config-item">
+          <div class="ci"><h4>针灸推拿科</h4></div>
+          <span style="font-size:12px;color:var(--primary);cursor:pointer;font-weight:500;">编辑 | 删除</span>
+        </div>
+        <div class="config-item">
+          <div class="ci"><h4>骨伤科</h4></div>
+          <span style="font-size:12px;color:var(--primary);cursor:pointer;font-weight:500;">编辑 | 删除</span>
+        </div>
+        <button class="btn btn-outline btn-sm btn-block mt-8">+ 添加科室</button>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('users')"><span class="ti">&#x1F465;</span>用户</div>
+      <div class="tab active"><span class="ti">&#x2699;&#xFE0F;</span>配置</div>
+      <div class="tab" onclick="go('drugs')"><span class="ti">&#x1F48A;</span>药品</div>
+      <div class="tab" onclick="go('stats')"><span class="ti">&#x1F4CA;</span>统计</div>
+      <div class="tab" onclick="go('logs')"><span class="ti">&#x1F4CB;</span>日志</div>
+    </div>
+  </div>
+
+  <!-- ====== Drug Management ====== -->
+  <div class="page" id="drugs">
+    <div class="header">
+      <span class="back" onclick="go('users')">&#x2039;</span>
+      <h1>药品管理</h1>
+    </div>
+    <div style="padding:20px 28px 88px;">
+      <div class="segmented" id="drugTab">
+        <button class="seg active" onclick="switchDrugTab('dict',this)">&#x1F4D6; 药品字典</button>
+        <button class="seg" onclick="switchDrugTab('disease',this)">&#x1FA7A; 疾病推荐</button>
+        <button class="seg" onclick="switchDrugTab('alert',this)">&#x1F514; 预警</button>
+      </div>
+
+      <!-- Dictionary -->
+      <div id="d-dict">
+        <div class="row-flex" style="margin-bottom:12px;">
+          <div class="search" style="flex:1;margin-bottom:0;">
+            <span class="s-icon">&#x1F50D;</span>
+            <input placeholder="搜索名称 / 拼音码...">
+          </div>
+          <button class="btn btn-primary btn-sm">+ 新增</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>药品</th><th>拼音码</th><th>规格</th><th>库存</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>银翘解毒片</td><td>YQJDP</td><td>0.5g&times;24片/盒</td><td class="stock-normal">50</td><td><span class="link">编辑</span></td></tr>
+                <tr><td>板蓝根颗粒</td><td>BLGKL</td><td>10g&times;20袋/盒</td><td class="stock-warning">8</td><td><span class="link">编辑</span></td></tr>
+                <tr><td>藿香正气水</td><td>HXZQS</td><td>10ml&times;10支/盒</td><td class="stock-danger">3</td><td><span class="link">编辑</span></td></tr>
+                <tr><td>六味地黄丸</td><td>LWDHW</td><td>360丸/瓶</td><td class="stock-normal">25</td><td><span class="link">编辑</span></td></tr>
+                <tr><td>安神补脑液</td><td>ASBNY</td><td>10ml&times;10支/盒</td><td class="stock-normal">18</td><td><span class="link">编辑</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disease Recommendations -->
+      <div id="d-disease" style="display:none">
+        <div style="margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm">+ 新增关联</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="icon">&#x1FA7A;</div>
+            疾病 &#x27F6; 推荐药品
+          </div>
+          <div class="disease-item">
+            <div class="di-name">风热感冒</div>
+            <div class="di-drugs">银翘解毒片、板蓝根颗粒</div>
+            <span class="di-action">编辑</span>
+          </div>
+          <div class="disease-item">
+            <div class="di-name">风寒感冒</div>
+            <div class="di-drugs">藿香正气水、感冒清热颗粒</div>
+            <span class="di-action">编辑</span>
+          </div>
+          <div class="disease-item">
+            <div class="di-name">高血压</div>
+            <div class="di-drugs">天麻钩藤颗粒</div>
+            <span class="di-action">编辑</span>
+          </div>
+          <div class="disease-item">
+            <div class="di-name">失眠</div>
+            <div class="di-drugs">安神补脑液、酸枣仁合剂</div>
+            <span class="di-action">编辑</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div id="d-alert" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <div class="icon">&#x1F514;</div>
+            预警阈值
+          </div>
+          <div class="field">
+            <label>全局最低库存预警值（盒）</label>
+            <input type="number" value="10">
+          </div>
+          <button class="btn btn-primary btn-sm">保存</button>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header">
+            <div class="icon">&#x1F534;</div>
+            当前库存不足
+            <span class="badge-count">2 项</span>
+          </div>
+          <div class="alert-item">
+            <div class="ai-info">
+              <h4>板蓝根颗粒</h4>
+              <p>当前 8盒 &middot; 预警线 10盒</p>
+            </div>
+            <span class="tag orange">&#x26A0;&#xFE0F; 不足</span>
+          </div>
+          <div class="alert-item">
+            <div class="ai-info">
+              <h4>藿香正气水</h4>
+              <p>当前 3盒 &middot; 预警线 10盒</p>
+            </div>
+            <span class="tag red">&#x1F534; 严重不足</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('users')"><span class="ti">&#x1F465;</span>用户</div>
+      <div class="tab" onclick="go('config')"><span class="ti">&#x2699;&#xFE0F;</span>配置</div>
+      <div class="tab active"><span class="ti">&#x1F48A;</span>药品</div>
+      <div class="tab" onclick="go('stats')"><span class="ti">&#x1F4CA;</span>统计</div>
+      <div class="tab" onclick="go('logs')"><span class="ti">&#x1F4CB;</span>日志</div>
+    </div>
+  </div>
+
+  <!-- ====== Statistics ====== -->
+  <div class="page" id="stats">
+    <div class="header">
+      <span class="back" onclick="go('users')">&#x2039;</span>
+      <h1>数据统计</h1>
+    </div>
+    <div style="padding:20px 28px 88px;">
+      <div class="segmented" id="dateSeg">
+        <button class="seg active">今日</button>
+        <button class="seg">本周</button>
+        <button class="seg">本月</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num">18</div><div class="lbl">今日挂号</div></div>
+        <div class="stat-card"><div class="num">15</div><div class="lbl">完成看诊</div></div>
+        <div class="stat-card"><div class="num">12</div><div class="lbl">已缴费</div></div>
+        <div class="stat-card"><div class="num">&yen;2,860</div><div class="lbl">今日收入</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">&#x1F4CA;</div>
+          接诊量对比
+        </div>
+        <div class="chart-bar-wrap">
+          <div class="chart-bar-item">
+            <span class="c-label">王建国</span>
+            <div class="c-bar"><div class="c-fill" style="width:100%"></div></div>
+            <span class="c-val">8人</span>
+          </div>
+          <div class="chart-bar-item">
+            <span class="c-label">李淑芳</span>
+            <div class="c-bar"><div class="c-fill" style="width:63%"></div></div>
+            <span class="c-val">5人</span>
+          </div>
+          <div class="chart-bar-item">
+            <span class="c-label">陈丽华</span>
+            <div class="c-bar"><div class="c-fill" style="width:25%"></div></div>
+            <span class="c-val">2人</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">&#x1F468;&#x200D;&#x2695;&#xFE0F;</div>
+          医生工作量
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>医生</th><th>接诊</th><th>处方</th><th>收入</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>王建国</td><td>8</td><td>7</td><td>&yen;1,520</td></tr>
+              <tr><td>李淑芳</td><td>5</td><td>4</td><td>&yen;890</td></tr>
+              <tr><td>陈丽华</td><td>2</td><td>1</td><td>&yen;450</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">&#x1F48A;</div>
+          药品消耗 Top 5
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>药品</th><th>消耗</th><th>库存</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>银翘解毒片</td><td>12盒</td><td>50盒</td><td><span class="tag green">充足</span></td></tr>
+              <tr><td>板蓝根颗粒</td><td>5盒</td><td>8盒</td><td><span class="tag orange">不足</span></td></tr>
+              <tr><td>六味地黄丸</td><td>4瓶</td><td>25瓶</td><td><span class="tag green">充足</span></td></tr>
+              <tr><td>安神补脑液</td><td>3盒</td><td>18盒</td><td><span class="tag green">充足</span></td></tr>
+              <tr><td>藿香正气水</td><td>2盒</td><td>3盒</td><td><span class="tag orange">不足</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('users')"><span class="ti">&#x1F465;</span>用户</div>
+      <div class="tab" onclick="go('config')"><span class="ti">&#x2699;&#xFE0F;</span>配置</div>
+      <div class="tab" onclick="go('drugs')"><span class="ti">&#x1F48A;</span>药品</div>
+      <div class="tab active"><span class="ti">&#x1F4CA;</span>统计</div>
+      <div class="tab" onclick="go('logs')"><span class="ti">&#x1F4CB;</span>日志</div>
+    </div>
+  </div>
+
+  <!-- ====== Operation Logs ====== -->
+  <div class="page" id="logs">
+    <div class="header">
+      <span class="back" onclick="go('users')">&#x2039;</span>
+      <h1>操作日志</h1>
+    </div>
+    <div style="padding:20px 28px 88px;">
+      <div class="search">
+        <span class="s-icon">&#x1F50D;</span>
+        <input placeholder="搜索操作人 / 操作内容...">
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>时间</th><th>操作人</th><th>角色</th><th>操作</th><th>详情</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2025-06-16 09:12</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>登录系统</td><td>后台管理端登录</td></tr>
+              <tr><td>2025-06-16 09:30</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>添加医生</td><td>新增医生「王建国」，中医内科，主任医师</td></tr>
+              <tr><td>2025-06-16 10:05</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>添加医生</td><td>新增医生「李淑芳」，中医内科，副主任医师</td></tr>
+              <tr><td>2025-06-16 10:22</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>修改药品库存</td><td>银翘解毒片：30 &rarr; 50 盒</td></tr>
+              <tr><td>2025-06-16 11:00</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>删除科室</td><td>删除科室「中西医结合科」</td></tr>
+              <tr><td>2025-06-15 17:45</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>系统配置</td><td>修改模块开关：关闭「采购管理」</td></tr>
+              <tr><td>2025-06-15 16:30</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>添加药品</td><td>新增药品「天麻钩藤颗粒」，10袋/盒</td></tr>
+              <tr><td>2025-06-15 14:20</td><td>李药师</td><td><span class="role-tag pharmacist">药剂师</span></td><td>药品出库</td><td>板蓝根颗粒 出库 5 盒</td></tr>
+              <tr><td>2025-06-15 11:10</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>修改预警阈值</td><td>全局最低库存预警：5 &rarr; 10 盒</td></tr>
+              <tr><td>2025-06-14 09:00</td><td>admin</td><td><span class="role-tag admin">管理员</span></td><td>登录系统</td><td>后台管理端登录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('users')"><span class="ti">&#x1F465;</span>用户</div>
+      <div class="tab" onclick="go('config')"><span class="ti">&#x2699;&#xFE0F;</span>配置</div>
+      <div class="tab" onclick="go('drugs')"><span class="ti">&#x1F48A;</span>药品</div>
+      <div class="tab" onclick="go('stats')"><span class="ti">&#x1F4CA;</span>统计</div>
+      <div class="tab active"><span class="ti">&#x1F4CB;</span>日志</div>
+    </div>
+  </div>
+
+  <!-- ====== Confirm Modal ====== -->
+  <div class="confirm-overlay" id="confirmModal">
+    <div class="confirm-box">
+      <div class="modal-icon">&#x26A0;&#xFE0F;</div>
+      <h3 id="confirmTitle">确认操作</h3>
+      <p id="confirmMsg">确定要执行此操作吗？</p>
+      <div class="actions">
+        <button class="btn btn-outline" onclick="closeConfirm()">取消</button>
+        <button class="btn btn-danger" id="confirmBtn">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+function go(id) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  document.getElementById('clock').textContent = new Date().toTimeString().slice(0,5);
+  window.scrollTo(0,0);
+}
+function switchUserTab(t, el) {
+  document.querySelectorAll('#userTab .seg').forEach(function(b) { b.classList.remove('active'); });
+  el.classList.add('active');
+  ['doc','pharm','pat'].forEach(function(v) {
+    document.getElementById('u-' + v).style.display = v === t ? 'block' : 'none';
+  });
+}
+function switchDrugTab(t, el) {
+  document.querySelectorAll('#drugTab .seg').forEach(function(b) { b.classList.remove('active'); });
+  el.classList.add('active');
+  ['dict','disease','alert'].forEach(function(v) {
+    document.getElementById('d-' + v).style.display = v === t ? 'block' : 'none';
+  });
+}
+
+// ====== Confirm Modal ======
+var confirmCallback = null;
+function showConfirm(title, msg, callback) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  confirmCallback = callback;
+  document.getElementById('confirmModal').classList.add('active');
+}
+function closeConfirm() {
+  document.getElementById('confirmModal').classList.remove('active');
+  confirmCallback = null;
+}
+document.getElementById('confirmBtn').addEventListener('click', function() {
+  if (confirmCallback) { confirmCallback(); }
+  closeConfirm();
+});
+
+// ====== Generic Search Filter ======
+function doSearch(inputId, itemsSelector) {
+  var q = document.getElementById(inputId).value.trim().toLowerCase();
+  var items = document.querySelectorAll(itemsSelector);
+  var visible = 0;
+  items.forEach(function(item) { item.style.display = 'table-row'; visible++; });
+  if (q) {
+    visible = 0;
+    items.forEach(function(item) {
+      var text = item.textContent.toLowerCase();
+      var match = text.indexOf(q) !== -1;
+      item.style.display = match ? 'table-row' : 'none';
+      if (match) { visible++; }
+    });
+  }
+  var container = items[0] ? items[0].closest('.card') : null;
+  var emptyEl = container ? container.querySelector('.search-empty') : null;
+  if (visible === 0 && items.length > 0) {
+    if (!emptyEl) {
+      emptyEl = document.createElement('div');
+      emptyEl.className = 'empty-state search-empty';
+      emptyEl.innerHTML = '<div class="e-icon">&#x1F50D;</div><h3>未找到匹配结果</h3><p>请尝试其他关键词</p>';
+      var tableWrap = container.querySelector('.table-wrap, table');
+      if (tableWrap) {
+        tableWrap.parentNode.insertBefore(emptyEl, tableWrap.nextSibling);
+      } else {
+        container.appendChild(emptyEl);
+      }
+    }
+    emptyEl.style.display = 'block';
+  } else if (emptyEl) {
+    emptyEl.style.display = 'none';
+  }
+}
+
+// ====== Network Detection ======
+function checkNetwork() {
+  var banner = document.getElementById('networkBanner');
+  if (navigator.onLine) {
+    banner.classList.remove('show');
+    showToast('网络已恢复');
+  } else {
+    banner.classList.add('show');
+  }
+}
+window.addEventListener('online', function() {
+  var banner = document.getElementById('networkBanner');
+  if (banner) { banner.classList.remove('show'); }
+  if (typeof showToast === 'function') { showToast('网络已恢复'); }
+});
+window.addEventListener('offline', function() {
+  document.getElementById('networkBanner').classList.add('show');
+});
+
+// ====== Toast ======
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+function updateClock() {
+  document.getElementById('clock').textContent = new Date().toTimeString().slice(0,5);
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ====== Search Bindings ======
+document.addEventListener('DOMContentLoaded', function() {
+  // User management search
+  document.querySelectorAll('#users .search input').forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      var tab = document.querySelector('#userTab .seg.active');
+      var map = {
+        '\u{1F468}‍\u{2695}️ 医生': 'u-doc',
+        '\u{1F48A} 药房': 'u-pharm',
+        '\u{1F465} 患者': 'u-pat'
+      };
+      var activeId = map[tab ? tab.textContent.trim() : ''] || 'u-doc';
+      doSearch(inp.id || 'searchUser', '#' + activeId + ' .table tbody tr');
+    });
+  });
+  // Drug search
+  document.querySelectorAll('#drugs .search input').forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      doSearch(inp.id || 'searchDrug', '#d-dict .table tbody tr');
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>仁安中医 · 患者端</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Primary */
+    --primary: #1a7a5c;
+    --primary-dark: #0f5c42;
+    --primary-light: #e8f5f0;
+    --primary-glow: rgba(26,122,92,0.08);
+
+    /* Gold accent */
+    --gold: #c9975e;
+    --gold-light: #faf3e8;
+
+    /* Neutral */
+    --bg: #f5f5f0;
+    --card: #ffffff;
+    --text: #2a2a28;
+    --text-secondary: #8a8a82;
+    --text-tertiary: #b8b2aa;
+    --border: #e8e6e0;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 4px rgba(42,42,40,0.05);
+    --shadow-md: 0 2px 12px rgba(42,42,40,0.06);
+    --shadow-lg: 0 8px 30px rgba(42,42,40,0.10);
+    --shadow-xl: 0 20px 60px rgba(42,42,40,0.15);
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 16px;
+    --space-xl: 20px;
+    --space-2xl: 24px;
+    --space-3xl: 32px;
+
+    /* Radius */
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 16px;
+    --radius-full: 999px;
+
+    /* Semantic */
+    --success: #2d8a4e;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --info: #2563eb;
+
+    /* Effects */
+    --ease-out: cubic-bezier(0.16,1,0.3,1);
+    --transition: 250ms var(--ease-out);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { -webkit-font-smoothing:antialiased; font-size:16px; }
+  body { font-family:'Noto Sans SC',-apple-system,'PingFang SC',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; min-height:100vh; display:flex; justify-content:center; }
+  .app { width:100%; max-width:834px; min-height:100vh; background:var(--bg); position:relative; box-shadow:0 0 60px rgba(0,0,0,0.04); }
+
+  /* ===== 顶部 ===== */
+  .top-bar { height:4px; background:linear-gradient(90deg,var(--primary),var(--gold),var(--primary)); }
+  .status-line { padding:10px 28px; display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary); background:rgba(255,255,255,0.7); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+
+  /* ===== 页面容器 ===== */
+  .page { display:none; padding-bottom:88px; animation:pageIn 0.4s ease; }
+  .page.active { display:block; }
+  @keyframes pageIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ===== 网络横幅 ===== */
+  .net-banner { display:none; position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:834px; z-index:999; background:var(--danger); color:#fff; text-align:center; padding:12px 20px; font-size:13px; }
+  .net-banner.show { display:block; }
+  .net-banner .nb-btn { background:rgba(255,255,255,0.2); border:none; color:#fff; padding:4px 14px; border-radius:6px; cursor:pointer; font-size:12px; margin-left:10px; font-family:inherit; }
+
+  /* ===== Toast ===== */
+  .toast { position:fixed; top:24px; left:50%; transform:translateX(-50%) translateY(-80px); background:var(--text); color:#fff; padding:12px 28px; border-radius:var(--radius-sm); font-size:14px; z-index:999; transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1); box-shadow:var(--shadow-lg); max-width:90%; text-align:center; pointer-events:none; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .toast.toast-error { background:var(--danger); }
+  .toast.toast-success { background:var(--success); }
+
+  /* ===== 按钮禁用 ===== */
+  button:disabled { opacity:0.6; cursor:not-allowed !important; }
+
+  /* ===== 登录页 ===== */
+  .login-wrap { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:40px 32px; background:linear-gradient(160deg,var(--bg) 0%,var(--primary-light) 100%); }
+  .login-emblem { font-size:72px; margin-bottom:8px; filter:drop-shadow(0 4px 12px rgba(26,122,92,0.15)); }
+  .login-title { font-family:'Noto Serif SC',serif; font-size:30px; font-weight:700; color:var(--primary-dark); letter-spacing:4px; }
+  .login-sub { color:var(--text-secondary); font-size:14px; margin:6px 0 32px; }
+  .login-card { background:var(--card); border-radius:var(--radius-lg); padding:32px; width:100%; max-width:400px; box-shadow:var(--shadow-lg); border:1px solid var(--border); }
+  .login-card .field { margin-bottom:18px; }
+  .login-card .field label { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); margin-bottom:6px; }
+  .login-card .field input { width:100%; padding:14px 16px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:15px; outline:none; transition:var(--transition); font-family:inherit; background:#fafaf8; }
+  .login-card .field input:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-glow); background:#fff; }
+  .code-row { display:flex; gap:10px; }
+  .code-row input { flex:1; }
+  .code-btn { padding:14px 18px; border:1.5px solid var(--primary); border-radius:var(--radius-sm); background:var(--primary-light); color:var(--primary); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; font-family:inherit; transition:var(--transition); }
+  .code-btn:active { transform:scale(0.97); }
+  .code-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .login-btn { width:100%; padding:15px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-size:16px; font-weight:600; cursor:pointer; transition:var(--transition); font-family:inherit; letter-spacing:1px; margin-top:4px; box-shadow:0 4px 16px rgba(26,122,92,0.3); }
+  .login-btn:active { transform:scale(0.98); }
+  .login-hint { text-align:center; margin-top:16px; font-size:12px; color:var(--text-tertiary); }
+
+  /* ===== 建档页 ===== */
+  .reg-wrap { padding:48px 32px 32px; max-width:520px; margin:0 auto; }
+  .reg-icon { text-align:center; font-size:52px; margin-bottom:8px; }
+  .reg-wrap h2 { text-align:center; font-family:'Noto Serif SC',serif; font-size:22px; font-weight:700; color:var(--primary-dark); }
+  .reg-wrap .reg-desc { text-align:center; color:var(--text-secondary); font-size:13px; margin:4px 0 24px; }
+  .reg-card { background:var(--card); border-radius:var(--radius-lg); padding:28px; box-shadow:var(--shadow-md); border:1px solid var(--border); }
+  .reg-card .field { margin-bottom:16px; }
+  .reg-card .field label { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); margin-bottom:5px; }
+  .reg-card .field input, .reg-card .field select { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:15px; outline:none; transition:var(--transition); font-family:inherit; background:#fafaf8; }
+  .reg-card .field input:focus, .reg-card .field select:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-glow); background:#fff; }
+  .reg-card .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .reg-btn { width:100%; padding:14px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-size:15px; font-weight:600; cursor:pointer; transition:var(--transition); font-family:inherit; margin-top:4px; box-shadow:0 4px 16px rgba(26,122,92,0.25); }
+  .reg-btn:active { transform:scale(0.98); }
+  .reg-agree { text-align:center; margin-top:14px; font-size:12px; color:var(--text-tertiary); }
+
+  /* ===== 首页 Hero ===== */
+  .hero { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); padding:28px 28px 32px; color:#fff; position:relative; overflow:hidden; }
+  .hero::before { content:'🌿'; position:absolute; right:-10px; bottom:-28px; font-size:140px; opacity:0.06; }
+  .hero-top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .hero-greeting { font-size:13px; opacity:0.8; }
+  .hero-name { font-size:26px; font-weight:700; margin:2px 0 4px; }
+  .hero-id { font-size:12px; opacity:0.65; }
+  .hero-badge { background:rgba(255,255,255,0.15); backdrop-filter:blur(4px); padding:5px 16px 5px 12px; border-radius:var(--radius-full); font-size:12px; }
+  .hero-stats { display:flex; gap:24px; margin-top:16px; font-size:13px; opacity:0.9; }
+
+  /* ===== 首页功能区 ===== */
+  .home-content { padding:20px 20px 24px; }
+  .action-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+  .action-card { background:var(--card); border-radius:var(--radius-lg); padding:20px 12px; text-align:center; box-shadow:var(--shadow-md); cursor:pointer; transition:var(--transition); border:1px solid var(--border); }
+  .action-card:active { transform:scale(0.96); }
+  .action-card .ac-icon { font-size:32px; margin-bottom:6px; }
+  .action-card .ac-label { font-size:14px; font-weight:600; }
+  .action-card .ac-desc { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+  .section-title { font-size:15px; font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+  .queue-card { background:var(--card); border-radius:var(--radius-lg); padding:18px 20px; box-shadow:var(--shadow-md); display:flex; align-items:center; gap:16px; cursor:pointer; border:1px solid var(--border); transition:var(--transition); margin-bottom:20px; }
+  .queue-card:active { transform:scale(0.98); }
+  .queue-num { text-align:center; min-width:60px; }
+  .queue-num .num { font-size:30px; font-weight:700; color:var(--primary); }
+  .queue-num .lbl { font-size:11px; color:var(--text-secondary); }
+  .queue-info h4 { font-size:14px; font-weight:600; }
+  .queue-info p { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+  .queue-ahead { margin-left:auto; background:var(--primary-light); color:var(--primary); padding:6px 14px; border-radius:var(--radius-full); font-size:13px; font-weight:600; }
+
+  /* ===== 就诊卡片 ===== */
+  .visit-card { background:var(--card); border-radius:var(--radius-lg); padding:18px 20px; box-shadow:var(--shadow-md); border:1px solid var(--border); margin-bottom:12px; }
+  .visit-card .vc-row { display:flex; justify-content:space-between; padding:6px 0; font-size:13px; border-bottom:1px solid var(--border); }
+  .visit-card .vc-row:last-child { border-bottom:none; }
+
+  /* ===== 处方卡片 ===== */
+  .rx-card2 { background:var(--card); border-radius:var(--radius-lg); padding:16px 18px; box-shadow:var(--shadow-md); border:1px solid var(--border); margin-bottom:10px; }
+  .rx-card2 .rx-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+  .rx-card2 .rx-top h4 { font-size:14px; font-weight:600; }
+  .rx-card2 .rx-meta { font-size:12px; color:var(--text-secondary); }
+  .rx-card2 .rx-drugs { margin:8px 0; font-size:13px; line-height:1.7; color:var(--text); }
+  .rx-card2 .rx-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border); }
+  .rx-card2 .rx-price { font-size:17px; font-weight:700; color:var(--gold); }
+
+  /* ===== 标签 ===== */
+  .tag { font-size:11px; padding:3px 12px; border-radius:var(--radius-full); font-weight:500; }
+  .tag.green { background:var(--primary-light); color:var(--primary); }
+  .tag.orange { background:var(--gold-light); color:#b87a30; }
+  .tag.gray { background:#f0eee9; color:var(--text-secondary); }
+
+  /* ===== 底部Tab ===== */
+  .tabbar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:834px; background:rgba(255,255,255,0.94); backdrop-filter:blur(14px); display:flex; border-top:1px solid var(--border); z-index:100; padding-bottom:env(safe-area-inset-bottom,0); }
+  .tabbar .tab { flex:1; padding:10px 0 8px; text-align:center; font-size:11px; color:var(--text-secondary); cursor:pointer; transition:var(--transition); position:relative; }
+  .tabbar .tab.active { color:var(--primary); }
+  .tabbar .tab.active::after { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:28px; height:2.5px; background:var(--primary); border-radius:0 0 4px 4px; }
+  .tabbar .tab .ti { font-size:22px; display:block; margin-bottom:2px; }
+
+  /* ===== 消息页 ===== */
+  .page-header { display:flex; align-items:center; padding:16px 20px; gap:12px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; }
+  .page-header h1 { font-size:19px; font-weight:700; letter-spacing:0.5px; }
+  .msg-content { padding:20px; }
+  .msg-item { display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer; transition:var(--transition); }
+  .msg-item:active { opacity:0.7; }
+  .msg-item .mi-icon { width:44px; height:44px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:22px; background:var(--primary-light); flex-shrink:0; }
+  .msg-item .mi-body { flex:1; min-width:0; }
+  .msg-item .mi-body h4 { font-size:14px; font-weight:600; }
+  .msg-item .mi-body p { font-size:12px; color:var(--text-secondary); margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .msg-item .mi-time { font-size:11px; color:var(--text-tertiary); white-space:nowrap; }
+  .msg-empty { text-align:center; padding:80px 20px; }
+  .msg-empty .me-icon { font-size:56px; margin-bottom:8px; opacity:0.5; }
+  .msg-empty h3 { font-size:16px; font-weight:600; }
+  .msg-empty p { font-size:13px; color:var(--text-secondary); margin-top:4px; }
+  .seg-row { display:flex; gap:6px; padding:4px; background:#f0eee9; border-radius:var(--radius-sm); margin-bottom:16px; }
+  .seg-row .seg { flex:1; padding:9px 12px; text-align:center; border:none; border-radius:var(--radius-sm); font-size:13px; font-weight:500; cursor:pointer; transition:var(--transition); background:transparent; color:var(--text-secondary); font-family:inherit; }
+  .seg-row .seg.active { background:#fff; color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+
+  /* ===== 我的页 ===== */
+  .profile-header { text-align:center; padding:32px 20px 20px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; }
+  .profile-header .pa { font-size:56px; margin-bottom:6px; }
+  .profile-header h2 { font-size:22px; font-weight:700; }
+  .profile-header p { font-size:12px; opacity:0.7; margin-top:4px; }
+  .profile-list { margin:16px 20px; background:var(--card); border-radius:var(--radius-lg); box-shadow:var(--shadow-md); overflow:hidden; border:1px solid var(--border); }
+  .profile-item { display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--border); cursor:pointer; transition:var(--transition); }
+  .profile-item:last-child { border-bottom:none; }
+  .profile-item:active { background:#fafaf8; }
+  .profile-item .pi-icon { width:40px; height:40px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .profile-item .pi-icon.gr { background:var(--primary-light); }
+  .profile-item .pi-icon.am { background:var(--gold-light); }
+  .profile-item .pi-icon.bl { background:#e8f0fa; }
+  .profile-item .pi-icon.pu { background:#f3e8fa; }
+  .profile-item .pi-icon.re { background:#fef3ee; }
+  .profile-item .pi-info { flex:1; }
+  .profile-item .pi-info h4 { font-size:14px; font-weight:600; }
+  .profile-item .pi-info p { font-size:12px; color:var(--text-secondary); }
+  .profile-item .pi-arrow { color:var(--text-tertiary); font-size:20px; }
+
+  /* ===== 缴费页 / 就诊记录页 ===== */
+  .list-card { background:var(--card); border-radius:var(--radius-lg); padding:16px 18px; box-shadow:var(--shadow-md); border:1px solid var(--border); margin-bottom:10px; }
+  .list-card.lc-green { border-left:3px solid var(--primary); }
+  .list-card.lc-amber { border-left:3px solid #d35400; }
+  .list-card.lc-gray { border-left:3px solid var(--text-tertiary); opacity:0.7; }
+  .list-card .lc-top { display:flex; justify-content:space-between; align-items:start; }
+  .list-card .lc-top h4 { font-size:14px; font-weight:600; }
+  .list-card .lc-meta { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+  .list-card .lc-body { margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:13px; }
+  .list-card .lc-right { text-align:right; }
+  .list-card .lc-price { font-size:17px; font-weight:700; }
+  .list-card .lc-price.green { color:var(--primary); }
+  .list-card .lc-price.amber { color:#d35400; }
+  .lc-btn { display:inline-block; margin-top:6px; padding:8px 18px; border:none; border-radius:var(--radius-sm); background:var(--primary); color:#fff; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:var(--transition); }
+  .lc-btn:active { transform:scale(0.96); }
+  .lc-btn:disabled { opacity:0.6; cursor:not-allowed; }
+
+  /* ===== 骨架屏 ===== */
+  .skeleton { background:linear-gradient(90deg,#f0eee9 25%,#f7f5f2 37%,#f0eee9 63%); background-size:400% 100%; animation:skel 1.4s ease infinite; border-radius:var(--radius-sm); }
+  @keyframes skel { 0%{background-position:100% 50%} 100%{background-position:0 50%} }
+
+  /* ===== 模态弹窗 ===== */
+  .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(42,42,40,0.4); backdrop-filter:blur(4px); z-index:200; justify-content:center; align-items:center; }
+  .modal-overlay.active { display:flex; }
+  .modal-sheet { background:var(--card); border-radius:var(--radius-xl) var(--radius-xl) 0 0; padding:24px; width:100%; max-width:834px; max-height:85vh; overflow-y:auto; animation:sheetUp 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+  .modal-sheet.bottom { align-self:flex-end; }
+  @keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal-sheet .handle { width:36px; height:4px; background:#d0ccc6; border-radius:4px; margin:0 auto 16px; }
+  .modal-sheet h3 { font-size:16px; font-weight:600; margin-bottom:16px; }
+  .modal-sheet .field { margin-bottom:14px; }
+  .modal-sheet .field label { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); margin-bottom:5px; }
+  .modal-sheet .field input, .modal-sheet .field select { width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:15px; outline:none; font-family:inherit; background:#fafaf8; transition:var(--transition); }
+  .modal-sheet .field input:focus, .modal-sheet .field select:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-glow); }
+  .modal-btn { width:100%; padding:13px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .modal-btn:active { transform:scale(0.98); }
+
+  /* ===== 居中弹窗（确认等） ===== */
+  .modal-center { background:var(--card); border-radius:var(--radius-xl); padding:var(--space-2xl); width:90%; max-width:380px; margin:auto; box-shadow:var(--shadow-xl); animation:centerIn 0.3s var(--ease-out); }
+  @keyframes centerIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+
+  /* ===== 医生列表 ===== */
+  .doctor-item { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .doctor-item:last-child { border-bottom:none; }
+  .doctor-item .doc-av { font-size:28px; }
+  .doctor-item .doc-info { flex:1; }
+  .doctor-item .doc-info h4 { font-size:14px; font-weight:600; }
+  .doctor-item .doc-info p { font-size:12px; color:var(--text-secondary); }
+  .doctor-item .doc-queue { font-size:12px; color:var(--text-secondary); white-space:nowrap; }
+  .doctor-item .doc-btn { padding:7px 16px; border:none; border-radius:var(--radius-sm); background:var(--primary); color:#fff; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .doctor-item .doc-btn:active { transform:scale(0.95); }
+  .no-result { text-align:center; padding:24px; font-size:13px; color:var(--text-secondary); }
+
+  /* ===== 表单错误态 ===== */
+  .field-error input, .field-error select, .field-error .code-row input { border-color:var(--danger) !important; box-shadow:0 0 0 2px rgba(220,38,38,0.1) !important; }
+  .field-error .field-errmsg { display:block; color:var(--danger); font-size:11px; margin-top:3px; }
+  .field-errmsg { display:none; }
+
+  @media (min-width:768px) {
+    .home-content { padding:24px 28px; }
+    .action-grid { grid-template-columns:repeat(3,1fr); gap:16px; }
+    .profile-list { margin:20px 28px; }
+    .msg-content { padding:20px 28px; }
+    .reg-wrap { padding:60px 32px 32px; }
+    .reg-card { padding:36px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar"></div>
+  <div class="status-line"><span class="time" id="clock">09:30</span><span>📶 🔋</span></div>
+
+  <!-- ====== 网络横幅 ====== -->
+  <div class="net-banner" id="netBanner">
+    <span>⚠️ 网络连接异常</span>
+    <button class="nb-btn" onclick="checkNet()">重试</button>
+  </div>
+
+  <!-- ====== 登录 ====== -->
+  <div class="page active" id="login">
+    <div class="login-wrap">
+      <div class="login-emblem">🌿</div>
+      <div class="login-title">仁安中医</div>
+      <div class="login-sub">您的健康守护者</div>
+      <div class="login-card">
+        <div class="field"><label>手机号</label><input id="loginPhone" placeholder="请输入手机号" maxlength="11" value="13800138000"></div>
+        <div class="field"><label>验证码</label>
+          <div class="code-row">
+            <input id="loginCode" placeholder="输入验证码" maxlength="6">
+            <button class="code-btn" id="codeBtn" onclick="sendCode()">获取验证码</button>
+          </div>
+        </div>
+        <button class="login-btn" id="loginBtn" onclick="doLogin()">登 录</button>
+      </div>
+      <div class="login-hint">新用户自动建档 · 无需注册</div>
+    </div>
+  </div>
+
+  <!-- ====== 启动骨架 ====== -->
+  <div class="page" id="loading">
+    <div style="padding:20px 28px;">
+      <div class="skeleton" style="height:140px;border-radius:var(--radius-lg);margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:90px;border-radius:var(--radius-lg);margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:200px;border-radius:var(--radius-lg);"></div>
+    </div>
+  </div>
+
+  <!-- ====== 建档 ====== -->
+  <div class="page" id="register">
+    <div class="reg-wrap">
+      <div class="reg-icon">📝</div>
+      <h2>新建档案</h2>
+      <div class="reg-desc">首次就诊请填写以下信息</div>
+      <div class="reg-card">
+        <div class="field"><label>姓名 <span style="color:var(--danger);">*</span></label><input id="regName" placeholder="请输入姓名" value="张明"></div>
+        <div class="grid-2">
+          <div class="field"><label>性别 <span style="color:var(--danger);">*</span></label>
+            <select id="regGender"><option>男</option><option>女</option></select>
+          </div>
+          <div class="field"><label>出生日期 <span style="color:var(--danger);">*</span></label><input id="regBirth" type="date" value="1990-01-01"></div>
+        </div>
+        <div class="field"><label>身份证号 <span style="color:var(--danger);">*</span></label><input id="regId" placeholder="请输入18位身份证号" maxlength="18"><span class="field-errmsg"></span></div>
+        <div class="field"><label>手机号</label><input id="regPhone" readonly style="background:#f0eee9;color:var(--text-secondary);"></div>
+        <div class="field"><label>常住地址</label><input id="regAddr" placeholder="选填" value="北京市朝阳区"></div>
+        <button class="reg-btn" id="regBtn" onclick="doRegister()">确认建档</button>
+      </div>
+      <div class="reg-agree">建档即表示同意《服务协议》和《隐私政策》</div>
+    </div>
+  </div>
+
+  <!-- ====== 首页 ====== -->
+  <div class="page" id="home">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-greeting">👋 欢迎就诊</div>
+          <div class="hero-name">张三</div>
+          <div class="hero-id">档案号 P20240001</div>
+        </div>
+        <div class="hero-badge">📅 2024-01-15</div>
+      </div>
+      <div class="hero-stats"><span>🕐 挂号 09:30</span><span>👨‍⚕️ 王建国 主任</span><span>🏥 中医内科</span></div>
+    </div>
+    <div class="home-content">
+      <div class="action-grid">
+        <div class="action-card" onclick="openModal('regModal')">
+          <div class="ac-icon">📝</div>
+          <div class="ac-label">挂号</div>
+          <div class="ac-desc">指定医生或分诊</div>
+        </div>
+        <div class="action-card" onclick="openModal('queueModal')">
+          <div class="ac-icon">👁️</div>
+          <div class="ac-label">排队进度</div>
+          <div class="ac-desc">当前候诊情况</div>
+        </div>
+        <div class="action-card" onclick="openModal('paymentModal')">
+          <div class="ac-icon">💰</div>
+          <div class="ac-label">缴费</div>
+          <div class="ac-desc">待缴费处方</div>
+        </div>
+      </div>
+      <div class="queue-card" onclick="openModal('queueModal')">
+        <div class="queue-num"><div class="num">03</div><div class="lbl">叫号</div></div>
+        <div class="queue-info"><h4>王建国 主任医师 · 诊室102</h4><p>中医内科 · 当前叫号：01号</p></div>
+        <div class="queue-ahead">前有 2人</div>
+      </div>
+      <div class="section-title">📋 本次就诊</div>
+      <div class="visit-card">
+        <div class="vc-row"><span style="color:var(--text-secondary);">医生</span><span style="font-weight:500;">王建国 主任医师</span></div>
+        <div class="vc-row"><span style="color:var(--text-secondary);">诊断</span><span style="font-weight:500;">风热感冒</span></div>
+        <div class="vc-row"><span style="color:var(--text-secondary);">状态</span><span style="font-weight:600;color:#d35400;">待缴费</span></div>
+        <button class="lc-btn" style="width:100%;margin-top:10px;" onclick="openModal('paymentModal')">去缴费</button>
+      </div>
+      <div class="section-title">💊 最近处方</div>
+      <div id="rxSection">
+        <div class="rx-card2">
+          <div class="rx-top"><h4>处方 #R20240115-001</h4><span class="tag orange">待缴费</span></div>
+          <div class="rx-meta">王建国 医师 · 2024-01-15</div>
+          <div class="rx-drugs">· 银翘解毒片 × 2盒<br>· 板蓝根颗粒 × 1盒</div>
+          <div class="rx-bottom"><span class="rx-price">¥68.00</span><button class="lc-btn" onclick="openModal('paymentModal')">去缴费</button></div>
+        </div>
+      </div>
+      <div id="rxEmpty" style="display:none;">
+        <div class="msg-empty"><div class="me-icon">📄</div><h3>暂无处方</h3><p>就诊后处方将在这里显示</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 缴费记录 ====== -->
+  <div class="page" id="payments">
+    <div class="page-header"><h1>💰 缴费记录</h1></div>
+    <div style="padding:20px;">
+      <div class="list-card lc-green">
+        <div class="lc-top">
+          <div><h4>处方 #R20240115-001</h4><div class="lc-meta">王建国 医师 · 2024-01-15</div></div>
+          <div class="lc-right"><div class="lc-price green">¥68.00</div><span class="tag green">✅ 已缴费</span></div>
+        </div>
+        <div class="lc-body">银翘解毒片 × 2盒 · 板蓝根颗粒 × 1盒</div>
+      </div>
+      <div class="list-card lc-amber">
+        <div class="lc-top">
+          <div><h4>处方 #R20240110-003</h4><div class="lc-meta">李淑芳 医师 · 2024-01-10</div></div>
+          <div class="lc-right"><div class="lc-price amber">¥36.00</div><span class="tag orange">🕐 待缴费</span><button class="lc-btn" onclick="switchTab('home');setTimeout(function(){openModal('paymentModal')},300)">去缴费</button></div>
+        </div>
+        <div class="lc-body">六味地黄丸 × 2瓶</div>
+      </div>
+      <div class="list-card lc-gray">
+        <div class="lc-top">
+          <div><h4>处方 #R20240105-007</h4><div class="lc-meta">王建国 医师 · 2024-01-05</div></div>
+          <div class="lc-right"><div class="lc-price" style="color:var(--text-secondary);">¥45.00</div><span class="tag gray">已完成</span></div>
+        </div>
+        <div class="lc-body">感冒清热颗粒 × 3盒</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 消息 ====== -->
+  <div class="page" id="messages">
+    <div class="page-header"><h1>🔔 消息</h1></div>
+    <div class="msg-content">
+      <div class="seg-row" id="msgTabs">
+        <button class="seg active" onclick="switchMsgTab('all',this)">全部</button>
+        <button class="seg" onclick="switchMsgTab('notice',this)">通知</button>
+        <button class="seg" onclick="switchMsgTab('queue',this)">叫号提醒</button>
+      </div>
+      <div id="msgList">
+        <div class="msg-item"><div class="mi-icon">🔔</div><div class="mi-body"><h4>缴费提醒</h4><p>您有处方 #R20240115-001 待缴费</p></div><span class="mi-time">刚刚</span></div>
+        <div class="msg-item"><div class="mi-icon">📢</div><div class="mi-body"><h4>叫号提醒</h4><p>您前面还有 2 位患者，请做好准备</p></div><span class="mi-time">10分钟前</span></div>
+        <div class="msg-item"><div class="mi-icon">✅</div><div class="mi-body"><h4>处方已完成</h4><p>处方 #R20240110-003 已配药完成，请到药房取药</p></div><span class="mi-time">昨天</span></div>
+        <div class="msg-item"><div class="mi-icon">📋</div><div class="mi-body"><h4>就诊提醒</h4><p>您于 2024-01-15 09:30 在中医内科就诊</p></div><span class="mi-time">昨天</span></div>
+      </div>
+      <div id="msgEmpty" style="display:none;">
+        <div class="msg-empty"><div class="me-icon">🔔</div><h3>暂无消息</h3><p>通知和提醒将在这里显示</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 我的 ====== -->
+  <div class="page" id="mine">
+    <div class="profile-header">
+      <div class="pa">👤</div>
+      <h2>张三</h2>
+      <p>档案号 P20240001 · 男 · 1990-01-01</p>
+    </div>
+    <div class="profile-list">
+      <div class="profile-item" onclick="switchTab('visits')"><div class="pi-icon gr">📋</div><div class="pi-info"><h4>就诊记录</h4><p>查看历史病历与处方</p></div><span class="pi-arrow">›</span></div>
+      <div class="profile-item" onclick="openModal('historyModal')"><div class="pi-icon bl">📝</div><div class="pi-info"><h4>历史档案</h4><p>查看历史档案信息</p></div><span class="pi-arrow">›</span></div>
+      <div class="profile-item"><div class="pi-icon pu">👤</div><div class="pi-info"><h4>个人信息</h4><p>修改档案资料</p></div><span class="pi-arrow">›</span></div>
+      <div class="profile-item" onclick="confirmLogout()"><div class="pi-icon re">🚪</div><div class="pi-info"><h4>退出登录</h4><p style="color:#e05a3a;">退出当前账号</p></div><span class="pi-arrow">›</span></div>
+    </div>
+    <div style="text-align:center;padding:20px;font-size:11px;color:var(--text-tertiary);">仁安中医诊所 · 患者端 v1.0</div>
+  </div>
+
+  <!-- ====== 就诊记录 ====== -->
+  <div class="page" id="visits">
+    <div class="page-header"><h1>📋 就诊记录</h1></div>
+    <div style="padding:20px;">
+      <div class="list-card"><div class="lc-top"><div><h4>2024-01-15 · 中医内科</h4><div class="lc-meta">王建国 主任医师</div></div><span class="tag green">已完成</span></div><div class="lc-body"><strong>诊断：</strong>风热感冒<br><strong>处方：</strong>银翘解毒片、板蓝根颗粒<br><strong>费用：</strong>¥68.00</div></div>
+      <div class="list-card"><div class="lc-top"><div><h4>2024-01-05 · 中医内科</h4><div class="lc-meta">王建国 主任医师</div></div><span class="tag green">已完成</span></div><div class="lc-body"><strong>诊断：</strong>风寒感冒<br><strong>处方：</strong>感冒清热颗粒 × 3盒<br><strong>费用：</strong>¥45.00</div></div>
+      <div class="list-card"><div class="lc-top"><div><h4>2023-12-20 · 针灸推拿科</h4><div class="lc-meta">张伟 主治医师</div></div><span class="tag green">已完成</span></div><div class="lc-body"><strong>诊断：</strong>颈椎病<br><strong>治疗：</strong>针灸推拿 5次<br><strong>费用：</strong>¥300.00</div></div>
+    </div>
+  </div>
+
+  <!-- ====== 底部导航 ====== -->
+  <div class="tabbar">
+    <div class="tab active" onclick="switchTab('home')"><span class="ti">🏠</span>首页</div>
+    <div class="tab" onclick="switchTab('payments')"><span class="ti">💰</span>缴费记录</div>
+    <div class="tab" onclick="switchTab('messages')"><span class="ti">🔔</span>消息</div>
+    <div class="tab" onclick="switchTab('mine')"><span class="ti">👤</span>我的</div>
+  </div>
+
+  <!-- ====== Toast ====== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ====== 挂号弹窗 ====== -->
+  <div class="modal-overlay" id="regModal">
+    <div class="modal-sheet bottom">
+      <div class="handle"></div>
+      <h3>📝 挂号</h3>
+      <div class="seg-row" style="margin-bottom:14px;">
+        <button class="seg active" onclick="setRegType('spec',this)">🏥 指定医生</button>
+        <button class="seg" onclick="setRegType('auto',this)">🎲 自动分诊</button>
+      </div>
+      <div id="reg-spec">
+        <div class="field" style="position:relative;"><label>搜索医生</label><input id="doctorSearch" placeholder="输入医生姓名" oninput="filterDoctors()"></div>
+        <div class="field"><label>科室</label><select onchange="filterDoctors()"><option value="">全部科室</option><option>中医内科</option><option>针灸推拿科</option><option>骨伤科</option></select></div>
+        <div id="doctorList">
+          <div class="doctor-item" data-name="王建国" data-dept="中医内科"><div class="doc-av">👨‍⚕️</div><div class="doc-info"><h4>王建国</h4><p>主任医师 · 中医内科</p></div><span class="doc-queue">候诊 3人</span><button class="doc-btn" onclick="handleReg(this,'王建国',3)">选他</button></div>
+          <div class="doctor-item" data-name="李淑芳" data-dept="中医内科"><div class="doc-av">👩‍⚕️</div><div class="doc-info"><h4>李淑芳</h4><p>副主任医师 · 中医内科</p></div><span class="doc-queue">候诊 5人</span><button class="doc-btn" onclick="handleReg(this,'李淑芳',5)">选他</button></div>
+          <div class="doctor-item" data-name="张伟" data-dept="针灸推拿科" style="display:none;"><div class="doc-av">👨‍⚕️</div><div class="doc-info"><h4>张伟</h4><p>主治医师 · 针灸推拿科</p></div><span class="doc-queue">候诊 2人</span><button class="doc-btn" onclick="handleReg(this,'张伟',2)">选他</button></div>
+          <div class="no-result" id="noDocMatch" style="display:none;">未找到匹配的医生</div>
+        </div>
+      </div>
+      <div id="reg-auto" style="display:none;">
+        <div class="field"><label>选择症状</label><select><option>咳嗽咽痛</option><option>腰痛</option><option>失眠</option><option>胃疼</option><option>其他</option></select></div>
+        <button class="modal-btn" id="autoRegBtn" onclick="handleAutoReg()">确认分诊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 排队弹窗 ====== -->
+  <div class="modal-overlay" id="queueModal">
+    <div class="modal-sheet bottom">
+      <div class="handle"></div>
+      <h3>👁️ 排队进度</h3>
+      <div class="queue-card" style="cursor:default;margin-bottom:16px;">
+        <div class="queue-num"><div class="num">01</div><div class="lbl">叫号中</div></div>
+        <div class="queue-info"><h4>王建国 主任医师</h4><p>诊室102 · 中医内科</p></div>
+        <div class="queue-ahead">您前面 2人</div>
+      </div>
+      <div style="font-size:13px;">
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);"><span>✅ 01号 · 李明</span><span style="color:var(--text-secondary);">09:15</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);"><span>⏳ 02号 · 正在就诊</span><span style="color:var(--text-secondary);">09:25</span></div>
+        <div style="display:flex;justify-content:space-between;background:var(--primary-light);border-radius:6px;padding:9px;margin:4px 0;"><span style="color:var(--primary);font-weight:600;">🟢 03号 · 您</span><span style="color:var(--primary);font-weight:600;">等待中</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;"><span>⏳ 04号 · 王芳</span><span style="color:var(--text-secondary);">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 缴费弹窗 ====== -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal-sheet bottom">
+      <div class="handle"></div>
+      <h3>💰 缴费</h3>
+      <div class="rx-card2">
+        <div class="rx-top"><h4>处方 #R20240115-001</h4><span class="tag orange">待缴费</span></div>
+        <div class="rx-meta">王建国 医师 · 2024-01-15</div>
+        <div class="rx-drugs">· 银翘解毒片 × 2盒<br>· 板蓝根颗粒 × 1盒</div>
+        <div class="rx-bottom"><span class="rx-price">¥68.00</span><button class="lc-btn" id="payBtn" onclick="handlePayment()">确认缴费</button></div>
+      </div>
+      <div style="padding:14px 0;text-align:center;font-size:13px;color:var(--text-secondary);">暂无其他待缴费项目</div>
+    </div>
+  </div>
+
+  <!-- ====== 就诊历史弹窗 ====== -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal-sheet bottom">
+      <div class="handle"></div>
+      <h3>📋 历史档案</h3>
+      <div class="rx-card2"><div class="rx-top"><h4>2024-01-15 · 中医内科</h4><span class="tag green">已完成</span></div><div class="rx-meta">王建国 主任医师</div><div class="rx-drugs">诊断：风热感冒<br>处方：银翘解毒片、板蓝根颗粒</div></div>
+      <p style="text-align:center;padding:10px 0;font-size:13px;color:var(--text-secondary);">— 没有更早的记录 —</p>
+    </div>
+  </div>
+
+  <!-- ====== 建档弹窗（旧入口兼容） ====== -->
+  <div class="modal-overlay" id="newPatientModal">
+    <div class="modal-sheet bottom" style="max-height:90vh;">
+      <div class="handle"></div>
+      <h3>📝 新建档案</h3>
+      <div class="seg-row"><button class="seg active" onclick="setIdType('id',this)">🪪 有身份证</button><button class="seg" onclick="setIdType('none',this)">👤 无身份证</button></div>
+      <div id="id-form"><div class="field"><label>身份证号</label><input placeholder="请输入18位身份证号"></div></div>
+      <div id="no-id-form" style="display:none;"><div style="display:flex;gap:10px;"><div class="field" style="flex:2"><label>姓名</label><input placeholder="请输入姓名"></div><div class="field" style="flex:1"><label>性别</label><select><option>男</option><option>女</option></select></div></div><div class="field"><label>出生日期</label><input type="date"></div></div>
+      <div class="field"><label>手机号</label><input placeholder="请输入手机号"></div>
+      <button class="modal-btn" onclick="handleNewPatientReg(this)">确认建档</button>
+    </div>
+  </div>
+
+  <!-- ====== 退出确认弹窗 ====== -->
+  <div class="modal-overlay" id="logoutConfirm">
+    <div class="modal-center">
+      <h3 style="text-align:center;margin-bottom:8px;">🚪 退出登录</h3>
+      <p style="text-align:center;font-size:14px;color:var(--text-secondary);margin:12px 0 20px;">确定要退出当前账号吗？</p>
+      <div style="display:flex;gap:12px;">
+        <button class="modal-btn" style="background:var(--border);color:var(--text);flex:1;" onclick="closeModal('logoutConfirm')">取消</button>
+        <button class="modal-btn" id="confirmLogoutBtn" style="background:linear-gradient(135deg,var(--danger),#b91c1c);flex:1;" onclick="doLogout()">退出</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var toastTimer;
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('toast-error','toast-success');
+  if (type === 'error') t.classList.add('toast-error');
+  else if (type === 'success') t.classList.add('toast-success');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+function shouldFail() { return Math.random() < 0.15; }
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById(tab).classList.add('active');
+  document.querySelectorAll('.tabbar .tab').forEach(function(t){ t.classList.remove('active'); });
+  var tabs = {home:0, payments:1, messages:2, mine:3, visits:0};
+  var idx = tabs[tab];
+  if (idx !== undefined) {
+    document.querySelectorAll('.tabbar .tab')[idx].classList.add('active');
+  }
+  window.scrollTo(0,0);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(function(m){
+  m.addEventListener('click',function(e){ if(e.target===this) this.classList.remove('active'); });
+});
+
+/* ===== 表单错误 ===== */
+function clearFieldErrors() {
+  document.querySelectorAll('.field-error').forEach(function(el){ el.classList.remove('field-error'); });
+}
+
+/* ===== 处方显示切换 ===== */
+function refreshRxDisplay(hasData) {
+  var rxSection = document.getElementById('rxSection');
+  var rxEmpty = document.getElementById('rxEmpty');
+  if (rxSection) rxSection.style.display = hasData ? 'block' : 'none';
+  if (rxEmpty) rxEmpty.style.display = hasData ? 'none' : 'block';
+}
+
+/* ===== 登录 ===== */
+var codeTimer;
+function sendCode() {
+  var phone = document.getElementById('loginPhone').value;
+  if (phone.length < 11) { showToast('请输入正确的手机号','error'); return; }
+  var btn = document.getElementById('codeBtn');
+  btn.disabled = true;
+  var sec = 60; btn.textContent = sec + 's';
+  codeTimer = setInterval(function() {
+    sec--; btn.textContent = sec + 's';
+    if (sec <= 0) { clearInterval(codeTimer); btn.disabled = false; btn.textContent = '获取验证码'; }
+  }, 1000);
+  showToast('验证码已发送至 ' + phone.slice(0,3) + '****' + phone.slice(7),'success');
+}
+
+function doLogin() {
+  clearFieldErrors();
+  var phone = document.getElementById('loginPhone').value;
+  var code = document.getElementById('loginCode').value;
+  var loginBtn = document.getElementById('loginBtn');
+  if (phone.length < 11) {
+    document.getElementById('loginPhone').closest('.field').classList.add('field-error');
+    showToast('请输入正确的手机号','error');
+    return;
+  }
+  if (code.length < 4) {
+    document.getElementById('loginCode').closest('.field').classList.add('field-error');
+    showToast('请输入验证码','error');
+    return;
+  }
+  if (shouldFail()) {
+    showToast('❌ 登录失败：网络异常，请重试','error');
+    return;
+  }
+  loginBtn.disabled = true;
+  loginBtn.textContent = '处理中...';
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('loading').classList.add('active');
+  setTimeout(function() {
+    var patientDB = JSON.parse(localStorage.getItem('patientDB') || '{}');
+    var existing = patientDB[phone];
+    document.getElementById('regPhone').value = phone;
+    if (existing) {
+      saveCurrentSession(existing);
+      restoreSession(existing);
+    } else {
+      document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+      document.getElementById('register').classList.add('active');
+      window.scrollTo(0,0);
+    }
+    loginBtn.disabled = false;
+    loginBtn.textContent = '登 录';
+  }, 800);
+}
+
+function doRegister() {
+  clearFieldErrors();
+  var name = document.getElementById('regName').value.trim();
+  var idCard = document.getElementById('regId').value.trim();
+  var phone = document.getElementById('regPhone').value;
+  var regBtn = document.getElementById('regBtn');
+  if (!name) {
+    document.getElementById('regName').closest('.field').classList.add('field-error');
+    showToast('请输入姓名','error');
+    return;
+  }
+  if (idCard.length < 18) {
+    document.getElementById('regId').closest('.field').classList.add('field-error');
+    showToast('请输入正确的身份证号','error');
+    return;
+  }
+  if (shouldFail()) {
+    showToast('❌ 建档失败：系统繁忙，请重试','error');
+    return;
+  }
+  regBtn.disabled = true;
+  regBtn.textContent = '处理中...';
+  var gender = document.getElementById('regGender').value;
+  var birth = document.getElementById('regBirth').value;
+  var addr = document.getElementById('regAddr').value;
+  var archivesNo = 'P' + Date.now().toString().slice(-6);
+  var patientData = {
+    name: name, phone: phone, gender: gender, birth: birth,
+    idCard: idCard, addr: addr, archivesNo: archivesNo, hasRxData: false
+  };
+  var patientDB = JSON.parse(localStorage.getItem('patientDB') || '{}');
+  patientDB[phone] = patientData;
+  localStorage.setItem('patientDB', JSON.stringify(patientDB));
+  saveCurrentSession(patientData);
+  showToast('✅ 建档成功！','success');
+  setTimeout(function() {
+    document.querySelector('.hero-name').textContent = name;
+    document.querySelector('.hero-id').textContent = '档案号 ' + archivesNo;
+    var ph2 = document.querySelector('.profile-header h2');
+    var pp = document.querySelector('.profile-header p');
+    if (ph2) ph2.textContent = name;
+    if (pp) pp.textContent = '档案号 ' + archivesNo + ' · ' + gender + ' · ' + birth;
+    refreshRxDisplay(false);
+    switchTab('home');
+    regBtn.disabled = false;
+    regBtn.textContent = '确认建档';
+  }, 600);
+}
+
+/* ===== 挂号 ===== */
+function handleReg(btn, doctorName, queueCount) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '处理中...';
+  setTimeout(function() {
+    if (shouldFail()) {
+      showToast('❌ 挂号失败：系统繁忙，请重试','error');
+      btn.textContent = '选他';
+      btn.disabled = false;
+      return;
+    }
+    closeModal('regModal');
+    showToast('✅ 挂号成功！当前排队 ' + queueCount + '人','success');
+    setTimeout(function() {
+      btn.textContent = '选他';
+      btn.disabled = false;
+    }, 400);
+  }, 1200 + Math.random() * 800);
+}
+
+function handleAutoReg() {
+  var btn = document.getElementById('autoRegBtn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '处理中...';
+  setTimeout(function() {
+    if (shouldFail()) {
+      showToast('❌ 分诊失败：系统繁忙，请重试','error');
+      btn.textContent = '确认分诊';
+      btn.disabled = false;
+      return;
+    }
+    closeModal('regModal');
+    showToast('✅ 已自动分诊至 中医内科 · 王建国 主任','success');
+    btn.textContent = '确认分诊';
+    btn.disabled = false;
+  }, 1200 + Math.random() * 800);
+}
+
+/* ===== 缴费 ===== */
+function handlePayment() {
+  var btn = document.getElementById('payBtn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '处理中...';
+  setTimeout(function() {
+    if (shouldFail()) {
+      showToast('❌ 缴费失败：系统繁忙，请重试','error');
+      btn.textContent = '确认缴费';
+      btn.disabled = false;
+      return;
+    }
+    closeModal('paymentModal');
+    showToast('✅ 缴费成功！请前往药房取药','success');
+    btn.textContent = '确认缴费';
+    btn.disabled = false;
+  }, 1200 + Math.random() * 800);
+}
+
+/* ===== 旧入口建档 ===== */
+function handleNewPatientReg(btn) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '处理中...';
+  setTimeout(function() {
+    if (shouldFail()) {
+      showToast('❌ 建档失败：系统繁忙，请重试','error');
+      btn.textContent = '确认建档';
+      btn.disabled = false;
+      return;
+    }
+    closeModal('newPatientModal');
+    showToast('✅ 建档成功！','success');
+    btn.textContent = '确认建档';
+    btn.disabled = false;
+  }, 1000);
+}
+
+/* ===== 退出登录 ===== */
+function confirmLogout() {
+  openModal('logoutConfirm');
+}
+
+function doLogout() {
+  closeModal('logoutConfirm');
+  // Clear sensitive DOM data
+  document.querySelector('.hero-name').textContent = '';
+  document.querySelector('.hero-id').textContent = '';
+  var ph2 = document.querySelector('.profile-header h2');
+  var pp = document.querySelector('.profile-header p');
+  if (ph2) ph2.textContent = '';
+  if (pp) pp.textContent = '';
+  // Clear localStorage
+  localStorage.removeItem('currentPatient');
+  localStorage.removeItem('loggedIn');
+  // Go to login
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('login').classList.add('active');
+  document.querySelectorAll('.tabbar .tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.tabbar .tab')[0].classList.add('active');
+  document.getElementById('loginPhone').value = '';
+  document.getElementById('loginCode').value = '';
+  window.scrollTo(0,0);
+  showToast('已退出登录');
+}
+
+/* ===== 搜索医生 ===== */
+function filterDoctors() {
+  var q = (document.getElementById('doctorSearch').value || '').trim().toLowerCase();
+  var dept = document.querySelector('#reg-spec select').value;
+  var items = document.querySelectorAll('#doctorList .doctor-item');
+  var visible = 0;
+  items.forEach(function(item) {
+    var name = (item.dataset.name || '').toLowerCase();
+    var matchDept = !dept || item.dataset.dept === dept;
+    var matchName = !q || name.indexOf(q) !== -1;
+    var show = matchDept && matchName;
+    item.style.display = show ? 'flex' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('noDocMatch').style.display = visible === 0 ? 'block' : 'none';
+}
+
+/* ===== 消息Tab ===== */
+function switchMsgTab(t, el) {
+  document.querySelectorAll('#msgTabs .seg').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+  var items = document.querySelectorAll('#msgList .msg-item');
+  items.forEach(function(item){ item.style.display = 'flex'; });
+  document.getElementById('msgEmpty').style.display = 'none';
+  if (t === 'queue') {
+    items.forEach(function(item){ if((item.querySelector('h4')||{}).textContent.indexOf('叫号')===-1) item.style.display='none'; });
+  } else if (t === 'notice') {
+    items.forEach(function(item){ if((item.querySelector('h4')||{}).textContent.indexOf('叫号')!==-1) item.style.display='none'; });
+  }
+  var visible = 0; items.forEach(function(i){ if(i.style.display !== 'none') visible++; });
+  if (visible === 0) document.getElementById('msgEmpty').style.display = 'block';
+}
+
+/* ===== 挂号类型 ===== */
+function setRegType(t, el) {
+  document.querySelectorAll('#regModal .seg').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('reg-spec').style.display = t === 'spec' ? 'block' : 'none';
+  document.getElementById('reg-auto').style.display = t === 'auto' ? 'block' : 'none';
+}
+function setIdType(t, el) {
+  document.querySelectorAll('#newPatientModal .seg').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('id-form').style.display = t === 'id' ? 'block' : 'none';
+  document.getElementById('no-id-form').style.display = t === 'none' ? 'block' : 'none';
+}
+
+/* ===== 网络检测 ===== */
+function checkNet() {
+  var banner = document.getElementById('netBanner');
+  if (navigator.onLine) { banner.classList.remove('show'); showToast('网络已恢复','success'); }
+  else { banner.classList.add('show'); }
+}
+window.addEventListener('online', function(){ var b=document.getElementById('netBanner'); if(b)b.classList.remove('show'); showToast('网络已恢复','success'); });
+window.addEventListener('offline', function(){ var b=document.getElementById('netBanner'); if(b)b.classList.add('show'); });
+
+/* ===== 时钟 ===== */
+function updateClock() { var c=document.getElementById('clock'); if(c)c.textContent=new Date().toTimeString().slice(0,5); }
+updateClock(); setInterval(updateClock, 30000);
+
+/* ===== 数据持久化 ===== */
+function saveCurrentSession(data) {
+  localStorage.setItem('currentPatient', JSON.stringify(data));
+  localStorage.setItem('loggedIn', 'true');
+}
+
+function restoreSession(data) {
+  document.querySelector('.hero-name').textContent = data.name || '用户';
+  document.querySelector('.hero-id').textContent = '档案号 ' + (data.archivesNo || '');
+  var ph2 = document.querySelector('.profile-header h2');
+  var pp = document.querySelector('.profile-header p');
+  if (ph2) ph2.textContent = data.name || '用户';
+  if (pp) pp.textContent = '档案号 ' + (data.archivesNo || '') + ' · ' + (data.gender || '') + ' · ' + (data.birth || '');
+  refreshRxDisplay(data.hasRxData !== false);
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('home').classList.add('active');
+  document.querySelectorAll('.tabbar .tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.tabbar .tab')[0].classList.add('active');
+  window.scrollTo(0,0);
+  showToast('✅ 欢迎回来，' + (data.name || '用户'),'success');
+}
+
+function initApp() {
+  // Seed demo patient for returning user flow
+  var patientDB = JSON.parse(localStorage.getItem('patientDB') || '{}');
+  if (!patientDB['13800138000']) {
+    patientDB['13800138000'] = {
+      name: '张三', phone: '13800138000', gender: '男', birth: '1990-01-01',
+      idCard: '110101199001010011', addr: '北京市朝阳区',
+      archivesNo: 'P20240001', hasRxData: true
+    };
+    localStorage.setItem('patientDB', JSON.stringify(patientDB));
+  }
+  // Restore session
+  var loggedIn = localStorage.getItem('loggedIn');
+  if (loggedIn === 'true') {
+    var data = JSON.parse(localStorage.getItem('currentPatient') || '{}');
+    if (data && data.phone) {
+      document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+      document.getElementById('loading').classList.add('active');
+      setTimeout(function() { restoreSession(data); }, 600);
+      return;
+    }
+  }
+  // Default: login page stays visible
+}
+
+/* ===== 排队模拟自动刷新 ===== */
+var queueSimTimer;
+function startQueueSimulation() {
+  queueSimTimer = setInterval(function() {
+    var aheadEls = document.querySelectorAll('.queue-ahead');
+    aheadEls.forEach(function(el) {
+      if (el.offsetParent === null) return; // not visible
+      var text = el.textContent || '';
+      var match = text.match(/(\d+)/);
+      if (match) {
+        var num = parseInt(match[1]);
+        var delta = Math.random() > 0.6 ? -1 : (Math.random() > 0.5 ? 1 : 0);
+        if (delta === -1 && num <= 0) delta = 0;
+        num = Math.max(0, Math.min(15, num + delta));
+        el.textContent = text.replace(/\d+/, num);
+      }
+    });
+    // Update queue modal number
+    var qNum = document.querySelector('#queueModal .queue-num .num');
+    if (qNum && qNum.offsetParent !== null) {
+      var current = parseInt(qNum.textContent);
+      if (!isNaN(current) && Math.random() > 0.75) {
+        qNum.textContent = String(current + 1).padStart(2, '0');
+      }
+    }
+    // Update home queue number
+    var hNum = document.querySelector('#home .queue-num .num');
+    if (hNum && hNum.offsetParent !== null) {
+      var hc = parseInt(hNum.textContent);
+      if (!isNaN(hc) && Math.random() > 0.75) {
+        hNum.textContent = String(hc + (Math.random() > 0.5 ? 1 : 0)).padStart(2, '0');
+      }
+    }
+  }, 8000);
+}
+
+// Initialize
+initApp();
+startQueueSimulation();
+</script>
+</body>
+</html>

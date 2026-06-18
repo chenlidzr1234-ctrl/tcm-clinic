@@ -1,0 +1,16 @@
+# Playwright MCP screenshots/logs
+.playwright-mcp/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp scripts
+_*.py
+_*.js
