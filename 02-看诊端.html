@@ -62,980 +62,298 @@ body {
   box-shadow: 0 0 60px rgba(15,59,94,0.04);
 }
 
-/* ========================================
-   Top Ornament
-   ======================================== */
-.top-ornament {
-  height: 4px;
-  background: linear-gradient(90deg, var(--primary), #4a7ea8, var(--primary));
-  position: relative;
-  overflow: hidden;
-}
-.top-ornament::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
-  animation: shimmer 3s infinite;
-}
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
+.top-ornament { height: 4px; background: linear-gradient(90deg, var(--primary), #4a7ea8, var(--primary)); position: relative; overflow: hidden; }
+.top-ornament::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); animation: shimmer 3s infinite; }
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
-/* ========================================
-   Status Bar
-   ======================================== */
-.status-bar {
-  padding: 6px 28px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  color: var(--text-secondary);
-  background: rgba(255,255,255,0.70);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-light);
-}
-.status-bar .sb-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.status-bar .clock {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.5px;
-  font-weight: 500;
-  color: var(--text);
-  font-size: 13px;
-}
-.status-bar .clock-icon {
-  font-size: 13px;
-  opacity: 0.7;
-}
-.status-bar .sb-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.status-bar .room-badge {
-  background: var(--primary-lighter);
-  padding: 2px 12px;
-  border-radius: 10px;
-  color: var(--primary);
-  font-weight: 500;
-  font-size: 12px;
-}
-.status-bar .net-indicator {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-}
+.status-bar { padding: 6px 28px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); background: rgba(255,255,255,0.70); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-light); }
+.status-bar .sb-left { display: flex; align-items: center; gap: 8px; }
+.status-bar .clock { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; font-weight: 500; color: var(--text); font-size: 13px; }
+.status-bar .clock-icon { font-size: 13px; opacity: 0.7; }
+.status-bar .sb-right { display: flex; align-items: center; gap: 14px; }
+.status-bar .room-badge { background: var(--primary-lighter); padding: 2px 12px; border-radius: 10px; color: var(--primary); font-weight: 500; font-size: 12px; }
+.status-bar .net-indicator { display: flex; align-items: center; gap: 4px; font-size: 11px; }
 .status-bar .net-indicator.online { color: var(--success); }
 .status-bar .net-indicator.offline { color: var(--danger); }
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  display: inline-block;
-}
+.dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 .dot.online { background: var(--success); }
 .dot.offline { background: var(--danger); }
 
-/* ========================================
-   Header
-   ======================================== */
-.header {
-  padding: 14px 28px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-  position: relative;
-  overflow: hidden;
-}
-.header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  opacity: 0.25;
-  pointer-events: none;
-}
-.header .back {
-  font-size: 26px;
-  cursor: pointer;
-  padding: 2px 6px;
-  color: rgba(255,255,255,0.85);
-  position: relative;
-  transition: all var(--transition);
-  line-height: 1;
-  font-weight: 300;
-}
+.header { padding: 14px 28px; display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); position: relative; overflow: hidden; }
+.header::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); opacity: 0.25; pointer-events: none; }
+.header .back { font-size: 26px; cursor: pointer; padding: 2px 6px; color: rgba(255,255,255,0.85); position: relative; transition: all var(--transition); line-height: 1; font-weight: 300; }
 .header .back:hover { color: #fff; }
 .header .back:active { transform: scale(0.92); }
 .header .header-left { flex: 1; position: relative; }
-.header h1 {
-  font-family: 'Noto Serif SC', serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
-  position: relative;
-  letter-spacing: 1.5px;
-}
-.header .header-sub {
-  font-size: 12px;
-  color: rgba(255,255,255,0.6);
-  margin-top: 1px;
-  position: relative;
-}
-.header .header-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  position: relative;
-}
-.header .doc-badge {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(255,255,255,0.12);
-  padding: 5px 14px 5px 10px;
-  border-radius: 20px;
-  backdrop-filter: blur(4px);
-}
-.header .doc-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Noto Serif SC', serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-}
+.header h1 { font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 700; color: #fff; position: relative; letter-spacing: 1.5px; }
+.header .header-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 1px; position: relative; }
+.header .header-right { display: flex; align-items: center; gap: 12px; position: relative; }
+.header .doc-badge { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.12); padding: 5px 14px 5px 10px; border-radius: 20px; backdrop-filter: blur(4px); }
+.header .doc-avatar { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
 .header .doc-info { line-height: 1.3; }
 .header .doc-name { font-size: 13px; font-weight: 600; color: #fff; display: block; }
 .header .doc-title { font-size: 11px; color: rgba(255,255,255,0.65); display: block; }
 
-/* ========================================
-   Page System
-   ======================================== */
-.page {
-  display: none;
-  padding: 20px 28px;
-  padding-bottom: 92px;
-  animation: fadeIn 0.35s ease;
-}
-.page.active { display: block; }
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.page { display: none; animation: fadeIn 0.35s ease; }
+.page.active { display: flex; flex-direction: column; }
+.page-padded { padding: 20px 28px; padding-bottom: 92px; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ========================================
-   Card
-   ======================================== */
-.card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
-  transition: box-shadow var(--transition), transform var(--transition);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--primary);
-  position: relative;
-}
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); transition: box-shadow var(--transition), transform var(--transition); border: 1px solid var(--border); border-left: 3px solid var(--primary); position: relative; }
 .card:hover { box-shadow: var(--shadow-md); }
-.card-header {
-  font-family: 'Noto Serif SC', serif;
-  font-size: 15px;
-  font-weight: 700;
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--primary);
-}
-.card-header .icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  background: var(--primary-lighter);
-  color: var(--primary);
-  flex-shrink: 0;
-}
+.card-header { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--primary); }
+.card-header .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; background: var(--primary-lighter); color: var(--primary); flex-shrink: 0; }
 
-/* ========================================
-   Form Fields
-   ======================================== */
 .field { margin-bottom: 16px; }
-.field label {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  margin-bottom: 5px;
-  letter-spacing: 0.3px;
-}
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  padding: 11px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  outline: none;
-  transition: all var(--transition);
-  background: #fafaf8;
-  font-family: inherit;
-  color: var(--text);
-}
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  border-color: var(--primary);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(15,59,94,0.08);
-}
+.field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; letter-spacing: 0.3px; }
+.field input, .field select, .field textarea { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; transition: all var(--transition); background: #fafaf8; font-family: inherit; color: var(--text); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
 .field textarea { resize: vertical; min-height: 56px; }
 
-/* ========================================
-   Buttons
-   ======================================== */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 28px;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition);
-  font-family: inherit;
-  letter-spacing: 0.3px;
-}
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 28px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all var(--transition); font-family: inherit; letter-spacing: 0.3px; }
 .btn:active { transform: scale(0.97); }
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--primary-light));
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(15,59,94,0.25);
-}
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; box-shadow: 0 4px 14px rgba(15,59,94,0.25); }
 .btn-primary:hover { box-shadow: 0 6px 20px rgba(15,59,94,0.30); }
-.btn-success {
-  background: linear-gradient(135deg, var(--success), #047857);
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(5,150,105,0.25);
-}
+.btn-success { background: linear-gradient(135deg, var(--success), #047857); color: #fff; box-shadow: 0 4px 14px rgba(5,150,105,0.25); }
 .btn-success:hover { box-shadow: 0 6px 20px rgba(5,150,105,0.30); }
-.btn-outline {
-  background: transparent;
-  color: var(--primary);
-  border: 1.5px solid var(--primary);
-}
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
 .btn-outline:hover { background: var(--primary-lighter); }
-.btn-danger-outline {
-  background: transparent;
-  color: var(--danger);
-  border: 1.5px solid var(--danger);
-  border-radius: var(--radius-sm);
-  padding: 12px 28px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-  transition: all var(--transition);
-}
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: var(--radius-xs); }
+.btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 4px; }
+.btn-danger-outline { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); border-radius: var(--radius-sm); padding: 12px 28px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all var(--transition); }
 .btn-danger-outline:hover { background: var(--danger-light); }
 .btn-block { width: 100%; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 
-/* ========================================
-   Stat Row
-   ======================================== */
-.stat-row {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.stat-card {
-  flex: 1;
-  text-align: center;
-  padding: 16px 8px;
-  background: var(--card);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-.stat-card:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow);
-}
-.stat-card .num {
-  font-family: 'Noto Serif SC', serif;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--primary);
-  line-height: 1.2;
-}
-.stat-card .lbl {
-  font-size: 11px;
-  color: var(--text-secondary);
-  margin-top: 3px;
-  letter-spacing: 0.3px;
-}
+.stat-row { display: flex; gap: 12px; margin-bottom: 16px; }
+.stat-card { flex: 1; text-align: center; padding: 16px 8px; background: var(--card); border-radius: var(--radius-sm); border: 1px solid var(--border); transition: transform var(--transition), box-shadow var(--transition); }
+.stat-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.stat-card .num { font-family: 'Noto Serif SC', serif; font-size: 28px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+.stat-card .lbl { font-size: 11px; color: var(--text-secondary); margin-top: 3px; letter-spacing: 0.3px; }
 
-/* ========================================
-   Patient Items
-   ======================================== */
-.patient-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border-light);
-  cursor: pointer;
-  transition: all var(--transition);
-}
+.patient-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border-light); cursor: pointer; transition: all var(--transition); }
 .patient-item:last-child { border-bottom: none; }
-.patient-item:hover {
-  background: rgba(15,59,94,0.02);
-  margin: 0 -12px;
-  padding-left: 12px;
-  padding-right: 12px;
-  border-radius: var(--radius-xs);
-}
+.patient-item:hover { background: rgba(15,59,94,0.02); margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: var(--radius-xs); }
 .patient-item:active { transform: scale(0.99); }
-.p-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Noto Serif SC', serif;
-  font-size: 19px;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-}
+.p-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 19px; font-weight: 700; color: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 .p-info { flex: 1; min-width: 0; }
-.p-info h4 {
-  font-size: 15px;
-  font-weight: 600;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.p-info h4 span {
-  font-weight: 400;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.p-info p {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.p-tag {
-  font-size: 11px;
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.p-tag.wait {
-  background: var(--warning-light);
-  color: #92400e;
-}
-.p-tag.ing {
-  background: var(--primary-lighter);
-  color: var(--primary);
-}
-.p-tag.done {
-  background: var(--success-light);
-  color: #065f46;
-}
+.p-info h4 { font-size: 15px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.p-info h4 span { font-weight: 400; color: var(--text-secondary); font-size: 13px; }
+.p-info p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-tag { font-size: 11px; padding: 4px 12px; border-radius: 12px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.p-tag.wait { background: var(--warning-light); color: #92400e; }
+.p-tag.ing { background: var(--primary-lighter); color: var(--primary); }
+.p-tag.done { background: var(--success-light); color: #065f46; }
 
-/* ========================================
-   Record Lines
-   ======================================== */
-.record-line {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-light);
-  font-size: 13px;
-}
+.record-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
 .record-line:last-child { border-bottom: none; }
 .record-line .lbl { color: var(--text-secondary); }
 .record-line .val { font-weight: 500; }
 
-/* ========================================
-   Segmented Control
-   ======================================== */
-.segmented {
-  display: flex;
-  gap: 6px;
-  padding: 4px;
-  background: var(--bg-alt);
-  border-radius: var(--radius-sm);
-  margin-bottom: 16px;
-}
-.segmented .seg {
-  flex: 1;
-  padding: 8px 12px;
-  text-align: center;
-  border: none;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all var(--transition);
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: inherit;
-}
-.segmented .seg.active {
-  background: var(--card);
-  color: var(--text);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
+.segmented { display: flex; gap: 6px; padding: 4px; background: var(--bg-alt); border-radius: var(--radius-sm); margin-bottom: 16px; }
+.segmented .seg { flex: 1; padding: 8px 12px; text-align: center; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition); background: transparent; color: var(--text-secondary); font-family: inherit; }
+.segmented .seg.active { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 
-/* ========================================
-   Search
-   ======================================== */
-.search {
-  position: relative;
-  margin-bottom: 14px;
-}
-.search input {
-  width: 100%;
-  padding: 11px 14px 11px 40px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  outline: none;
-  transition: all var(--transition);
-  background: #fafaf8;
-  font-family: inherit;
-}
-.search input:focus {
-  border-color: var(--primary);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(15,59,94,0.08);
-}
-.search .s-icon {
-  position: absolute;
-  left: 13px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-  font-size: 15px;
-  pointer-events: none;
-}
+.diag-banner { background: var(--primary-lighter); border-left: 4px solid var(--primary); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.diag-banner .db-icon { font-size: 16px; flex-shrink: 0; }
 
-/* ========================================
-   Drug Items
-   ======================================== */
-.drug-item {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--primary);
-  border-radius: var(--radius-sm);
-  margin-bottom: 10px;
-  transition: all var(--transition);
-  background: var(--card);
-}
-.drug-item:hover { box-shadow: var(--shadow); }
-.drug-item .drug-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.drug-item .drug-top h4 {
-  font-size: 14px;
-  font-weight: 600;
-  font-family: 'Noto Serif SC', serif;
-}
-.drug-item .drug-top .rec-badge {
-  font-size: 10px;
-  background: var(--warning-light);
-  color: #92400e;
-  padding: 2px 10px;
-  border-radius: 8px;
-  white-space: nowrap;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-.drug-item .drug-pinyin {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.drug-item .drug-mid {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.drug-item .stock-wrap {
-  flex: 1;
-  min-width: 0;
-}
-.drug-item .stock-text {
-  font-size: 12px;
-  color: var(--text-secondary);
-  display: block;
-  margin-bottom: 4px;
-}
-.drug-item .stock-bar {
-  height: 4px;
-  background: var(--bg-alt);
-  border-radius: 2px;
-  overflow: hidden;
-  max-width: 120px;
-}
-.drug-item .stock-bar .fill {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 0.6s ease;
-}
-.drug-item .stock-bar .fill.ok { background: var(--success); }
-.drug-item .stock-bar .fill.low { background: var(--danger); }
-.drug-item .drug-bottom {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: flex-end;
-}
-.drug-item .qty {
-  width: 60px;
-  padding: 6px 10px;
-  border: 1.5px solid var(--border);
-  border-radius: 6px;
-  text-align: center;
-  font-size: 14px;
-  outline: none;
-  background: #fafaf8;
-  font-family: inherit;
-}
-.drug-item .qty:focus { border-color: var(--primary); }
-.drug-item .qty-unit {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-/* ========================================
-   Prescription Summary
-   ======================================== */
-.rx-summary {
-  background: #fafaf8;
-  border-radius: var(--radius-sm);
-  padding: 14px;
-  margin-top: 14px;
-}
-.rx-summary .line {
-  display: flex;
-  justify-content: space-between;
-  padding: 7px 0;
-  font-size: 13px;
-  border-bottom: 1px solid var(--border-light);
-}
-.rx-summary .line:last-child { border-bottom: none; }
-.rx-summary .line-total {
-  font-weight: 700;
-  font-size: 16px;
-  padding-top: 10px;
-  border-top: 2px solid var(--border);
-  margin-top: 6px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.rx-summary .total-amount {
-  color: #b45309;
-  font-size: 18px;
-  font-family: 'Noto Serif SC', serif;
-}
-
-/* ========================================
-   Diagnosis Banner
-   ======================================== */
-.diag-banner {
-  background: var(--primary-lighter);
-  border-left: 4px solid var(--primary);
-  border-radius: var(--radius-sm);
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.diag-banner .db-icon {
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-/* ========================================
-   Tabbar
-   ======================================== */
-.tabbar {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 1200px;
-  width: 100%;
-  background: rgba(255,255,255,0.93);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  display: flex;
-  border-top: 1px solid var(--border);
-  z-index: 100;
-  padding-bottom: env(safe-area-inset-bottom, 0);
-  box-shadow: 0 -2px 12px rgba(15,59,94,0.05);
-}
-.tabbar .tab {
-  flex: 1;
-  padding: 8px 0 6px;
-  text-align: center;
-  font-size: 11px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color var(--transition);
-  position: relative;
-  user-select: none;
-}
-.tabbar .tab:hover { color: var(--text); }
-.tabbar .tab.active { color: var(--primary); }
-.tabbar .tab.active::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 28px;
-  height: 2.5px;
-  background: var(--primary);
-  border-radius: 0 0 4px 4px;
-}
-.tabbar .tab .ti {
-  font-size: 20px;
-  display: block;
-  margin-bottom: 1px;
-}
-.tabbar .tab .tl { font-size: 10px; }
-
-/* ========================================
-   Success Page
-   ======================================== */
-.success-page {
-  text-align: center;
-  padding: 50px 20px;
-}
-.success-page .check-circle {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--success-light), #a7f3d0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 18px;
-  font-size: 36px;
-  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
-  box-shadow: 0 4px 20px rgba(5,150,105,0.15);
-}
-@keyframes popIn {
-  0% { transform: scale(0); }
-  80% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-.success-page h2 {
-  font-family: 'Noto Serif SC', serif;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--primary-dark);
-}
-.success-page .sub {
-  color: var(--text-secondary);
-  font-size: 13px;
-  margin-top: 4px;
-}
-.success-page .actions {
-  margin-top: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 320px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* ========================================
-   Grid & Utilities
-   ======================================== */
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.box-info {
-  background: #f9fafb;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 14px;
-  margin-bottom: 12px;
-}
-.box-info h4 {
-  font-size: 14px;
-  margin-bottom: 8px;
-  color: var(--text);
-}
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d4d0c9; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #b8b4ac; }
-
-/* ========================================
-   Stats Charts (pure CSS)
-   ======================================== */
-.chart-group { margin-top: 12px; }
-.chart-item {
-  margin-bottom: 12px;
-}
-.chart-item .chart-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-bottom: 4px;
-}
-.chart-item .chart-label .cl-name { color: var(--text); font-weight: 500; }
-.chart-bar {
-  height: 8px;
-  background: var(--bg-alt);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.chart-bar .fill {
-  height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--primary), #4a7ea8);
-  transition: width 0.8s ease;
-}
-.chart-bar .fill.green { background: linear-gradient(90deg, var(--success), #34d399); }
-.chart-bar .fill.orange { background: linear-gradient(90deg, var(--warning), #fbbf24); }
-.chart-bar .fill.indigo { background: linear-gradient(90deg, var(--secondary), #818cf8); }
-
-/* ========================================
-   Modal
-   ======================================== */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(15,59,94,0.35);
-  z-index: 200;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-}
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,59,94,0.35); z-index: 200; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .modal-overlay.active { display: flex; }
-.modal-content {
-  background: var(--card);
-  border-radius: 16px;
-  max-width: 500px;
-  width: 100%;
-  max-height: 80vh;
-  overflow-y: auto;
-  animation: modalIn 0.25s ease;
-  box-shadow: 0 20px 60px rgba(15,59,94,0.15);
-  border: 1px solid var(--border);
-}
-@keyframes modalIn {
-  from { transform: scale(0.95) translateY(8px); opacity: 0; }
-  to { transform: scale(1) translateY(0); opacity: 1; }
-}
-.modal-header {
-  padding: 18px 24px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.modal-header h3 {
-  font-family: 'Noto Serif SC', serif;
-  font-size: 16px;
-  font-weight: 700;
-}
-.modal-header .close-btn {
-  font-size: 28px;
-  cursor: pointer;
-  color: var(--text-muted);
-  padding: 0 4px;
-  line-height: 1;
-  transition: color var(--transition);
-  background: none;
-  border: none;
-  font-family: inherit;
-}
+.modal-content { background: var(--card); border-radius: 16px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; animation: modalIn 0.25s ease; box-shadow: 0 20px 60px rgba(15,59,94,0.15); border: 1px solid var(--border); }
+@keyframes modalIn { from { transform: scale(0.95) translateY(8px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; }
+.modal-header .close-btn { font-size: 28px; cursor: pointer; color: var(--text-muted); padding: 0 4px; line-height: 1; transition: color var(--transition); background: none; border: none; font-family: inherit; }
 .modal-header .close-btn:hover { color: var(--text); }
 .modal-body { padding: 20px 24px; }
-.modal-footer {
-  padding: 14px 24px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-}
-.history-item {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-light);
-}
+.modal-footer { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+.history-item { padding: 12px 0; border-bottom: 1px solid var(--border-light); }
 .history-item:last-child { border-bottom: none; }
 .history-item .h-date { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
 .history-item .h-diagnosis { font-size: 14px; font-weight: 600; margin: 2px 0; display: flex; align-items: center; gap: 6px; }
 .history-item .h-prescription { font-size: 12px; color: var(--text-secondary); }
 
-/* ========================================
-   Skeleton Loading
-   ======================================== */
-.skeleton {
-  background: linear-gradient(90deg, #eeede9 25%, #e6e4df 50%, #eeede9 75%);
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.5s infinite;
-  border-radius: 4px;
-}
-@keyframes skeleton-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-.skeleton-row {
-  display: flex;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border-light);
-}
-.skeleton-row .sk-avatar { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; }
-.skeleton-row .sk-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
-.skeleton-row .sk-line { height: 12px; width: 100%; }
-.skeleton-row .sk-line.short { width: 60%; }
-.skeleton-card {
-  padding: 20px;
-  margin-bottom: 16px;
-  border-radius: var(--radius);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--border);
-}
-.skeleton-card .sk-h { height: 16px; width: 40%; margin-bottom: 14px; }
-.skeleton-card .sk-stat { display: flex; gap: 10px; }
-.skeleton-card .sk-stat-item { flex: 1; height: 60px; border-radius: var(--radius-sm); }
+.skeleton { background: linear-gradient(90deg, #eeede9 25%, #e6e4df 50%, #eeede9 75%); background-size: 200% 100%; animation: skeleton-shimmer 1.5s infinite; border-radius: 4px; }
+@keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skeleton-row { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border-light); }
 
-/* ========================================
-   Empty & Error States
-   ======================================== */
-.empty-state {
-  text-align: center;
-  padding: 50px 20px;
-}
-.empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; opacity: 0.5; }
-.empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-.empty-state p { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; }
+.tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); max-width: 1200px; width: 100%; background: rgba(255,255,255,0.93); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; border-top: 1px solid var(--border); z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: 0 -2px 12px rgba(15,59,94,0.05); }
+.tabbar .tab { flex: 1; padding: 8px 0 6px; text-align: center; font-size: 11px; color: var(--text-secondary); cursor: pointer; transition: color var(--transition); position: relative; user-select: none; }
+.tabbar .tab:hover { color: var(--text); }
+.tabbar .tab.active { color: var(--primary); }
+.tabbar .tab.active::after { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 2.5px; background: var(--primary); border-radius: 0 0 4px 4px; }
+.tabbar .tab .ti { font-size: 20px; display: block; margin-bottom: 1px; }
+.tabbar .tab .tl { font-size: 10px; }
 
-.error-state {
-  text-align: center;
-  padding: 50px 20px;
-}
-.error-state .error-icon { font-size: 48px; margin-bottom: 12px; }
-.error-state h3 { font-size: 16px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
-.error-state p { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; }
+.success-page { text-align: center; padding: 50px 20px; }
+.success-page .check-circle { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(135deg, var(--success-light), #a7f3d0); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 36px; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 4px 20px rgba(5,150,105,0.15); }
+@keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.success-page h2 { font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 700; color: var(--primary-dark); }
+.success-page .sub { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
 
-/* ========================================
-   Toast & Network Banner
-   ======================================== */
-.toast {
-  position: fixed;
-  top: 60px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--text);
-  color: #fff;
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  z-index: 1000;
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-  max-width: 90%;
-  text-align: center;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-}
+.toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 24px; border-radius: 8px; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 90%; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
 .toast.show { opacity: 1; }
+.network-banner { background: var(--danger); color: #fff; text-align: center; padding: 7px 16px; font-size: 13px; font-weight: 500; display: none; animation: slideDown 0.3s ease; }
+@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
 
-.network-banner {
-  background: var(--danger);
-  color: #fff;
-  text-align: center;
-  padding: 7px 16px;
-  font-size: 13px;
-  font-weight: 500;
-  display: none;
-  animation: slideDown 0.3s ease;
-}
-@keyframes slideDown {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(0); }
-}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.box-info { background: #f9fafb; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px; }
+.box-info h4 { font-size: 14px; margin-bottom: 8px; color: var(--text); }
 
-/* ========================================
-   Frequent Drug Section
-   ======================================== */
-.freq-section { margin-bottom: 12px; }
-.freq-section .freq-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4d0c9; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #b8b4ac; }
 
-/* ========================================
-   Responsive Adjustments
-   ======================================== */
+.chart-group { margin-top: 12px; }
+.chart-item { margin-bottom: 12px; }
+.chart-item .chart-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.chart-item .chart-label .cl-name { color: var(--text); font-weight: 500; }
+.chart-bar { height: 8px; background: var(--bg-alt); border-radius: 4px; overflow: hidden; }
+.chart-bar .fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), #4a7ea8); transition: width 0.8s ease; }
+.chart-bar .fill.green { background: linear-gradient(90deg, var(--success), #34d399); }
+.chart-bar .fill.orange { background: linear-gradient(90deg, var(--warning), #fbbf24); }
+.chart-bar .fill.indigo { background: linear-gradient(90deg, var(--secondary), #818cf8); }
+
+/* ================================================
+   WORKSTATION PAGE STYLES
+   ================================================ */
+#workstation.page.active { display: flex; flex-direction: column; height: calc(100vh - 70px); overflow: hidden; }
+
+/* Patient Info Sticky Bar */
+.patient-bar { display: flex; align-items: center; gap: 16px; padding: 10px 28px; background: #fff; border-bottom: 2px solid var(--border); flex-shrink: 0; z-index: 10; }
+.patient-bar .pb-name { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; color: var(--text); }
+.patient-bar .pb-meta { font-size: 13px; color: var(--text-secondary); display: flex; gap: 12px; align-items: center; flex: 1; }
+.patient-bar .pb-meta span { white-space: nowrap; }
+.patient-bar .pb-allergy { font-size: 12px; font-weight: 700; color: var(--danger); background: var(--danger-light); padding: 3px 10px; border-radius: 10px; white-space: nowrap; }
+.patient-bar .pb-allergy.safe { color: var(--success); background: var(--success-light); }
+
+/* Medical Record Area */
+.record-area { flex-shrink: 0; padding: 14px 28px; background: #fff; border-bottom: 1px solid var(--border); }
+.record-area .section-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.record-area .complaint-row { margin-bottom: 10px; }
+.record-area .complaint-row textarea { width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-xs); font-size: 14px; outline: none; background: #fafaf8; font-family: inherit; color: var(--text); resize: none; min-height: 38px; }
+.record-area .complaint-row textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+.record-area .inspect-row { display: flex; gap: 12px; }
+.record-area .inspect-row .inspect-item { flex: 1; }
+.record-area .inspect-row .inspect-item label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.record-area .inspect-row .inspect-item textarea { width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-xs); font-size: 14px; outline: none; background: #fafaf8; font-family: inherit; color: var(--text); resize: none; min-height: 38px; }
+.record-area .inspect-row .inspect-item textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+
+/* Diagnosis Search */
+.diag-search-area { flex-shrink: 0; padding: 12px 28px; background: #fff; border-bottom: 1px solid var(--border); position: relative; }
+.diag-search-area .ds-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.diag-search-area .ds-row { display: flex; gap: 10px; align-items: center; }
+.ds-input-wrap { flex: 1; position: relative; }
+.ds-input-wrap input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background: #fafaf8; font-family: inherit; color: var(--text); transition: all var(--transition); }
+.ds-input-wrap input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+.ds-input-wrap input.saved { border-color: var(--success); background: var(--success-light); color: var(--success); font-weight: 600; }
+.ds-save-btn { padding: 10px 20px; white-space: nowrap; flex-shrink: 0; }
+.ds-saved-tag { display: none; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--success-light); color: var(--success); font-weight: 600; font-size: 14px; white-space: nowrap; flex-shrink: 0; align-items: center; gap: 4px; }
+.ds-saved-tag.visible { display: flex; }
+
+/* Diagnosis Dropdown */
+.diag-dropdown { display: none; position: absolute; left: 28px; right: 28px; top: 100%; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); z-index: 50; max-height: 200px; overflow-y: auto; margin-top: 2px; }
+.diag-dropdown.open { display: block; }
+.diag-dropdown .dd-hint { padding: 6px 14px; font-size: 11px; color: var(--text-muted); border-bottom: 1px solid var(--border-light); }
+.diag-dropdown .dd-item { padding: 10px 14px; cursor: pointer; font-size: 14px; border-bottom: 1px solid var(--border-light); transition: background var(--transition); display: flex; justify-content: space-between; align-items: center; }
+.diag-dropdown .dd-item:last-child { border-bottom: none; }
+.diag-dropdown .dd-item:hover, .diag-dropdown .dd-item.active { background: var(--primary-lighter); }
+.diag-dropdown .dd-item .dd-code { font-size: 11px; color: var(--text-muted); }
+.diag-dropdown .dd-empty { padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+/* Smart Recommendation Panel */
+.recommend-panel { flex-shrink: 0; background: #fff; border-bottom: 1px solid var(--border); overflow: hidden; max-height: 0; transition: max-height 0.35s cubic-bezier(0.16,1,0.3,1), padding 0.35s ease; }
+.recommend-panel.expanded { max-height: 220px; }
+.recommend-panel .rp-inner { padding: 0 28px 14px; }
+.recommend-panel .rp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-top: 12px; }
+.recommend-panel .rp-title { font-size: 13px; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+.recommend-panel .rp-actions { display: flex; gap: 6px; align-items: center; }
+.recommend-panel .rp-drug-list { display: flex; gap: 8px; flex-wrap: wrap; overflow-y: auto; max-height: 120px; }
+.rp-drug-card { background: #fafaf8; border: 1px solid var(--border); border-radius: var(--radius-xs); padding: 10px 14px; min-width: 180px; flex: 0 0 auto; transition: all var(--transition); }
+.rp-drug-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+.rp-drug-card .rpd-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.rp-drug-card .rpd-meta { font-size: 11px; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; }
+.rp-drug-card .rpd-price { font-weight: 500; color: #b45309; }
+.rp-drug-card.out-of-stock { opacity: 0.45; border-color: var(--border-light); }
+.rp-drug-card.out-of-stock .rpd-name { color: var(--text-muted); }
+.rp-drug-card .rpd-oos { color: var(--danger); font-weight: 600; font-size: 11px; }
+
+/* Prescription Table */
+.rx-table-wrap { flex: 1; display: flex; flex-direction: column; background: #fff; overflow: hidden; min-height: 0; }
+.rx-table-header { display: flex; background: #fafaf8; border-bottom: 2px solid var(--border); flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.rx-table-header .rx-th { padding: 10px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rx-table-body { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.rx-row { display: flex; border-bottom: 1px solid var(--border-light); transition: background var(--transition); align-items: center; }
+.rx-row:hover { background: rgba(15,59,94,0.02); }
+.rx-row .rx-td { padding: 6px 8px; display: flex; align-items: center; }
+.rx-row .rx-td input { width: 100%; padding: 7px 8px; border: 1px solid transparent; border-radius: 4px; font-size: 13px; font-family: inherit; color: var(--text); background: transparent; outline: none; transition: all var(--transition); min-width: 0; }
+.rx-row .rx-td input:hover { background: #fafaf8; border-color: var(--border); }
+.rx-row .rx-td input:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15,59,94,0.06); }
+.rx-row .rx-td .rx-delete { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 4px 6px; border-radius: 4px; transition: all var(--transition); line-height: 1; font-family: inherit; }
+.rx-row .rx-td .rx-delete:hover { color: var(--danger); background: var(--danger-light); }
+.rx-row.locked { pointer-events: none; opacity: 0.5; }
+.rx-row.locked .rx-td input { background: #f5f3ee; color: var(--text-muted); }
+
+/* Drug search dropdown inside table cells */
+.rx-drug-search-wrap { position: relative; width: 100%; }
+.rx-drug-dropdown { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xs); box-shadow: var(--shadow-lg); z-index: 30; max-height: 180px; overflow-y: auto; }
+.rx-drug-dropdown.open { display: block; }
+.rx-drug-dropdown .rx-dd-item { padding: 8px 12px; cursor: pointer; font-size: 13px; border-bottom: 1px solid var(--border-light); transition: background var(--transition); }
+.rx-drug-dropdown .rx-dd-item:hover, .rx-drug-dropdown .rx-dd-item.active { background: var(--primary-lighter); }
+
+/* Column widths */
+.rx-col-idx { width: 36px; justify-content: center; flex-shrink: 0; }
+.rx-col-drug { flex: 2.5; min-width: 140px; }
+.rx-col-spec { flex: 1.5; min-width: 80px; }
+.rx-col-price { width: 80px; flex-shrink: 0; text-align: center; }
+.rx-col-usage { flex: 2; min-width: 100px; }
+.rx-col-qty { width: 80px; flex-shrink: 0; }
+.rx-col-actions { width: 44px; flex-shrink: 0; justify-content: center; }
+.rx-col-price .rx-td, .rx-col-qty .rx-td { justify-content: center; }
+.rx-row .rx-td.rx-col-idx { font-size: 12px; color: var(--text-muted); text-align: center; justify-content: center; }
+
+.bottom-bar { flex-shrink: 0; display: flex; gap: 12px; padding: 10px 28px; background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -2px 8px rgba(15,59,94,0.04); }
+.bottom-bar .btn { flex: 1; }
+
+.rx-locked-placeholder { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
+.rx-locked-placeholder .lock-icon { font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.4; }
+
+.rx-summary-bar { padding: 8px 28px; background: #fffef9; border-bottom: 1px solid var(--border-light); font-size: 13px; display: none; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.rx-summary-bar.visible { display: flex; }
+.rx-summary-bar .total-label { color: var(--text-secondary); }
+.rx-summary-bar .total-amount { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; color: #b45309; }
+
+/* ---- History Drawer ---- */
+.history-overlay { display: none; position: fixed; inset: 0; background: rgba(15,59,94,0.25); z-index: 150; }
+.history-overlay.active { display: block; }
+.history-drawer { position: fixed; top: 0; right: 0; width: 420px; max-width: 90vw; height: 100vh; background: #fff; z-index: 151; box-shadow: -4px 0 30px rgba(15,59,94,0.12); transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); display: flex; flex-direction: column; }
+.history-drawer.open { transform: translateX(0); }
+.history-drawer .hd-header { padding: 16px 20px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.history-drawer .hd-header h3 { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; }
+.history-drawer .hd-close { font-size: 24px; cursor: pointer; padding: 4px 8px; color: rgba(255,255,255,0.7); background: none; border: none; font-family: inherit; transition: color var(--transition); }
+.history-drawer .hd-close:hover { color: #fff; }
+.history-drawer .hd-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.history-drawer .hd-empty { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.history-drawer .hd-empty .hd-empty-icon { font-size: 48px; margin-bottom: 10px; opacity: 0.4; }
+.hd-visit-card { background: #fafaf8; border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px; transition: all var(--transition); }
+.hd-visit-card:hover { box-shadow: var(--shadow); }
+.hd-visit-card .hdv-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.hd-visit-card .hdv-date { font-size: 13px; font-weight: 600; color: var(--text); }
+.hd-visit-card .hdv-diag { font-size: 12px; color: var(--primary); background: var(--primary-lighter); padding: 2px 10px; border-radius: 8px; font-weight: 500; }
+.hd-visit-card .hdv-drugs { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px; }
+.hd-visit-card .hdv-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.hd-visit-card .btn-hd-copy { padding: 6px 14px; font-size: 12px; border: 1px solid var(--primary); border-radius: var(--radius-xs); background: #fff; color: var(--primary); cursor: pointer; font-weight: 500; font-family: inherit; transition: all var(--transition); }
+.hd-visit-card .btn-hd-copy:hover { background: var(--primary-lighter); }
+.hd-visit-card .btn-hd-copy:active { transform: scale(0.96); }
+
+/* History button in patient bar */
+.patient-bar .btn-history { font-size: 12px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 14px; background: #fff; color: var(--primary); cursor: pointer; font-weight: 500; font-family: inherit; transition: all var(--transition); white-space: nowrap; margin-left: auto; flex-shrink: 0; }
+.patient-bar .btn-history:hover { background: var(--primary-lighter); border-color: var(--primary); }
+.patient-bar .btn-history:active { transform: scale(0.96); }
+
 @media (max-width: 640px) {
-  .page { padding: 16px 16px 88px; }
+  .page-padded { padding: 16px 16px 88px; }
   .header { padding: 12px 16px; }
   .status-bar { padding: 6px 16px; }
   .grid-2 { grid-template-columns: 1fr; }
@@ -1044,8 +362,19 @@ body {
   .header .doc-title { display: none; }
   .header .doc-badge { padding-right: 10px; }
   .modal-content { margin: 10px; border-radius: 12px; }
+  .patient-bar { padding: 8px 16px; gap: 8px; }
+  .patient-bar .pb-meta { font-size: 11px; gap: 6px; }
+  .record-area { padding: 10px 16px; }
+  .record-area .inspect-row { flex-direction: column; }
+  .diag-search-area { padding: 10px 16px; }
+  .diag-dropdown { left: 16px; right: 16px; }
+  .recommend-panel .rp-inner { padding: 0 16px 10px; }
+  .recommend-panel .rp-drug-list { flex-wrap: nowrap; overflow-x: auto; }
+  .rx-table-header { font-size: 10px; }
+  .rx-table-wrap { overflow-x: auto; }
+  .bottom-bar { padding: 10px 16px; flex-direction: column; }
+  .rx-summary-bar { padding: 8px 16px; flex-direction: column; font-size: 12px; }
 }
-
 @media (max-width: 480px) {
   .status-bar .net-indicator .net-text { display: none; }
   .header h1 { font-size: 16px; }
@@ -1055,35 +384,23 @@ body {
 <body>
 
 <div class="app">
-
-  <!-- Top Ornament -->
   <div class="top-ornament"></div>
 
-  <!-- Status Bar -->
   <div class="status-bar">
-    <div class="sb-left">
-      <span class="clock-icon">🕐</span>
-      <span class="clock" id="clock">09:30</span>
-    </div>
+    <div class="sb-left"><span class="clock-icon">🕐</span><span class="clock" id="clock">09:30</span></div>
     <div class="sb-right">
-      <span class="net-indicator online" id="netIndicator">
-        <span class="dot online" id="netDot"></span>
-        <span class="net-text" id="netText">已连接</span>
-      </span>
+      <span class="net-indicator online" id="netIndicator"><span class="dot online" id="netDot"></span><span class="net-text" id="netText">已连接</span></span>
       <span class="room-badge">诊室 102</span>
     </div>
   </div>
 
-  <!-- Network Offline Banner -->
   <div class="network-banner" id="networkBanner">⚠️ 网络连接已断开，部分功能可能不可用</div>
-
-  <!-- Toast -->
   <div class="toast" id="toast"></div>
 
   <!-- ========================================
        Page: Login
        ======================================== -->
-  <div class="page active" id="login">
+  <div class="page page-padded active" id="login">
     <div style="padding:48px 0 28px;text-align:center;">
       <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-lighter);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;">⚕️</div>
       <h2 style="font-size:24px;font-weight:700;color:var(--primary-dark);letter-spacing:2px;font-family:'Noto Serif SC',serif;">医生工作台</h2>
@@ -1100,566 +417,170 @@ body {
   <!-- ========================================
        Page: Waiting (待接诊)
        ======================================== -->
-  <div class="page" id="waiting">
-    <div class="header">
-      <div class="header-left">
-        <h1>待接诊</h1>
-        <div class="header-sub">仁安中医 · 门诊工作台</div>
-      </div>
-      <div class="header-right">
-        <div class="doc-badge">
-          <span class="doc-avatar">王</span>
-          <div class="doc-info">
-            <span class="doc-name">王建国</span>
-            <span class="doc-title">主任医师</span>
-          </div>
-        </div>
-      </div>
+  <div class="page page-padded" id="waiting">
+    <div class="header" style="margin:-20px -28px 0;border-radius:0;">
+      <div class="header-left"><h1>待接诊</h1><div class="header-sub">仁安中医 · 门诊工作台</div></div>
+      <div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div>
     </div>
-
     <div style="padding:20px 0 0;">
-
-      <!-- Skeleton: Stats -->
-      <div id="statsSkeleton" class="skeleton-card" style="display:none;">
-        <div class="sk-h skeleton"></div>
-        <div class="sk-stat">
-          <div class="sk-stat-item skeleton"></div>
-          <div class="sk-stat-item skeleton"></div>
-          <div class="sk-stat-item skeleton"></div>
-        </div>
-      </div>
-
-      <!-- Skeleton: Patient List -->
-      <div id="patientSkeleton" class="card" style="display:none;">
-        <div class="skeleton" style="height:16px;width:40%;margin-bottom:14px;"></div>
-        <div class="skeleton-row"><div class="sk-avatar skeleton"></div><div class="sk-lines"><div class="sk-line skeleton"></div><div class="sk-line short skeleton"></div></div></div>
-        <div class="skeleton-row"><div class="sk-avatar skeleton"></div><div class="sk-lines"><div class="sk-line skeleton"></div><div class="sk-line short skeleton"></div></div></div>
-        <div class="skeleton-row"><div class="sk-avatar skeleton"></div><div class="sk-lines"><div class="sk-line skeleton"></div><div class="sk-line short skeleton"></div></div></div>
-        <div class="skeleton-row"><div class="sk-avatar skeleton"></div><div class="sk-lines"><div class="sk-line skeleton"></div><div class="sk-line short skeleton"></div></div></div>
-      </div>
-
-      <!-- Stats Content -->
-      <div id="statsContent">
-        <div class="stat-row">
-          <div class="stat-card"><div class="num">4</div><div class="lbl">待接诊</div></div>
-          <div class="stat-card"><div class="num">2</div><div class="lbl">就诊中</div></div>
-          <div class="stat-card"><div class="num">18</div><div class="lbl">今日完成</div></div>
-        </div>
-      </div>
-
-      <!-- Patient List -->
+      <div id="statsContent"><div class="stat-row"><div class="stat-card"><div class="num">4</div><div class="lbl">待接诊</div></div><div class="stat-card"><div class="num">2</div><div class="lbl">就诊中</div></div><div class="stat-card"><div class="num">18</div><div class="lbl">今日完成</div></div></div></div>
       <div class="card" id="patientListContainer">
         <div class="card-header"><div class="icon">📋</div>排队列表</div>
         <div id="patientItems">
-          <div class="patient-item" onclick="openHistory(this)" data-patient="赵丽">
-            <div class="p-avatar" style="background:#d97706;">赵</div>
-            <div class="p-info"><h4>赵丽 <span>女 · 32岁</span></h4><p>咳嗽咽痛 3 天</p></div>
-            <span class="p-tag wait">⏳ 待接诊</span>
-          </div>
-          <div class="patient-item" onclick="openHistory(this)" data-patient="李明">
-            <div class="p-avatar" style="background:#0d9488;">李</div>
-            <div class="p-info"><h4>李明 <span>男 · 45岁</span></h4><p>腰痛反复发作 2 周</p></div>
-            <span class="p-tag wait">⏳ 待接诊</span>
-          </div>
-          <div class="patient-item" onclick="openHistory(this)" data-patient="王芳">
-            <div class="p-avatar" style="background:#4f46e5;">王</div>
-            <div class="p-info"><h4>王芳 <span>女 · 28岁</span></h4><p>失眠多梦 1 月</p></div>
-            <span class="p-tag wait">⏳ 待接诊</span>
-          </div>
-          <div class="patient-item" onclick="openHistory(this)" data-patient="刘德福">
-            <div class="p-avatar" style="background:#be123c;">刘</div>
-            <div class="p-info"><h4>刘德福 <span>男 · 68岁</span></h4><p>高血压复诊</p></div>
-            <span class="p-tag wait">⏳ 待接诊</span>
-          </div>
+          <div class="patient-item" onclick="go('workstation');initWorkstation('赵丽','女','32','P20240002','无');"><div class="p-avatar" style="background:#d97706;">赵</div><div class="p-info"><h4>赵丽 <span>女 · 32岁</span></h4><p>咳嗽咽痛 3 天</p></div><span class="p-tag wait">⏳ 待接诊</span></div>
+          <div class="patient-item" onclick="openHistory(this)" data-patient="李明"><div class="p-avatar" style="background:#0d9488;">李</div><div class="p-info"><h4>李明 <span>男 · 45岁</span></h4><p>腰痛反复发作 2 周</p></div><span class="p-tag wait">⏳ 待接诊</span></div>
+          <div class="patient-item" onclick="openHistory(this)" data-patient="王芳"><div class="p-avatar" style="background:#4f46e5;">王</div><div class="p-info"><h4>王芳 <span>女 · 28岁</span></h4><p>失眠多梦 1 月</p></div><span class="p-tag wait">⏳ 待接诊</span></div>
+          <div class="patient-item" onclick="openHistory(this)" data-patient="刘德福"><div class="p-avatar" style="background:#be123c;">刘</div><div class="p-info"><h4>刘德福 <span>男 · 68岁</span></h4><p>高血压复诊</p></div><span class="p-tag wait">⏳ 待接诊</span></div>
         </div>
       </div>
-
-      <!-- Empty State -->
-      <div id="emptyState" class="empty-state" style="display:none;">
-        <div class="empty-icon">🩺</div>
-        <h3>暂无待接诊患者</h3>
-        <p>当前没有患者排队，请稍候</p>
-        <button class="btn btn-outline" onclick="refreshList()">🔄 刷新</button>
-      </div>
-
-      <!-- Error State -->
-      <div id="errorState" class="error-state" style="display:none;">
-        <div class="error-icon">⚠️</div>
-        <h3>加载失败</h3>
-        <p>无法获取患者列表，请检查网络后重试</p>
-        <button class="btn btn-primary" onclick="loadPatients()">🔄 重新加载</button>
-      </div>
-
+      <div id="emptyState" class="empty-state" style="display:none;"><div class="empty-icon">🩺</div><h3>暂无待接诊患者</h3><p>当前没有患者排队，请稍候</p><button class="btn btn-outline" onclick="refreshList()">🔄 刷新</button></div>
+      <div id="errorState" class="error-state" style="display:none;"><div class="error-icon">⚠️</div><h3>加载失败</h3><p>无法获取患者列表，请检查网络后重试</p><button class="btn btn-primary" onclick="loadPatients()">🔄 重新加载</button></div>
     </div>
   </div>
 
   <!-- ========================================
-       Page: Consult (接诊)
+       Page: Workstation (接诊与开方工作站)
        ======================================== -->
-  <div class="page" id="consult">
-    <div class="header">
+  <div class="page" id="workstation">
+    <div class="header" style="flex-shrink:0;">
       <span class="back" onclick="go('waiting')">←</span>
-      <div class="header-left">
-        <h1>接诊</h1>
-        <div class="header-sub">赵丽 · 32岁 · 女</div>
+      <div class="header-left"><h1>接诊与开方</h1><div class="header-sub" id="ws-header-sub">赵丽 · 32岁 · 女</div></div>
+      <div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div>
+    </div>
+
+    <!-- 👤 Patient Info Bar -->
+    <div class="patient-bar" id="ws-patient-bar">
+      <span class="pb-name" id="ws-pb-name">赵丽</span>
+      <span style="color:var(--text-muted);font-size:14px;">|</span>
+      <div class="pb-meta">
+        <span id="ws-pb-gender">女</span><span>|</span>
+        <span id="ws-pb-age">32岁</span><span>|</span>
+        <span style="color:var(--text-secondary);">门诊号:</span><span style="font-weight:500;" id="ws-pb-id">P20240002</span><span>|</span>
+        <span>⚠️ 过敏史:</span>
       </div>
-      <div class="header-right">
-        <div class="doc-badge">
-          <span class="doc-avatar">王</span>
-          <div class="doc-info">
-            <span class="doc-name">王建国</span>
-            <span class="doc-title">主任医师</span>
-          </div>
-        </div>
+      <span class="pb-allergy safe" id="ws-pb-allergy">无</span>
+      <button class="btn-history" onclick="openHistoryDrawer()">📜 历史复诊</button>
+    </div>
+
+    <!-- 📝 Medical Record -->
+    <div class="record-area" id="ws-record-area">
+      <div class="section-title">📝 诊疗记录</div>
+      <div class="complaint-row"><div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">主诉</div><textarea id="ws-complaint" placeholder="请输入主诉...">咳嗽咽痛3天，伴有轻微发热</textarea></div>
+      <div class="inspect-row">
+        <div class="inspect-item"><label>👁 望诊</label><textarea id="ws-inspect-look" placeholder="望诊...">舌红苔薄黄</textarea></div>
+        <div class="inspect-item"><label>✋ 切诊(脉诊)</label><textarea id="ws-inspect-pulse" placeholder="脉诊...">脉浮数</textarea></div>
       </div>
     </div>
 
-    <div style="padding:20px 0 0;">
-      <div class="card">
-        <div class="card-header"><div class="icon">👤</div>患者信息</div>
-        <div class="record-line"><span class="lbl">姓名</span><span class="val">赵丽</span></div>
-        <div class="record-line"><span class="lbl">性别/年龄</span><span class="val">女 / 32岁</span></div>
-        <div class="record-line"><span class="lbl">档案号</span><span class="val">P20240002</span></div>
-        <div class="record-line"><span class="lbl">既往病史</span><span class="val">无</span></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="icon">📝</div>问诊记录</div>
-        <div class="field"><label>主诉</label><textarea>咳嗽咽痛3天，伴有轻微发热</textarea></div>
-        <div class="grid-2">
-          <div class="field"><label>👁 望诊</label><textarea>舌红苔薄黄</textarea></div>
-          <div class="field"><label>👂 闻诊</label><textarea>声音嘶哑</textarea></div>
-          <div class="field"><label>❓ 问诊</label><textarea>口干、痰黄</textarea></div>
-          <div class="field"><label>✋ 切诊</label><textarea>脉浮数</textarea></div>
+    <!-- 🔍 Diagnosis Search -->
+    <div class="diag-search-area" id="ws-diag-area">
+      <div class="ds-label">辨证诊断 / 拼音首字母检索</div>
+      <div class="ds-row">
+        <div class="ds-input-wrap" id="dsInputWrap">
+          <input type="text" id="ws-diag-input" placeholder="输入拼音首字母检索（如 frff）" autocomplete="off" oninput="onDiagInput(this.value)" onfocus="onDiagFocus()" onblur="onDiagBlur()" onkeydown="onDiagKeydown(event)">
+          <div class="diag-dropdown" id="diagDropdown"><div class="dd-hint">键盘 ↑↓ 上下移动，Enter 键确认选择</div><div id="diagDropdownItems"></div></div>
         </div>
-        <div class="field"><label>辨证诊断</label><input value="风热犯肺证" placeholder="输入证型"></div>
-      </div>
-      <button class="btn btn-primary btn-block" onclick="go('prescription')">下一步：开处方</button>
-    </div>
-  </div>
-
-  <!-- ========================================
-       Page: Prescription (开处方)
-       ======================================== -->
-  <div class="page" id="prescription">
-    <div class="header">
-      <span class="back" onclick="go('consult')">←</span>
-      <div class="header-left">
-        <h1>开处方</h1>
-        <div class="header-sub">赵丽 · 风热犯肺证</div>
-      </div>
-      <div class="header-right">
-        <div class="doc-badge">
-          <span class="doc-avatar">王</span>
-          <div class="doc-info">
-            <span class="doc-name">王建国</span>
-            <span class="doc-title">主任医师</span>
-          </div>
-        </div>
+        <button class="btn btn-primary btn-sm ds-save-btn" id="dsSaveBtn" onclick="saveDiagnosis()">保存诊断</button>
+        <div class="ds-saved-tag" id="dsSavedTag">✅ 诊断已保存</div>
       </div>
     </div>
 
-    <div style="padding:20px 0 0;">
-
-      <!-- Diagnosis Banner -->
-      <div class="diag-banner">
-        <span class="db-icon">🩺</span>
-        <span><strong>诊断：</strong>风热犯肺证</span>
-        <span style="margin-left:auto;font-size:12px;color:var(--text-secondary);">推荐药品已加载</span>
-      </div>
-
-      <!-- Drug Search -->
-      <div class="card">
-        <div class="card-header"><div class="icon">🔍</div>搜索药品</div>
-        <div class="search"><span class="s-icon">🔍</span><input placeholder="搜索药品名称或拼音首字母" value="" oninput="filterDrugs()"></div>
-        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">共 3 个匹配结果</p>
-        <div class="freq-section" id="freqSection">
-          <div class="freq-title">⭐ 常用药品</div>
-        </div>
-        <div id="drugList">
-          <!-- Drug 1 -->
-          <div class="drug-item freq-item" data-stock="50">
-            <div class="drug-top">
-              <h4>银翘解毒片</h4>
-              <span class="rec-badge">⭐ 感冒推荐</span>
-            </div>
-            <div class="drug-pinyin">YQJDP · 清热解毒</div>
-            <div class="drug-mid">
-              <div class="stock-wrap">
-                <span class="stock-text">库存 50 盒</span>
-                <div class="stock-bar"><div class="fill ok" style="width:100%"></div></div>
-              </div>
-            </div>
-            <div class="drug-bottom">
-              <input class="qty" placeholder="数量" value="2">
-              <span class="qty-unit">盒</span>
-            </div>
-          </div>
-          <!-- Drug 2 -->
-          <div class="drug-item" data-stock="30">
-            <div class="drug-top">
-              <h4>银黄含片</h4>
-            </div>
-            <div class="drug-pinyin">YHHP · 利咽消肿</div>
-            <div class="drug-mid">
-              <div class="stock-wrap">
-                <span class="stock-text">库存 30 盒</span>
-                <div class="stock-bar"><div class="fill ok" style="width:60%"></div></div>
-              </div>
-            </div>
-            <div class="drug-bottom">
-              <input class="qty" placeholder="数量" value="1">
-              <span class="qty-unit">盒</span>
-            </div>
-          </div>
-          <!-- Drug 3 -->
-          <div class="drug-item" data-stock="3">
-            <div class="drug-top">
-              <h4>藿香正气水</h4>
-            </div>
-            <div class="drug-pinyin">HXZQS · 解表化湿</div>
-            <div class="drug-mid">
-              <div class="stock-wrap">
-                <span class="stock-text">库存 3 盒 <span style="color:var(--danger);font-weight:500;">(库存不足)</span></span>
-                <div class="stock-bar"><div class="fill low" style="width:6%"></div></div>
-              </div>
-            </div>
-            <div class="drug-bottom">
-              <input class="qty" placeholder="数量">
-              <span class="qty-unit">盒</span>
-            </div>
+    <!-- ✨ Smart Recommendation Panel -->
+    <div class="recommend-panel" id="recommendPanel">
+      <div class="rp-inner">
+        <div class="rp-header">
+          <div class="rp-title" id="rpTitle">✨ 智能推荐方案</div>
+          <div class="rp-actions">
+            <button class="btn btn-xs" style="background:transparent;border:1px solid var(--border);color:var(--text-secondary);" onclick="toggleRecommendPanel()"><span id="rpToggleIcon">▼</span> 收起</button>
+            <button class="btn btn-primary btn-xs" onclick="importRecommendedDrugs()">➕ 一键导入可用药品</button>
           </div>
         </div>
+        <div class="rp-drug-list" id="rpDrugList"><!-- JS populated --></div>
       </div>
+    </div>
 
-      <!-- Current Prescription -->
-      <div class="card">
-        <div class="card-header"><div class="icon">📋</div>当前处方</div>
-        <div class="rx-summary">
-          <div class="line"><span>· 银翘解毒片 × 2盒</span><span style="color:var(--text-secondary);">¥56.00</span></div>
-          <div class="line"><span>· 银黄含片 × 1盒</span><span style="color:var(--text-secondary);">¥28.00</span></div>
-          <div class="line-total">
-            <span>合计</span>
-            <span class="total-amount">¥84.00</span>
-          </div>
-        </div>
+    <!-- 💊 Prescription Table -->
+    <div class="rx-table-wrap" id="rxTableWrap">
+      <div class="rx-summary-bar" id="rxSummaryBar"><span class="total-label">💊 处方明细 · <span id="rxItemCount">0</span> 味药</span><span class="total-amount">合计: ¥<span id="rxTotalAmount">0.00</span></span></div>
+      <div class="rx-table-header" id="rxTableHeader">
+        <div class="rx-th rx-col-idx">#</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div>
       </div>
-
-      <!-- Actions -->
-      <div style="display:flex;gap:10px;">
-        <button class="btn btn-outline" style="flex:1" onclick="go('consult')">返回</button>
-        <button class="btn btn-success" style="flex:1" onclick="go('complete')">提交处方</button>
+      <div class="rx-table-body" id="rxTableBody">
+        <div class="rx-locked-placeholder" id="rxLockedPlaceholder"><span class="lock-icon">🔒</span><p>请先在上方选择并保存诊断<br>即可开始开具处方</p></div>
       </div>
+    </div>
 
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+      <button class="btn btn-outline" onclick="go('waiting')">← 返回</button>
+      <button class="btn btn-success" id="btnSubmitRx" onclick="submitPrescription()">提交处方</button>
     </div>
   </div>
 
   <!-- ========================================
-       Page: Complete (完成)
+       Page: Complete
        ======================================== -->
-  <div class="page" id="complete">
-    <div class="header">
-      <div class="header-left">
-        <h1>完成</h1>
-        <div class="header-sub">处方已提交</div>
-      </div>
-    </div>
+  <div class="page page-padded" id="complete">
+    <div class="header" style="margin:-20px -28px 0;border-radius:0;"><div class="header-left"><h1>完成</h1><div class="header-sub">处方已提交</div></div></div>
     <div class="success-page">
       <div class="check-circle">✅</div>
       <h2>处方已提交</h2>
       <p class="sub">处方号：#R20240115-001</p>
       <p style="font-size:13px;color:var(--text-secondary);margin-top:8px;">赵丽 · 银翘解毒片 × 2 · 银黄含片 × 1</p>
-      <div style="background:var(--primary-lighter);border-radius:var(--radius-sm);padding:14px;margin:22px 0;font-size:13px;color:var(--primary);text-align:left;">
-        📢 处方已发送至药房，待患者缴费后配药
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary" onclick="go('consult')">接诊下一位</button>
-        <button class="btn btn-outline" onclick="go('waiting')">返回列表</button>
-      </div>
+      <div style="background:var(--primary-lighter);border-radius:var(--radius-sm);padding:14px;margin:22px 0;font-size:13px;color:var(--primary);text-align:left;">📢 处方已发送至药房，待患者缴费后配药</div>
+      <div class="actions" style="display:flex;flex-direction:column;gap:10px;max-width:320px;margin:28px auto 0;"><button class="btn btn-primary" onclick="go('waiting')">接诊下一位</button><button class="btn btn-outline" onclick="go('waiting')">返回列表</button></div>
     </div>
   </div>
 
   <!-- ========================================
-       Modal: Visit History (就诊历史)
+       Page: Stats
        ======================================== -->
-  <div class="modal-overlay" id="historyModal" onclick="closeHistoryModal(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <h3>📋 就诊历史 — <span id="historyPatientName">赵丽</span></h3>
-        <button class="close-btn" onclick="closeHistoryModal()">&times;</button>
-      </div>
-      <div class="modal-body" id="historyModalBody">
-        <div class="history-item">
-          <div class="h-date">2026-06-10</div>
-          <div class="h-diagnosis">风热犯肺证</div>
-          <div class="h-prescription">银翘解毒片 × 2盒 · 银黄含片 × 1盒</div>
-        </div>
-        <div class="history-item">
-          <div class="h-date">2026-05-22</div>
-          <div class="h-diagnosis">外感风寒</div>
-          <div class="h-prescription">感冒清热颗粒 × 3盒</div>
-        </div>
-        <div class="history-item">
-          <div class="h-date">2026-04-15</div>
-          <div class="h-diagnosis">咳嗽变异性哮喘</div>
-          <div class="h-prescription">苏黄止咳胶囊 × 2盒 · 孟鲁司特钠片 × 1盒</div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-primary" onclick="go('consult');closeHistoryModal()">开始接诊</button>
-        <button class="btn btn-outline" onclick="closeHistoryModal()">关闭</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================
-       Page: Stats (统计)
-       ======================================== -->
-  <div class="page" id="stats">
-    <div class="header">
-      <div class="header-left">
-        <h1>统计</h1>
-        <div class="header-sub">今日诊疗数据概览</div>
-      </div>
-      <div class="header-right">
-        <div class="doc-badge">
-          <span class="doc-avatar">王</span>
-          <div class="doc-info">
-            <span class="doc-name">王建国</span>
-            <span class="doc-title">主任医师</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
+  <div class="page page-padded" id="stats">
+    <div class="header" style="margin:-20px -28px 0;border-radius:0;"><div class="header-left"><h1>统计</h1><div class="header-sub">今日诊疗数据概览</div></div><div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div></div>
     <div style="padding:20px 0 0;">
+      <div class="card"><div class="card-header"><div class="icon">📊</div>今日概况</div><div class="stat-row"><div class="stat-card"><div class="num">4</div><div class="lbl">待接诊</div></div><div class="stat-card"><div class="num">2</div><div class="lbl">就诊中</div></div><div class="stat-card"><div class="num">18</div><div class="lbl">已完成</div></div></div></div>
+      <div class="card"><div class="card-header"><div class="icon">⏱️</div>医生效能</div><div class="record-line"><span class="lbl">平均接诊时长</span><span class="val">12.5 分钟</span></div><div class="record-line"><span class="lbl">今日处方数</span><span class="val">16 张</span></div><div class="record-line"><span class="lbl">中药处方</span><span class="val">10 张</span></div><div class="record-line"><span class="lbl">西药处方</span><span class="val">6 张</span></div></div>
+    </div>
+  </div>
 
-      <!-- Skeleton -->
-      <div id="statsPageSkeleton" style="display:none;">
-        <div class="skeleton-card"><div class="sk-h skeleton"></div><div class="sk-stat"><div class="sk-stat-item skeleton"></div><div class="sk-stat-item skeleton"></div><div class="sk-stat-item skeleton"></div></div></div>
-        <div class="skeleton-card"><div class="sk-h skeleton"></div><div class="sk-stat"><div class="sk-stat-item skeleton"></div><div class="sk-stat-item skeleton"></div></div></div>
-      </div>
-
-      <div id="statsPageContent">
-
-        <!-- Today Overview -->
-        <div class="card">
-          <div class="card-header"><div class="icon">📊</div>今日概况</div>
-          <div class="stat-row">
-            <div class="stat-card"><div class="num">4</div><div class="lbl">待接诊</div></div>
-            <div class="stat-card"><div class="num">2</div><div class="lbl">就诊中</div></div>
-            <div class="stat-card"><div class="num">18</div><div class="lbl">已完成</div></div>
-          </div>
-        </div>
-
-        <!-- Doctor Efficiency -->
-        <div class="card">
-          <div class="card-header"><div class="icon">⏱️</div>医生效能</div>
-          <div class="record-line"><span class="lbl">平均接诊时长</span><span class="val">12.5 分钟</span></div>
-          <div class="record-line"><span class="lbl">今日处方数</span><span class="val">16 张</span></div>
-          <div class="record-line"><span class="lbl">中药处方</span><span class="val">10 张</span></div>
-          <div class="record-line"><span class="lbl">西药处方</span><span class="val">6 张</span></div>
-
-          <!-- Bar: drug ratio -->
-          <div style="margin-top:14px;">
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:6px;">
-              <span>中药</span><span>10 张 (62.5%)</span>
-            </div>
-            <div class="chart-bar"><div class="fill" style="width:62.5%"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-top:10px;margin-bottom:6px;">
-              <span>西药</span><span>6 张 (37.5%)</span>
-            </div>
-            <div class="chart-bar"><div class="fill indigo" style="width:37.5%"></div></div>
-          </div>
-        </div>
-
-        <!-- Patient Stats -->
-        <div class="card">
-          <div class="card-header"><div class="icon">📈</div>患者统计</div>
-          <div class="record-line"><span class="lbl">复诊率</span><span class="val">32%</span></div>
-
-          <!-- Age Distribution Chart -->
-          <div style="margin-top:16px;">
-            <p style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text);">年龄分布</p>
-            <div class="chart-group">
-              <div class="chart-item">
-                <div class="chart-label"><span class="cl-name">18–35 岁</span><span>6 人</span></div>
-                <div class="chart-bar">
-                  <div class="fill green" style="width:60%"></div>
-                </div>
-              </div>
-              <div class="chart-item">
-                <div class="chart-label"><span class="cl-name">36–60 岁</span><span>8 人</span></div>
-                <div class="chart-bar">
-                  <div class="fill" style="width:80%"></div>
-                </div>
-              </div>
-              <div class="chart-item">
-                <div class="chart-label"><span class="cl-name">60 岁以上</span><span>4 人</span></div>
-                <div class="chart-bar">
-                  <div class="fill orange" style="width:40%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Common Diagnoses -->
-          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-light);">
-            <p style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text);">常见诊断</p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <span style="background:var(--primary-lighter);color:var(--primary);padding:4px 12px;border-radius:12px;font-size:12px;font-weight:500;">风热犯肺 · 5</span>
-              <span style="background:var(--secondary-light);color:var(--secondary);padding:4px 12px;border-radius:12px;font-size:12px;font-weight:500;">腰痛 · 3</span>
-              <span style="background:var(--success-light);color:var(--success);padding:4px 12px;border-radius:12px;font-size:12px;font-weight:500;">失眠 · 2</span>
-            </div>
-          </div>
-        </div>
-
+  <!-- ========================================
+       Page: History
+       ======================================== -->
+  <div class="page page-padded" id="rxhistory">
+    <div class="header" style="margin:-20px -28px 0;border-radius:0;"><span class="back" onclick="go('waiting')">←</span><div class="header-left"><h1>处方历史</h1><div class="header-sub">近 7 天记录</div></div><div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div></div>
+    <div style="padding:20px 0 0;">
+      <div class="card"><div class="card-header"><div class="icon">📋</div>今日处方 (8)</div>
+        <div class="history-item"><div class="h-date">2026-06-16 10:30</div><div class="h-diagnosis"><span>赵丽 · 风热犯肺证</span><span style="margin-left:auto;color:#b45309;font-weight:600;">¥84.00</span></div><div class="h-prescription">银翘解毒片 × 2盒 · 银黄含片 × 1盒</div></div>
+        <div class="history-item"><div class="h-date">2026-06-16 09:45</div><div class="h-diagnosis"><span>李明 · 腰椎间盘突出</span><span style="margin-left:auto;color:#b45309;font-weight:600;">¥126.00</span></div><div class="h-prescription">腰痛宁胶囊 × 2盒 · 活血止痛膏 × 5贴</div></div>
+        <div class="history-item"><div class="h-date">2026-06-16 09:00</div><div class="h-diagnosis"><span>王芳 · 心脾两虚证</span><span style="margin-left:auto;color:#b45309;font-weight:600;">¥98.00</span></div><div class="h-prescription">归脾丸 × 3盒 · 酸枣仁胶囊 × 2盒</div></div>
       </div>
     </div>
   </div>
 
   <!-- ========================================
-       Page: Prescription History (处方历史)
+       Page: Settings
        ======================================== -->
-  <div class="page" id="rxhistory">
-    <div class="header">
-      <span class="back" onclick="go('waiting')">←</span>
-      <div class="header-left">
-        <h1>处方历史</h1>
-        <div class="header-sub">近 7 天记录</div>
-      </div>
-      <div class="header-right">
-        <div class="doc-badge">
-          <span class="doc-avatar">王</span>
-          <div class="doc-info">
-            <span class="doc-name">王建国</span>
-            <span class="doc-title">主任医师</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
+  <div class="page page-padded" id="settings">
+    <div class="header" style="margin:-20px -28px 0;border-radius:0;"><div class="header-left"><h1>设置</h1><div class="header-sub">医生信息与系统配置</div></div><div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div></div>
     <div style="padding:20px 0 0;">
-      <div class="card">
-        <div class="card-header"><div class="icon">📋</div>今日处方 (8)</div>
-        <div id="rxList">
-          <div class="history-item">
-            <div class="h-date">2026-06-16 10:30</div>
-            <div class="h-diagnosis">
-              <span>赵丽 · 风热犯肺证</span>
-              <span style="margin-left:auto;color:#b45309;font-weight:600;">¥84.00</span>
-            </div>
-            <div class="h-prescription">银翘解毒片 × 2盒 · 银黄含片 × 1盒</div>
-          </div>
-          <div class="history-item">
-            <div class="h-date">2026-06-16 09:45</div>
-            <div class="h-diagnosis">
-              <span>李明 · 腰椎间盘突出</span>
-              <span style="margin-left:auto;color:#b45309;font-weight:600;">¥126.00</span>
-            </div>
-            <div class="h-prescription">腰痛宁胶囊 × 2盒 · 活血止痛膏 × 5贴</div>
-          </div>
-          <div class="history-item">
-            <div class="h-date">2026-06-16 09:00</div>
-            <div class="h-diagnosis">
-              <span>王芳 · 心脾两虚证</span>
-              <span style="margin-left:auto;color:#b45309;font-weight:600;">¥98.00</span>
-            </div>
-            <div class="h-prescription">归脾丸 × 3盒 · 酸枣仁胶囊 × 2盒</div>
-          </div>
-          <div class="history-item">
-            <div class="h-date">2026-06-15 16:20</div>
-            <div class="h-diagnosis">
-              <span>赵国强 · 肝郁气滞</span>
-              <span style="margin-left:auto;color:#b45309;font-weight:600;">¥152.00</span>
-            </div>
-            <div class="h-prescription">逍遥丸 × 3盒 · 柴胡疏肝散 × 5剂</div>
-          </div>
-          <div class="history-item">
-            <div class="h-date">2026-06-15 14:10</div>
-            <div class="h-diagnosis">
-              <span>刘德福 · 高血压(肝阳上亢)</span>
-              <span style="margin-left:auto;color:#b45309;font-weight:600;">¥73.50</span>
-            </div>
-            <div class="h-prescription">天麻钩藤颗粒 × 2盒 · 牛黄降压丸 × 1盒</div>
-          </div>
-        </div>
-      </div>
-      <div class="card" style="text-align:center;padding:16px;font-size:13px;color:var(--text-secondary);border-left-color:transparent;">
-        共 8 条记录 · 近 7 天
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================
-       Page: Settings (设置)
-       ======================================== -->
-  <div class="page" id="settings">
-    <div class="header">
-      <div class="header-left">
-        <h1>设置</h1>
-        <div class="header-sub">医生信息与系统配置</div>
-      </div>
-      <div class="header-right">
-        <div class="doc-badge">
-          <span class="doc-avatar">王</span>
-          <div class="doc-info">
-            <span class="doc-name">王建国</span>
-            <span class="doc-title">主任医师</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div style="padding:20px 0 0;">
-
-      <!-- Doctor Info -->
-      <div class="card">
-        <div class="card-header"><div class="icon">👤</div>医生信息</div>
-        <div class="record-line"><span class="lbl">姓名</span><span class="val">王建国</span></div>
-        <div class="record-line"><span class="lbl">职称</span><span class="val">主任医师</span></div>
-        <div class="record-line"><span class="lbl">科室</span><span class="val">中医内科</span></div>
-      </div>
-
-      <!-- Room Selection -->
-      <div class="card">
-        <div class="card-header"><div class="icon">🏥</div>诊室选择</div>
-        <div class="field"><label>当前诊室</label><select id="roomSelect"><option>诊室101</option><option selected>诊室102</option><option>诊室103</option><option>诊室104</option><option>诊室105</option></select></div>
-      </div>
-
-      <!-- Prescription Composition -->
-      <div class="card">
-        <div class="card-header"><div class="icon">💊</div>处方构成</div>
-        <div class="record-line"><span class="lbl">中药处方</span><span class="val" style="color:var(--primary);font-weight:600;">10 张 (62.5%)</span></div>
-        <div class="record-line"><span class="lbl">西药处方</span><span class="val" style="color:var(--secondary);font-weight:600;">6 张 (37.5%)</span></div>
-        <div style="margin-top:12px;height:8px;background:var(--bg-alt);border-radius:4px;overflow:hidden;display:flex;">
-          <div style="width:62.5%;background:var(--primary);border-radius:4px 0 0 4px;"></div>
-          <div style="width:37.5%;background:var(--secondary);border-radius:0 4px 4px 0;"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text-secondary);">
-          <span>中药</span>
-          <span>西药</span>
-        </div>
-      </div>
-
-      <!-- About -->
-      <div class="card">
-        <div class="card-header"><div class="icon">ℹ️</div>关于</div>
-        <div class="record-line"><span class="lbl">版本</span><span class="val">v2.0.0</span></div>
-        <div class="record-line"><span class="lbl">诊所</span><span class="val">仁安中医诊所</span></div>
-      </div>
-
-      <!-- Logout -->
+      <div class="card"><div class="card-header"><div class="icon">👤</div>医生信息</div><div class="record-line"><span class="lbl">姓名</span><span class="val">王建国</span></div><div class="record-line"><span class="lbl">职称</span><span class="val">主任医师</span></div><div class="record-line"><span class="lbl">科室</span><span class="val">中医内科</span></div></div>
+      <div class="card"><div class="card-header"><div class="icon">🏥</div>诊室选择</div><div class="field"><label>当前诊室</label><select id="roomSelect"><option>诊室101</option><option selected>诊室102</option><option>诊室103</option><option>诊室104</option><option>诊室105</option></select></div></div>
       <button class="btn-danger-outline btn-block" onclick="logout()">退出登录</button>
-
     </div>
   </div>
-
 </div>
-<!-- End .app -->
 
-<!-- ========================================
-     Bottom Tabbar
-     ======================================== -->
+<div class="modal-overlay" id="historyModal" onclick="closeHistoryModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>📋 就诊历史 — <span id="historyPatientName">赵丽</span></h3><button class="close-btn" onclick="closeHistoryModal()">&times;</button></div>
+    <div class="modal-body" id="historyModalBody">
+      <div class="history-item"><div class="h-date">2026-06-10</div><div class="h-diagnosis">风热犯肺证</div><div class="h-prescription">银翘解毒片 × 2盒 · 银黄含片 × 1盒</div></div>
+      <div class="history-item"><div class="h-date">2026-05-22</div><div class="h-diagnosis">外感风寒</div><div class="h-prescription">感冒清热颗粒 × 3盒</div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="go('workstation');initWorkstation('赵丽','女','32','P20240002','无');closeHistoryModal()">开始接诊</button><button class="btn btn-outline" onclick="closeHistoryModal()">关闭</button></div>
+  </div>
+</div>
+
 <div class="tabbar" id="mainTabbar">
   <div class="tab active" onclick="switchTab('waiting')"><span class="ti">📋</span><span class="tl">待接诊</span></div>
   <div class="tab" onclick="switchTab('stats')"><span class="ti">📊</span><span class="tl">统计</span></div>
@@ -1667,182 +588,516 @@ body {
   <div class="tab" onclick="switchTab('rxhistory')"><span class="ti">📜</span><span class="tl">历史</span></div>
 </div>
 
+<!-- ========================================
+     History Drawer (历史复诊)
+     ======================================== -->
+<div class="history-overlay" id="historyOverlay" onclick="closeHistoryDrawer()"></div>
+<div class="history-drawer" id="historyDrawer">
+  <div class="hd-header">
+    <h3>📜 历史复诊 — <span id="hdPatientName">赵丽</span></h3>
+    <button class="hd-close" onclick="closeHistoryDrawer()">&times;</button>
+  </div>
+  <div class="hd-body" id="hdBody">
+    <!-- JS populated -->
+  </div>
+</div>
+
 <script>
+/* =====================================================================
+   DATA STORE
+   ===================================================================== */
+var DIAGNOSES = [
+  { name: '风热犯肺证',   code: 'BZF020', pinyin: 'fengrefanfeizheng',  initials: 'frffz' },
+  { name: '风热犯表证',   code: 'BZF015', pinyin: 'fengrefanbiaozheng', initials: 'frfbz' },
+  { name: '风热感冒',     code: 'BEG010', pinyin: 'fengreganmao',       initials: 'frgm' },
+  { name: '风寒束表证',   code: 'BZF010', pinyin: 'fenghanshubiaozheng',initials: 'fhsbz' },
+  { name: '风寒感冒',     code: 'BEG005', pinyin: 'fenghanganmao',      initials: 'fhgm' },
+  { name: '肺热壅盛证',   code: 'BZF030', pinyin: 'feireyongshengzheng',initials: 'frysz' },
+  { name: '肺阴亏虚证',   code: 'BZF035', pinyin: 'feiyinkuixuzheng',   initials: 'fykxz' },
+  { name: '肺气虚证',     code: 'BZF040', pinyin: 'feiqixuzheng',       initials: 'fqxz' },
+  { name: '肺热犯肺证',   code: 'BZF025', pinyin: 'feirefanfeizheng',   initials: 'frffz' },
+  { name: '肝阳上亢证',   code: 'BZG010', pinyin: 'ganyangshangkangzheng',initials: 'gyskz' },
+  { name: '肝郁气滞证',   code: 'BZG020', pinyin: 'ganyuqizhizheng',    initials: 'gyqzz' },
+  { name: '心脾两虚证',   code: 'BZH010', pinyin: 'xinpiliangxuzheng',  initials: 'xplxz' },
+  { name: '脾胃湿热证',   code: 'BZI010', pinyin: 'piweishirezheng',    initials: 'pwsrz' },
+  { name: '肾阴虚证',     code: 'BZJ010', pinyin: 'shenyinxuzheng',     initials: 'syxz' },
+  { name: '肾阳虚证',     code: 'BZJ020', pinyin: 'shenyangxuzheng',    initials: 'syxz' },
+  { name: '湿热下注证',   code: 'BZI020', pinyin: 'shirexiazhuzheng',   initials: 'srxzz' },
+  { name: '痰湿阻肺证',   code: 'BZF050', pinyin: 'tanshizufeizheng',   initials: 'tszfz' },
+  { name: '阴虚火旺证',   code: 'BZZ010', pinyin: 'yinxuhuowangzheng',  initials: 'yxhwz' },
+  { name: '气滞血瘀证',   code: 'BZZ020', pinyin: 'qizhixueyuzheng',   initials: 'qzxyz' },
+  { name: '气血两虚证',   code: 'BZZ030', pinyin: 'qixueliangxuzheng',  initials: 'qxlxz' },
+  { name: '外感风寒证',   code: 'BZF005', pinyin: 'waiganfenghanzheng', initials: 'wgfhz' },
+];
+
+var ALL_DRUGS = [
+  { name: '银翘解毒片',       spec: '24片/盒',   price: 28.00, unit: '盒', stock: 50,  pinyin: 'yinqiaojiedupian' },
+  { name: '银黄含片',         spec: '24片/盒',   price: 28.00, unit: '盒', stock: 30,  pinyin: 'yinhuanghanpian' },
+  { name: '蒲地蓝消炎口服液', spec: '10支/盒',   price: 35.00, unit: '盒', stock: 45,  pinyin: 'pudilanxiaoyankoufuye' },
+  { name: '藿香正气水',       spec: '10支/盒',   price: 18.00, unit: '盒', stock: 3,   pinyin: 'huoxiangzhengqishui' },
+  { name: '感冒清热颗粒',     spec: '10袋/盒',   price: 22.00, unit: '盒', stock: 60,  pinyin: 'ganmaoqingrekeli' },
+  { name: '板蓝根颗粒',       spec: '20袋/包',   price: 15.00, unit: '包', stock: 80,  pinyin: 'banlangenkeli' },
+  { name: '双黄连口服液',     spec: '10支/盒',   price: 32.00, unit: '盒', stock: 25,  pinyin: 'shuanghuangliankoufuye' },
+  { name: '连花清瘟胶囊',     spec: '24粒/盒',   price: 36.00, unit: '盒', stock: 40,  pinyin: 'lianhuaqingwenjiaonang' },
+  { name: '川贝枇杷膏',       spec: '150ml/瓶',  price: 42.00, unit: '瓶', stock: 20,  pinyin: 'chuanbeipipagao' },
+  { name: '苏黄止咳胶囊',     spec: '24粒/盒',   price: 38.00, unit: '盒', stock: 15,  pinyin: 'suhuangzhikejiaonang' },
+  { name: '荆防颗粒',         spec: '10袋/盒',   price: 20.00, unit: '盒', stock: 35,  pinyin: 'jingfangkeli' },
+  { name: '小柴胡颗粒',       spec: '10袋/盒',   price: 19.00, unit: '盒', stock: 55,  pinyin: 'xiaochaihukeli' },
+  { name: '桑菊饮片',         spec: '100片/瓶',  price: 25.00, unit: '瓶', stock: 0,   pinyin: 'sangjuyinpian' },
+  { name: '六味地黄丸',       spec: '360粒/瓶',  price: 48.00, unit: '瓶', stock: 30,  pinyin: 'liuweidihuangwan' },
+  { name: '牛黄解毒片',       spec: '24片/盒',   price: 16.00, unit: '盒', stock: 70,  pinyin: 'niuhuangjiedupian' },
+  { name: '急支糖浆',         spec: '100ml/瓶',  price: 28.00, unit: '瓶', stock: 25,  pinyin: 'jizhitangjiang' },
+  { name: '穿心莲内酯滴丸',   spec: '30粒/盒',   price: 34.00, unit: '盒', stock: 18,  pinyin: 'chuanxinlianneizhidiwan' },
+  { name: '橘红痰咳液',       spec: '100ml/瓶',  price: 26.00, unit: '瓶', stock: 22,  pinyin: 'juhongtankeye' },
+  { name: '杏苏止咳糖浆',     spec: '100ml/瓶',  price: 24.00, unit: '瓶', stock: 28,  pinyin: 'xingsuzhiketangjiang' },
+];
+
+var DIAG_RECOMMENDATIONS = {
+  '风热犯肺证': ['银翘解毒片', '银黄含片', '蒲地蓝消炎口服液', '双黄连口服液', '桑菊饮片', '板蓝根颗粒', '急支糖浆', '穿心莲内酯滴丸'],
+  '风热感冒':   ['银翘解毒片', '板蓝根颗粒', '双黄连口服液', '银黄含片'],
+  '风寒感冒':   ['感冒清热颗粒', '荆防颗粒', '小柴胡颗粒'],
+  '外感风寒证': ['感冒清热颗粒', '荆防颗粒', '藿香正气水'],
+};
+
+var WS = {
+  diagnosisSaved: false,
+  currentDiagnosis: '',
+  diagActiveIdx: -1,
+  diagFiltered: [],
+  diagBlurTimer: null,
+  rxRows: [],
+  rxRowDrugDD: { rowIdx: -1, filtered: [], activeIdx: -1, visible: false },
+};
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
 function go(id) {
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
-  document.getElementById(id).classList.add('active');
+  var page = document.getElementById(id);
+  if (page) page.classList.add('active');
   updateClock();
-
   var tabbar = document.getElementById('mainTabbar');
   var mainPages = ['waiting', 'stats', 'settings', 'rxhistory'];
   if (mainPages.indexOf(id) !== -1) {
     tabbar.style.display = 'flex';
     var tabs = document.querySelectorAll('#mainTabbar .tab');
-    for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
     var idx = mainPages.indexOf(id);
     if (idx !== -1) tabs[idx].classList.add('active');
-  } else {
-    tabbar.style.display = 'none';
-  }
-
+  } else { tabbar.style.display = 'none'; }
   window.scrollTo(0, 0);
 }
-
 function switchTab(id) { go(id); }
 
-function filterDrugs() {
-  var input = document.querySelector('.search input');
-  if (!input) return;
-  var q = input.value.trim().toLowerCase();
-  var items = document.querySelectorAll('#drugList .drug-item');
-  var count = 0;
+/* =====================================================================
+   WORKSTATION INIT
+   ===================================================================== */
+function initWorkstation(name, gender, age, patientId, allergy) {
+  WS_patientName = name;
+  document.getElementById('ws-header-sub').textContent = name + ' · ' + age + ' · ' + gender;
+  document.getElementById('ws-pb-name').textContent = name;
+  document.getElementById('ws-pb-gender').textContent = gender;
+  document.getElementById('ws-pb-age').textContent = age;
+  document.getElementById('ws-pb-id').textContent = patientId;
+  var allergyEl = document.getElementById('ws-pb-allergy');
+  allergyEl.textContent = allergy;
+  allergyEl.className = (allergy === '无' || allergy === '否' || allergy === '') ? 'pb-allergy safe' : 'pb-allergy';
 
-  for (var i = 0; i < items.length; i++) {
-    var item = items[i];
-    var name = item.querySelector('h4').textContent;
-    var pinyin = item.querySelector('.drug-pinyin').textContent.toLowerCase();
-    if (q === '' || name.indexOf(q) !== -1 || pinyin.indexOf(q) !== -1) {
-      item.style.display = '';
-      count++;
-    } else {
-      item.style.display = 'none';
+  WS.diagnosisSaved = false; WS.currentDiagnosis = '';
+  WS.diagActiveIdx = -1; WS.diagFiltered = []; WS.rxRows = [];
+  WS.rxRowDrugDD = { rowIdx: -1, filtered: [], activeIdx: -1, visible: false };
+
+  var diagInput = document.getElementById('ws-diag-input');
+  diagInput.value = ''; diagInput.className = ''; diagInput.readOnly = false;
+  document.getElementById('dsSaveBtn').style.display = '';
+  document.getElementById('dsSavedTag').classList.remove('visible');
+  document.getElementById('diagDropdown').classList.remove('open');
+  document.getElementById('recommendPanel').classList.remove('expanded');
+  document.getElementById('rxSummaryBar').classList.remove('visible');
+  document.getElementById('rpTitle').textContent = '✨ 智能推荐方案';
+  renderRxTable(); updateRxSummary();
+}
+
+/* =====================================================================
+   DIAGNOSIS SEARCH
+   ===================================================================== */
+function matchByInitials(input, diag) {
+  var q = input.toLowerCase().replace(/\s+/g, '');
+  if (!q) return true;
+  if (diag.pinyin.toLowerCase().indexOf(q) !== -1) return true;
+  if (diag.name.indexOf(input) !== -1) return true;
+  if (diag.initials.toLowerCase().indexOf(q) !== -1) return true;
+  return false;
+}
+function filterDiagnoses(query) {
+  var q = query.trim();
+  if (!q) return DIAGNOSES.slice();
+  return DIAGNOSES.filter(function(d) { return matchByInitials(q, d); });
+}
+function onDiagInput(value) {
+  if (WS.diagnosisSaved) return;
+  WS.diagFiltered = filterDiagnoses(value); WS.diagActiveIdx = -1;
+  renderDiagDropdown();
+  document.getElementById('diagDropdown').classList.add('open');
+}
+function onDiagFocus() {
+  if (WS.diagnosisSaved) return;
+  clearTimeout(WS.diagBlurTimer);
+  var input = document.getElementById('ws-diag-input');
+  WS.diagFiltered = filterDiagnoses(input.value); WS.diagActiveIdx = -1;
+  renderDiagDropdown();
+  document.getElementById('diagDropdown').classList.add('open');
+}
+function onDiagBlur() {
+  WS.diagBlurTimer = setTimeout(function() { document.getElementById('diagDropdown').classList.remove('open'); }, 200);
+}
+function onDiagKeydown(e) {
+  if (WS.diagnosisSaved) return;
+  var dropdown = document.getElementById('diagDropdown');
+  if (!dropdown.classList.contains('open')) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (WS.diagFiltered.length === 0) return; WS.diagActiveIdx = Math.min(WS.diagActiveIdx + 1, WS.diagFiltered.length - 1); renderDiagDropdown(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (WS.diagFiltered.length === 0) return; WS.diagActiveIdx = Math.max(WS.diagActiveIdx - 1, 0); renderDiagDropdown(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (WS.diagFiltered.length > 0 && WS.diagActiveIdx >= 0) { selectDiagnosis(WS.diagFiltered[WS.diagActiveIdx]); } else if (WS.diagFiltered.length > 0) { selectDiagnosis(WS.diagFiltered[0]); } }
+  else if (e.key === 'Escape') { dropdown.classList.remove('open'); }
+}
+function renderDiagDropdown() {
+  var container = document.getElementById('diagDropdownItems');
+  var html = '';
+  if (WS.diagFiltered.length === 0) { html = '<div class="dd-empty">未找到匹配的诊断，请输入其他关键词</div>'; }
+  else { for (var i = 0; i < WS.diagFiltered.length; i++) { var d = WS.diagFiltered[i]; var activeClass = i === WS.diagActiveIdx ? ' active' : ''; html += '<div class="dd-item' + activeClass + '" data-idx="' + i + '" onmousedown="selectDiagnosisByIdx(' + i + ')"><span>' + (i === WS.diagActiveIdx ? '▶ ' : '  ') + d.name + '</span><span class="dd-code">编码: ' + d.code + '</span></div>'; } }
+  container.innerHTML = html;
+  if (WS.diagActiveIdx >= 0) { var items = container.querySelectorAll('.dd-item'); if (items[WS.diagActiveIdx]) items[WS.diagActiveIdx].scrollIntoView({ block: 'nearest' }); }
+}
+function selectDiagnosisByIdx(idx) { if (idx >= 0 && idx < WS.diagFiltered.length) selectDiagnosis(WS.diagFiltered[idx]); }
+function selectDiagnosis(diag) {
+  var input = document.getElementById('ws-diag-input');
+  input.value = diag.name + ' (' + diag.code + ')';
+  document.getElementById('diagDropdown').classList.remove('open');
+  WS.diagFiltered = []; WS.diagActiveIdx = -1;
+}
+
+function saveDiagnosis() {
+  var input = document.getElementById('ws-diag-input');
+  var val = input.value.trim();
+  if (!val) { showToast('请先检索并选择诊断'); return; }
+  var diagName = val.replace(/\s*\(.*?\)\s*$/, '');
+  WS.diagnosisSaved = true; WS.currentDiagnosis = diagName;
+  input.className = 'saved'; input.readOnly = true;
+  document.getElementById('dsSaveBtn').style.display = 'none';
+  document.getElementById('dsSavedTag').classList.add('visible');
+  document.getElementById('diagDropdown').classList.remove('open');
+  expandRecommendPanel(diagName);
+  if (WS.rxRows.length === 0) addRxRow();
+  renderRxTable();
+  showToast('✅ 诊断已保存，推荐方案已加载');
+}
+
+function expandRecommendPanel(diagName) {
+  var panel = document.getElementById('recommendPanel');
+  document.getElementById('rpTitle').textContent = '✨ 智能推荐方案 · ' + diagName;
+  var recDrugNames = DIAG_RECOMMENDATIONS[diagName] || [];
+  var recDrugs = [];
+  for (var i = 0; i < recDrugNames.length; i++) {
+    var found = null;
+    for (var j = 0; j < ALL_DRUGS.length; j++) { if (ALL_DRUGS[j].name === recDrugNames[i]) { found = ALL_DRUGS[j]; break; } }
+    if (found) recDrugs.push(found);
+  }
+  var listEl = document.getElementById('rpDrugList');
+  var html = '';
+  for (var k = 0; k < recDrugs.length; k++) {
+    var drug = recDrugs[k];
+    var oosClass = drug.stock === 0 ? ' out-of-stock' : '';
+    var oosTag = drug.stock === 0 ? '<span class="rpd-oos">🔴缺货</span>' : '';
+    html += '<div class="rp-drug-card' + oosClass + '"><div class="rpd-name">' + drug.name + ' ' + oosTag + '</div><div class="rpd-meta"><span>' + drug.spec + '</span><span class="rpd-price">¥' + drug.price.toFixed(2) + '</span><span>库存: ' + drug.stock + drug.unit + '</span></div></div>';
+  }
+  if (recDrugs.length === 0) html = '<div style="font-size:13px;color:var(--text-muted);">暂无该诊断的推荐方案</div>';
+  listEl.innerHTML = html;
+  panel.classList.add('expanded');
+  document.getElementById('rpToggleIcon').textContent = '▼';
+}
+
+function toggleRecommendPanel() {
+  var panel = document.getElementById('recommendPanel');
+  var icon = document.getElementById('rpToggleIcon');
+  if (panel.classList.contains('expanded')) { panel.classList.remove('expanded'); icon.textContent = '▶'; }
+  else { panel.classList.add('expanded'); icon.textContent = '▼'; }
+}
+
+function importRecommendedDrugs() {
+  if (!WS.diagnosisSaved) return;
+  var recDrugNames = DIAG_RECOMMENDATIONS[WS.currentDiagnosis] || [];
+  WS.rxRows = WS.rxRows.filter(function(r) { return r.drugName !== ''; });
+  var imported = 0;
+  for (var i = 0; i < recDrugNames.length; i++) {
+    var drug = null;
+    for (var j = 0; j < ALL_DRUGS.length; j++) { if (ALL_DRUGS[j].name === recDrugNames[i]) { drug = ALL_DRUGS[j]; break; } }
+    if (drug && drug.stock > 0) {
+      var already = false;
+      for (var k = 0; k < WS.rxRows.length; k++) { if (WS.rxRows[k].drugName === drug.name) { already = true; break; } }
+      if (!already) { WS.rxRows.push({ drugName: drug.name, spec: drug.spec, price: drug.price, unit: drug.unit, usage: '口服', qty: '' }); imported++; }
     }
   }
+  if (WS.rxRows.length === 0) WS.rxRows.push({ drugName: '', spec: '', price: 0, unit: '', usage: '口服', qty: '' });
+  renderRxTable(); updateRxSummary();
+  showToast('✅ 已导入 ' + imported + ' 种可用药品');
+}
 
-  var matchInfo = document.querySelector('.search + p');
-  if (matchInfo) {
-    if (count === 0) {
-      matchInfo.textContent = '❌ 未找到匹配药品';
-      matchInfo.style.color = '#dc2626';
-    } else {
-      matchInfo.textContent = '共 ' + count + ' 个匹配结果';
-      matchInfo.style.color = '';
+/* =====================================================================
+   PRESCRIPTION TABLE
+   ===================================================================== */
+function addRxRow(focusDrug) {
+  WS.rxRows.push({ drugName: '', spec: '', price: 0, unit: '', usage: '口服', qty: '' });
+  renderRxTable(); updateRxSummary();
+  if (focusDrug) { var newIdx = WS.rxRows.length - 1; setTimeout(function() { var inp = document.getElementById('rx-drug-' + newIdx); if (inp) inp.focus(); }, 100); }
+}
+function removeRxRow(idx) {
+  if (WS.rxRows.length <= 1) { WS.rxRows[0] = { drugName: '', spec: '', price: 0, unit: '', usage: '口服', qty: '' }; renderRxTable(); updateRxSummary(); return; }
+  WS.rxRows.splice(idx, 1); renderRxTable(); updateRxSummary();
+}
+function updateRxRowField(idx, field, value) {
+  if (idx >= 0 && idx < WS.rxRows.length) {
+    WS.rxRows[idx][field] = value;
+    if (field === 'drugName') {
+      var found = null;
+      for (var i = 0; i < ALL_DRUGS.length; i++) { if (ALL_DRUGS[i].name === value) { found = ALL_DRUGS[i]; break; } }
+      if (found) { WS.rxRows[idx].spec = found.spec; WS.rxRows[idx].price = found.price; WS.rxRows[idx].unit = found.unit; if (!WS.rxRows[idx].usage) WS.rxRows[idx].usage = '口服'; }
     }
-  }
-
-  var freqSection = document.getElementById('freqSection');
-  if (freqSection) freqSection.style.display = q === '' ? 'block' : 'none';
-}
-
-function filterMedicines() { filterDrugs(); }
-
-function showSkeleton(target) {
-  if (target === 'waiting') {
-    document.getElementById('statsSkeleton').style.display = 'block';
-    document.getElementById('patientSkeleton').style.display = 'block';
-    document.getElementById('statsContent').style.display = 'none';
-    document.getElementById('patientListContainer').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'none';
-    document.getElementById('errorState').style.display = 'none';
-  } else if (target === 'stats') {
-    document.getElementById('statsPageSkeleton').style.display = 'block';
-    document.getElementById('statsPageContent').style.display = 'none';
+    if (field === 'qty' || field === 'price') updateRxSummary();
   }
 }
-
-function hideSkeleton(target) {
-  if (target === 'waiting') {
-    document.getElementById('statsSkeleton').style.display = 'none';
-    document.getElementById('patientSkeleton').style.display = 'none';
-    document.getElementById('statsContent').style.display = 'block';
-    document.getElementById('patientListContainer').style.display = 'block';
-  } else if (target === 'stats') {
-    document.getElementById('statsPageSkeleton').style.display = 'none';
-    document.getElementById('statsPageContent').style.display = 'block';
+function renderRxTable() {
+  var body = document.getElementById('rxTableBody');
+  if (!WS.diagnosisSaved) { body.innerHTML = '<div class="rx-locked-placeholder" id="rxLockedPlaceholder"><span class="lock-icon">🔒</span><p>请先在上方选择并保存诊断<br>即可开始开具处方</p></div>'; return; }
+  var html = '';
+  for (var i = 0; i < WS.rxRows.length; i++) {
+    var row = WS.rxRows[i];
+    html += '<div class="rx-row" id="rx-row-' + i + '">';
+    html += '<div class="rx-td rx-col-idx">' + (i + 1) + '</div>';
+    html += '<div class="rx-td rx-col-drug"><div class="rx-drug-search-wrap"><input type="text" id="rx-drug-' + i + '" value="' + escAttr(row.drugName) + '" placeholder="手动敲击拼音检索,或点击上方推荐方案自动填入..." oninput="onRxDrugInput(' + i + ', this.value)" onfocus="onRxDrugFocus(' + i + ', this.value)" onblur="onRxDrugBlur(' + i + ')" onkeydown="onRxDrugKeydown(event, ' + i + ')" autocomplete="off"><div class="rx-drug-dropdown" id="rx-drug-dd-' + i + '"></div></div></div>';
+    html += '<div class="rx-td rx-col-spec"><input type="text" value="' + escAttr(row.spec) + '" readonly style="color:var(--text-secondary);cursor:default;"></div>';
+    html += '<div class="rx-td rx-col-price"><input type="text" value="' + (row.price ? row.price.toFixed(2) : '') + '" readonly style="text-align:center;color:var(--text-secondary);cursor:default;"></div>';
+    html += '<div class="rx-td rx-col-usage"><input type="text" value="' + escAttr(row.usage) + '" placeholder="用法用量" onchange="updateRxRowField(' + i + ', \'usage\', this.value)"></div>';
+    html += '<div class="rx-td rx-col-qty"><input type="text" id="rx-qty-' + i + '" value="' + escAttr(row.qty) + '" placeholder="数量" style="text-align:center;" oninput="updateRxRowField(' + i + ', \'qty\', this.value)" onkeydown="onRxQtyKeydown(event, ' + i + ')"></div>';
+    html += '<div class="rx-td rx-col-actions"><button class="rx-delete" onclick="removeRxRow(' + i + ')" title="删除">×</button></div>';
+    html += '</div>';
   }
+  body.innerHTML = html;
+  updateRxSummary();
+}
+function onRxDrugInput(rowIdx, value) { updateRxRowField(rowIdx, 'drugName', value); var filtered = filterDrugsPinyin(value); WS.rxRowDrugDD = { rowIdx: rowIdx, filtered: filtered, activeIdx: -1, visible: true }; renderRxDrugDropdown(rowIdx); }
+function onRxDrugFocus(rowIdx, value) { var filtered = filterDrugsPinyin(value); WS.rxRowDrugDD = { rowIdx: rowIdx, filtered: filtered, activeIdx: -1, visible: true }; renderRxDrugDropdown(rowIdx); }
+function onRxDrugBlur(rowIdx) { setTimeout(function() { if (WS.rxRowDrugDD.rowIdx === rowIdx) { WS.rxRowDrugDD.visible = false; renderRxDrugDropdown(rowIdx); } }, 150); }
+function onRxDrugKeydown(e, rowIdx) {
+  var dd = document.getElementById('rx-drug-dd-' + rowIdx);
+  if (!dd || !dd.classList.contains('open')) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (WS.rxRowDrugDD.filtered.length === 0) return; WS.rxRowDrugDD.activeIdx = Math.min(WS.rxRowDrugDD.activeIdx + 1, WS.rxRowDrugDD.filtered.length - 1); renderRxDrugDropdown(rowIdx); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (WS.rxRowDrugDD.filtered.length === 0) return; WS.rxRowDrugDD.activeIdx = Math.max(WS.rxRowDrugDD.activeIdx - 1, 0); renderRxDrugDropdown(rowIdx); }
+  else if (e.key === 'Enter') { e.preventDefault(); var filtered = WS.rxRowDrugDD.filtered; if (filtered.length > 0 && WS.rxRowDrugDD.activeIdx >= 0 && WS.rxRowDrugDD.activeIdx < filtered.length) selectRxDrug(rowIdx, filtered[WS.rxRowDrugDD.activeIdx]); }
+  else if (e.key === 'Escape') { WS.rxRowDrugDD.visible = false; renderRxDrugDropdown(rowIdx); }
+}
+function onRxQtyKeydown(e, rowIdx) { if (e.key === 'Enter') { e.preventDefault(); addRxRow(true); } }
+function filterDrugsPinyin(query) {
+  var q = query.trim().toLowerCase();
+  if (!q) return ALL_DRUGS.slice();
+  return ALL_DRUGS.filter(function(d) { if (d.pinyin.indexOf(q) !== -1) return true; if (d.name.indexOf(query) !== -1) return true; return false; });
+}
+function renderRxDrugDropdown(rowIdx) {
+  var dd = document.getElementById('rx-drug-dd-' + rowIdx);
+  if (!dd) return;
+  var state = WS.rxRowDrugDD;
+  if (!state.visible || state.rowIdx !== rowIdx) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
+  dd.classList.add('open');
+  var html = '';
+  if (state.filtered.length === 0) { html = '<div class="rx-dd-item" style="color:var(--text-muted);">未找到匹配药品</div>'; }
+  else { for (var i = 0; i < state.filtered.length; i++) { var drug = state.filtered[i]; var activeClass = i === state.activeIdx ? ' active' : ''; var oosLabel = drug.stock === 0 ? ' <span style="color:var(--danger);font-size:11px;">缺货</span>' : ''; html += '<div class="rx-dd-item' + activeClass + '" onmousedown="selectRxDrug(' + rowIdx + ', ALL_DRUGS[' + ALL_DRUGS.indexOf(drug) + '])">' + drug.name + ' · ' + drug.spec + ' · ¥' + drug.price.toFixed(2) + oosLabel + '</div>'; } }
+  dd.innerHTML = html;
+  if (state.activeIdx >= 0) { var items = dd.querySelectorAll('.rx-dd-item'); if (items[state.activeIdx]) items[state.activeIdx].scrollIntoView({ block: 'nearest' }); }
+}
+function selectRxDrug(rowIdx, drug) {
+  if (!drug) return;
+  WS.rxRows[rowIdx].drugName = drug.name; WS.rxRows[rowIdx].spec = drug.spec; WS.rxRows[rowIdx].price = drug.price; WS.rxRows[rowIdx].unit = drug.unit;
+  if (!WS.rxRows[rowIdx].usage) WS.rxRows[rowIdx].usage = '口服';
+  WS.rxRowDrugDD.visible = false; renderRxDrugDropdown(rowIdx); renderRxTable(); updateRxSummary();
+  setTimeout(function() { var qtyInput = document.getElementById('rx-qty-' + rowIdx); if (qtyInput) { qtyInput.focus(); qtyInput.select(); } }, 100);
+}
+function updateRxSummary() {
+  var bar = document.getElementById('rxSummaryBar');
+  if (!WS.diagnosisSaved || WS.rxRows.length === 0) { bar.classList.remove('visible'); return; }
+  var totalItems = 0, totalAmount = 0;
+  for (var i = 0; i < WS.rxRows.length; i++) { var row = WS.rxRows[i]; if (row.drugName) { totalItems++; var qty = parseFloat(row.qty) || 0; totalAmount += row.price * qty; } }
+  if (totalItems === 0) { bar.classList.remove('visible'); return; }
+  document.getElementById('rxItemCount').textContent = totalItems;
+  document.getElementById('rxTotalAmount').textContent = totalAmount.toFixed(2);
+  bar.classList.add('visible');
+}
+function submitPrescription() {
+  if (!WS.diagnosisSaved) { showToast('⚠️ 请先保存诊断'); return; }
+  var hasDrug = false;
+  for (var i = 0; i < WS.rxRows.length; i++) { if (WS.rxRows[i].drugName && WS.rxRows[i].qty) { hasDrug = true; break; } }
+  if (!hasDrug) { showToast('⚠️ 请至少添加一种药品并填写数量'); return; }
+  go('complete');
 }
 
-function showEmpty() {
-  document.getElementById('emptyState').style.display = 'block';
-  document.getElementById('patientListContainer').style.display = 'none';
-  document.getElementById('statsContent').style.display = 'block';
-}
+/* =====================================================================
+   HISTORY DRAWER (历史复诊)
+   ===================================================================== */
 
-function showError() {
-  document.getElementById('errorState').style.display = 'block';
-  document.getElementById('patientListContainer').style.display = 'none';
-  document.getElementById('statsContent').style.display = 'none';
-}
+// 患者历史处方数据
+var PATIENT_HISTORY = {
+  '赵丽': [
+    { date: '2026-06-10', diagnosis: '风热犯肺证', drugs: [
+      { drugName: '银翘解毒片', spec: '24片/盒', price: 28.00, unit: '盒', usage: '口服', qty: '2' },
+      { drugName: '银黄含片', spec: '24片/盒', price: 28.00, unit: '盒', usage: '口服', qty: '1' }
+    ]},
+    { date: '2026-05-22', diagnosis: '外感风寒', drugs: [
+      { drugName: '感冒清热颗粒', spec: '10袋/盒', price: 22.00, unit: '盒', usage: '口服', qty: '3' }
+    ]},
+    { date: '2026-04-15', diagnosis: '咳嗽变异性哮喘', drugs: [
+      { drugName: '苏黄止咳胶囊', spec: '24粒/盒', price: 38.00, unit: '盒', usage: '口服', qty: '2' },
+      { drugName: '橘红痰咳液', spec: '100ml/瓶', price: 26.00, unit: '瓶', usage: '口服', qty: '1' }
+    ]},
+  ],
+  '李明': [
+    { date: '2026-06-08', diagnosis: '腰椎间盘突出', drugs: [
+      { drugName: '六味地黄丸', spec: '360粒/瓶', price: 48.00, unit: '瓶', usage: '口服', qty: '1' },
+      { drugName: '牛黄解毒片', spec: '24片/盒', price: 16.00, unit: '盒', usage: '口服', qty: '2' }
+    ]},
+    { date: '2026-05-10', diagnosis: '腰痛(肾虚型)', drugs: [
+      { drugName: '六味地黄丸', spec: '360粒/瓶', price: 48.00, unit: '瓶', usage: '口服', qty: '2' },
+      { drugName: '桑菊饮片', spec: '100片/瓶', price: 25.00, unit: '瓶', usage: '口服', qty: '1' }
+    ]},
+  ],
+  '王芳': [
+    { date: '2026-05-28', diagnosis: '心脾两虚证', drugs: [
+      { drugName: '连花清瘟胶囊', spec: '24粒/盒', price: 36.00, unit: '盒', usage: '口服', qty: '2' },
+      { drugName: '川贝枇杷膏', spec: '150ml/瓶', price: 42.00, unit: '瓶', usage: '口服', qty: '1' }
+    ]},
+  ],
+};
 
-function checkNetwork() {
-  var banner = document.getElementById('networkBanner');
-  var indicator = document.getElementById('netIndicator');
-  var dot = document.getElementById('netDot');
-  var text = document.getElementById('netText');
-  if (!banner) return;
-  if (!navigator.onLine) {
-    banner.style.display = 'block';
-    if (indicator) { indicator.className = 'net-indicator offline'; }
-    if (dot) { dot.className = 'dot offline'; }
-    if (text) { text.textContent = '已断开'; }
+// 当前患者姓名（用于查找历史）
+var WS_patientName = '';
+
+function openHistoryDrawer() {
+  var name = WS_patientName || document.getElementById('ws-pb-name').textContent;
+  document.getElementById('hdPatientName').textContent = name;
+  var history = PATIENT_HISTORY[name] || [];
+
+  var body = document.getElementById('hdBody');
+  if (history.length === 0) {
+    body.innerHTML = '<div class="hd-empty"><div class="hd-empty-icon">📭</div><p>暂无历史就诊记录</p></div>';
   } else {
-    banner.style.display = 'none';
-    if (indicator) { indicator.className = 'net-indicator online'; }
-    if (dot) { dot.className = 'dot online'; }
-    if (text) { text.textContent = '已连接'; }
+    var html = '';
+    for (var i = 0; i < history.length; i++) {
+      var visit = history[i];
+      html += '<div class="hd-visit-card">';
+      html += '<div class="hdv-header"><span class="hdv-date">📅 ' + visit.date + '</span><span class="hdv-diag">' + visit.diagnosis + '</span></div>';
+      html += '<div class="hdv-drugs">';
+      for (var j = 0; j < visit.drugs.length; j++) {
+        var d = visit.drugs[j];
+        html += '· ' + d.drugName + ' ×' + d.qty + d.unit + (j < visit.drugs.length - 1 ? '<br>' : '');
+      }
+      html += '</div>';
+      html += '<div class="hdv-actions"><button class="btn-hd-copy" onclick="copyHistoryToCurrent(' + i + ')">➕ 复制此方</button></div>';
+      html += '</div>';
+    }
+    body.innerHTML = html;
   }
+
+  document.getElementById('historyOverlay').classList.add('active');
+  document.getElementById('historyDrawer').classList.add('open');
 }
 
-function showToast(msg, duration) {
-  duration = duration || 2500;
-  var toast = document.getElementById('toast');
-  if (!toast) return;
-  toast.textContent = msg;
-  toast.classList.add('show');
-  clearTimeout(toast._timer);
-  toast._timer = setTimeout(function() { toast.classList.remove('show'); }, duration);
+function closeHistoryDrawer() {
+  document.getElementById('historyOverlay').classList.remove('active');
+  document.getElementById('historyDrawer').classList.remove('open');
 }
 
-function openHistory(el) {
-  var name = el.getAttribute('data-patient') || '患者';
-  document.getElementById('historyPatientName').textContent = name;
-  document.getElementById('historyModal').classList.add('active');
-}
+function copyHistoryToCurrent(visitIdx) {
+  var name = WS_patientName || document.getElementById('ws-pb-name').textContent;
+  var history = PATIENT_HISTORY[name] || [];
+  if (visitIdx < 0 || visitIdx >= history.length) return;
 
-function closeHistoryModal(e) {
-  if (!e || e.target === document.getElementById('historyModal')) {
-    document.getElementById('historyModal').classList.remove('active');
+  var visit = history[visitIdx];
+  var oosDrugs = []; // 缺货药品列表
+  var imported = 0;
+
+  // 清理当前空行
+  WS.rxRows = WS.rxRows.filter(function(r) { return r.drugName !== ''; });
+
+  for (var i = 0; i < visit.drugs.length; i++) {
+    var histDrug = visit.drugs[i];
+
+    // 查找当前库存中的对应药品
+    var stockDrug = null;
+    for (var j = 0; j < ALL_DRUGS.length; j++) {
+      if (ALL_DRUGS[j].name === histDrug.drugName) { stockDrug = ALL_DRUGS[j]; break; }
+    }
+
+    // 库存校验：药品已停用或库存为0
+    if (!stockDrug || stockDrug.stock === 0) {
+      oosDrugs.push(histDrug.drugName);
+      continue;
+    }
+
+    // 检查是否已存在
+    var already = false;
+    for (var k = 0; k < WS.rxRows.length; k++) {
+      if (WS.rxRows[k].drugName === histDrug.drugName) { already = true; break; }
+    }
+    if (already) continue;
+
+    // 使用当前库存药品的最新信息
+    WS.rxRows.push({
+      drugName: stockDrug.name,
+      spec: stockDrug.spec,
+      price: stockDrug.price,
+      unit: stockDrug.unit,
+      usage: histDrug.usage || '口服',
+      qty: histDrug.qty || '',
+    });
+    imported++;
   }
-}
 
-function loadPatients() {
-  showSkeleton('waiting');
-  setTimeout(function() {
-    hideSkeleton('waiting');
-    document.getElementById('patientListContainer').style.display = 'block';
-    document.getElementById('statsContent').style.display = 'block';
-  }, 1200);
-}
+  if (WS.rxRows.length === 0) {
+    WS.rxRows.push({ drugName: '', spec: '', price: 0, unit: '', usage: '口服', qty: '' });
+  }
 
+  renderRxTable();
+  updateRxSummary();
+
+  // 缺货提示
+  var toastMsg = '✅ 已导入 ' + imported + ' 种药品';
+  if (oosDrugs.length > 0) {
+    toastMsg += '。⚠️ ' + oosDrugs.join('、') + ' 已缺货/停用，未能导入';
+  }
+  showToast(toastMsg, oosDrugs.length > 0 ? 4000 : 2500);
+
+  // 静默收起抽屉
+  setTimeout(function() { closeHistoryDrawer(); }, 600);
+}
+function escAttr(str) { if (!str) return ''; return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function showToast(msg, duration) { duration = duration || 2500; var toast = document.getElementById('toast'); if (!toast) return; toast.textContent = msg; toast.classList.add('show'); clearTimeout(toast._timer); toast._timer = setTimeout(function() { toast.classList.remove('show'); }, duration); }
+function openHistory(el) { var name = el.getAttribute('data-patient') || '患者'; document.getElementById('historyPatientName').textContent = name; document.getElementById('historyModal').classList.add('active'); }
+function closeHistoryModal(e) { if (!e || e.target === document.getElementById('historyModal')) document.getElementById('historyModal').classList.remove('active'); }
+function loadPatients() { showToast('🔄 正在刷新...'); }
 function refreshList() { loadPatients(); }
-
-function logout() {
-  if (confirm('确定要退出登录吗？')) {
-    go('login');
-    document.getElementById('mainTabbar').style.display = 'none';
-  }
+function logout() { if (confirm('确定要退出登录吗？')) { go('login'); document.getElementById('mainTabbar').style.display = 'none'; } }
+function updateClock() { var clock = document.getElementById('clock'); if (clock) clock.textContent = new Date().toTimeString().slice(0, 5); }
+function checkNetwork() {
+  var banner = document.getElementById('networkBanner'), indicator = document.getElementById('netIndicator'), dot = document.getElementById('netDot'), text = document.getElementById('netText');
+  if (!banner) return;
+  if (!navigator.onLine) { banner.style.display = 'block'; if (indicator) indicator.className = 'net-indicator offline'; if (dot) dot.className = 'dot offline'; if (text) text.textContent = '已断开'; }
+  else { banner.style.display = 'none'; if (indicator) indicator.className = 'net-indicator online'; if (dot) dot.className = 'dot online'; if (text) text.textContent = '已连接'; }
 }
 
-function updateClock() {
-  var clock = document.getElementById('clock');
-  if (clock) clock.textContent = new Date().toTimeString().slice(0, 5);
-}
-
-// Initialization
-updateClock();
-setInterval(updateClock, 30000);
-checkNetwork();
-window.addEventListener('online', checkNetwork);
-window.addEventListener('offline', checkNetwork);
-
-// Medicine search init
-setTimeout(function() {
-  var input = document.querySelector('.search input');
-  if (input) {
-    input.addEventListener('input', filterDrugs);
-    filterDrugs();
-  }
-}, 100);
+updateClock(); setInterval(updateClock, 30000); checkNetwork();
+window.addEventListener('online', checkNetwork); window.addEventListener('offline', checkNetwork);
+document.addEventListener('click', function(e) {
+  var diagDropdown = document.getElementById('diagDropdown'), diagInput = document.getElementById('ws-diag-input');
+  if (diagDropdown && diagInput && !diagInput.contains(e.target) && !diagDropdown.contains(e.target)) diagDropdown.classList.remove('open');
+});
 </script>
 </body>
 </html>
