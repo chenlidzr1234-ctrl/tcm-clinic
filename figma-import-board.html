@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>仁安中医 · 患者端 · Figma画板</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1a7a5c; --primary-dark: #0f5c42; --primary-light: #e8f5f0; --primary-glow: rgba(26,122,92,0.10);
+  --bg: #f5f5f0; --card: #ffffff; --text: #2a2a28; --text-secondary: #8a8a82; --text-muted: #c0bfb8;
+  --border: #e8e6e0; --border-light: #f2f1ec; --success: #2d8a4e; --success-light: #eaf7ee;
+  --warning: #d97706; --warning-light: #fef3e7; --danger: #dc2626; --danger-light: #fde8e8;
+  --info: #2563eb; --info-light: #e8f1ff;
+  --shadow-sm: 0 1px 4px rgba(42,42,40,0.05); --shadow: 0 2px 12px rgba(42,42,40,0.06);
+  --shadow-md: 0 4px 16px rgba(42,42,40,0.08); --shadow-lg: 0 8px 30px rgba(42,42,40,0.10);
+  --radius-sm: 8px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-full: 999px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; font-size:16px; }
+body {
+  font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+  background: #1a1a1a; color: var(--text); padding: 40px;
+}
+
+.board-title {
+  color: #fff; font-size: 32px; font-weight: 700; margin-bottom: 8px; text-align: center;
+}
+.board-subtitle { color: #999; font-size: 14px; margin-bottom: 40px; text-align: center; }
+.board-grid {
+  display: flex; flex-wrap: wrap; gap: 60px 40px; justify-content: center;
+}
+
+.artboard-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.artboard-label {
+  font-size: 13px; color: #fff; font-weight: 600; text-align: center;
+  background: rgba(255,255,255,0.08); padding: 6px 16px; border-radius: 20px;
+}
+
+/* ===== Phone Frame ===== */
+.phone {
+  width: 390px; height: 844px; background: var(--bg); border-radius: 32px; overflow: hidden;
+  box-shadow: 0 0 0 8px #1a1a1a, 0 0 0 10px #333, 0 20px 60px rgba(0,0,0,0.3);
+  position: relative; flex-shrink: 0;
+}
+
+/* Status bar */
+.status-bar {
+  height: 44px; display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 28px 0; font-size: 12px; font-weight: 600; color: var(--text);
+}
+.status-bar .time { font-size: 13px; }
+.status-icons { font-size: 11px; }
+
+/* Screens */
+.screen { display: flex; flex-direction: column; height: calc(100% - 44px); overflow: hidden; position: relative; }
+
+/* Toast */
+.toast {
+  position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff; padding: 12px 24px; border-radius: var(--radius-sm);
+  font-size: 13px; z-index: 200; white-space: nowrap; box-shadow: var(--shadow-lg);
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warning { background: var(--warning); }
+
+/* Loading */
+.loading-overlay {
+  display: flex; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.85); z-index: 150;
+  align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+}
+.spinner {
+  width: 36px; height: 36px; border: 3px solid var(--border);
+  border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-overlay p { font-size: 13px; color: var(--text-secondary); }
+
+/* Buttons */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm);
+  font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+  transition: all 0.2s; letter-spacing: 0.5px;
+}
+.btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; box-shadow: 0 4px 12px rgba(26,122,92,0.25); }
+.btn-outline { background: var(--card); color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-ghost { background: transparent; color: var(--text-secondary); font-size: 14px; }
+.btn-sm { padding: 10px 16px; font-size: 13px; width: auto; }
+.btn:disabled { opacity: 0.5; box-shadow: none; }
+
+.form-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.form-field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.3px; }
+.form-field input {
+  padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 15px; outline: none; font-family: inherit; background: var(--card);
+  color: var(--text);
+}
+.form-field input::placeholder { color: var(--text-muted); }
+.form-field input.locked { background: var(--primary-light); border-color: var(--primary); }
+
+.gender-group { display: flex; gap: 10px; }
+.gender-option {
+  flex: 1; padding: 10px; text-align: center; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; background: var(--card);
+}
+.gender-option.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+.identity-status {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  border-radius: var(--radius-sm); font-size: 12px; margin-top: 12px;
+}
+.identity-status.unlocked { background: var(--border-light); color: var(--text-secondary); }
+.identity-status.locked { background: var(--success-light); color: var(--success); }
+.reset-btn { margin-left: auto; background: none; border: none; color: var(--danger); font-size: 12px; font-family: inherit; padding: 4px 8px; border-radius: var(--radius-sm); }
+
+.card { background: var(--card); border-radius: var(--radius-lg); padding: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+.quick-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+.quick-btn {
+  flex: 1; padding: 24px 10px; text-align: center; border: 2px dashed var(--border);
+  border-radius: var(--radius-md); background: var(--card); font-family: inherit;
+}
+.quick-btn .qb-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: block; }
+.quick-btn .qb-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; display: block; }
+
+/* ===== LOGIN ===== */
+.login-screen {
+  background: linear-gradient(135deg, #f5f5f0 0%, #e8f5f0 100%);
+  padding: 60px 24px 0; flex: 1; display: flex; flex-direction: column;
+}
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo .logo-icon {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px; font-size: 30px; color: #fff; box-shadow: 0 4px 20px rgba(26,122,92,0.3);
+}
+.login-logo h1 { font-size: 22px; font-weight: 700; color: var(--primary-dark); letter-spacing: 2px; }
+.login-logo p { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.login-card { background: var(--card); border-radius: var(--radius-lg); padding: 24px 20px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.login-form-group { margin-bottom: 14px; }
+.login-form-group:last-child { margin-bottom: 0; }
+.login-form-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
+.login-form-group input {
+  width: 100%; padding: 12px 14px; font-size: 15px; font-family: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: var(--text);
+}
+.login-form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+.login-form-group input::placeholder { color: var(--text-muted); }
+.captcha-row { display: flex; gap: 10px; align-items: center; }
+.captcha-canvas { border: 1px solid var(--border); border-radius: var(--radius-sm); flex-shrink: 0; width: 100px; height: 44px; background: #f0f0e8; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-muted); }
+.captcha-hint { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; }
+.login-error { font-size: 12px; color: var(--danger); margin-top: 8px; }
+.login-hint { font-size: 11px; color: var(--text-muted); margin-top: 10px; text-align: center; }
+
+.login-btn { margin-top: 16px; }
+.login-btn .btn-text { font-size: 15px; }
+
+/* ===== TRIAGE ===== */
+.triage-header {
+  background: var(--primary); padding: 14px 20px; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.triage-header .back { font-size: 26px; color: rgba(255,255,255,0.8); padding: 0 4px; }
+.triage-header h2 { font-size: 16px; font-weight: 600; flex: 1; }
+.triage-header .role-badge {
+  background: rgba(255,255,255,0.15); padding: 3px 12px; border-radius: var(--radius-full);
+  font-size: 10px; letter-spacing: 0.5px;
+}
+.triage-body { flex: 1; padding: 14px 16px; overflow: hidden; }
+
+.register-tabs {
+  display: flex; gap: 4px; padding: 3px; background: var(--border-light);
+  border-radius: var(--radius-md); margin-bottom: 12px;
+}
+.register-tab {
+  flex: 1; padding: 9px; text-align: center; border: none;
+  border-radius: var(--radius-sm); font-size: 12px; font-weight: 500;
+  background: transparent; color: var(--text-secondary); font-family: inherit;
+}
+.register-tab.active { background: var(--card); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
+
+.dept-selector { display: flex; flex-direction: column; gap: 8px; }
+.dept-item {
+  padding: 12px 14px; background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); display: flex; align-items: center; gap: 10px;
+}
+.dept-item.selected { border-color: var(--primary); background: var(--primary-light); }
+.dept-item .di-body { flex: 1; }
+.dept-item .di-body h4 { font-size: 14px; font-weight: 600; }
+.dept-item .di-body p { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.dept-item .di-arrow { font-size: 16px; color: var(--text-muted); }
+
+.doctor-sublist { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px 28px; }
+.doc-item {
+  padding: 10px 14px; background: var(--card); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); display: flex; align-items: center; gap: 8px;
+}
+.doc-item.selected { border-color: var(--primary); background: var(--primary-light); }
+.doc-item .doc-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--primary-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--primary); font-weight: 700;
+}
+.doc-item .doc-body { flex: 1; }
+.doc-item .doc-body h4 { font-size: 13px; font-weight: 600; }
+.doc-item .doc-body p { font-size: 10px; color: var(--text-secondary); }
+.doc-tag { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 500; }
+.doc-tag.green { background: var(--success-light); color: var(--success); }
+.doc-tag.yellow { background: var(--warning-light); color: var(--warning); }
+.doc-tag.red { background: var(--danger-light); color: var(--danger); }
+
+.symptom-hint { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.symptom-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.symptom-tag {
+  padding: 7px 14px; border-radius: var(--radius-full); font-size: 12px;
+  border: 1px solid var(--border); background: var(--card);
+}
+.symptom-tag.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 600; }
+
+.smart-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.smart-option {
+  display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+  background: var(--card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+}
+.smart-option.selected { border-color: var(--primary); background: var(--primary-light); }
+.smart-option .so-radio {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text-muted);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.smart-option.selected .so-radio { border-color: var(--primary); }
+.smart-option.selected .so-radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.smart-option .so-info { flex: 1; }
+.smart-option .so-dept { font-size: 13px; font-weight: 600; }
+.smart-option .so-doc { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.so-wait { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 500; }
+.so-wait.green { background: var(--success-light); color: var(--success); }
+.so-wait.yellow { background: var(--warning-light); color: var(--warning); }
+
+.recommend-hint { text-align: center; font-size: 12px; color: var(--text-muted); padding: 16px 0; }
+.confirm-area { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+.confirm-area .selected-info { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.confirm-area .selected-info strong { color: var(--text); }
+
+/* Confirm card */
+.confirm-card {
+  background: var(--card); border-radius: var(--radius-lg); padding: 24px 20px;
+  border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  text-align: center; margin-bottom: 16px;
+}
+.confirm-card .cc-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--success-light); display: flex;
+  align-items: center; justify-content: center;
+  margin: 0 auto 12px; font-size: 28px;
+}
+.confirm-card h3 { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+.confirm-card .cc-num { font-size: 48px; font-weight: 700; color: var(--primary); margin: 8px 0; line-height: 1; }
+.confirm-card .cc-label { font-size: 12px; color: var(--text-secondary); }
+.confirm-details { margin-top: 14px; }
+.cd-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+.cd-row:last-child { border-bottom: none; }
+.cd-label { color: var(--text-secondary); }
+.cd-value { font-weight: 600; }
+.cd-value.warning { color: var(--warning); }
+
+/* ===== DISPATCH ===== */
+.dispatch-header {
+  background: var(--primary); padding: 14px 20px; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.dispatch-header .back { font-size: 26px; color: rgba(255,255,255,0.8); padding: 0 4px; }
+.dispatch-header h2 { font-size: 16px; font-weight: 600; flex: 1; }
+.dispatch-header .count-badge { background: rgba(255,255,255,0.15); padding: 3px 10px; border-radius: var(--radius-full); font-size: 10px; }
+.dispatch-body { flex: 1; padding: 12px 16px; overflow: hidden; }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.filter-select {
+  padding: 8px 10px; font-size: 12px; font-family: inherit; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card); color: var(--text); flex: 1; min-width: 0;
+}
+.search-row { display: flex; gap: 6px; width: 100%; }
+.search-row input {
+  flex: 1; padding: 8px 12px; font-size: 12px; font-family: inherit; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card);
+}
+.search-row button {
+  padding: 8px 14px; font-size: 12px; border: none; background: var(--primary); color: #fff;
+  border-radius: var(--radius-sm); font-family: inherit;
+}
+
+.record-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.record-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; }
+.ri-row1 { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.ri-id { font-size: 12px; font-weight: 700; color: var(--primary); }
+.ri-name { font-size: 14px; font-weight: 600; flex: 1; }
+.ri-status { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 500; }
+.ri-status.consulting { background: var(--info-light); color: var(--info); }
+.ri-status.waiting { background: var(--warning-light); color: var(--warning); }
+.ri-status.done { background: var(--success-light); color: var(--success); }
+.ri-row2 { font-size: 11px; color: var(--text-secondary); display: flex; gap: 12px; }
+.ri-row3 { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+.ri-action button {
+  padding: 4px 10px; font-size: 11px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card); font-family: inherit;
+}
+
+.pagination {
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0;
+}
+.page-btn {
+  padding: 6px 12px; font-size: 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card); font-family: inherit;
+}
+.page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.page-btn:disabled { opacity: 0.3; }
+.page-info { font-size: 12px; color: var(--text-secondary); margin: 0 6px; }
+
+/* ===== TAB BAR ===== */
+.tab-bar {
+  display: flex; border-top: 1px solid var(--border); background: var(--card); flex-shrink: 0;
+}
+.tab-bar-btn {
+  flex: 1; padding: 8px 0; text-align: center;
+  border: none; background: transparent; font-family: inherit;
+  font-size: 10px; color: var(--text-muted);
+}
+.tab-bar-btn.active { color: var(--primary); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: flex; position: absolute; z-index: 1000; inset: 0;
+  background: rgba(0,0,0,0.45); align-items: center; justify-content: center;
+}
+.modal-dialog {
+  background: var(--card); border-radius: var(--radius-lg); width: 88%;
+  max-width: 340px; box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 0; }
+.modal-header h3 { font-size: 15px; font-weight: 600; }
+.modal-close { font-size: 18px; color: var(--text-secondary); }
+.modal-body { padding: 14px 18px; }
+.modal-footer { display: flex; gap: 10px; padding: 0 18px 16px; justify-content: flex-end; }
+.modal-footer .btn { padding: 8px 18px; font-size: 13px; border-radius: var(--radius-sm); border: none; font-family: inherit; cursor: pointer; }
+.modal-footer .btn-primary { background: var(--primary); color: #fff; }
+.modal-footer .btn-primary:disabled { opacity: 0.4; }
+.modal-footer .btn-cancel { background: var(--bg); color: var(--text-secondary); }
+
+.change-current { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 14px; }
+.change-current label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+.change-current span { font-size: 13px; font-weight: 500; }
+.change-section label { font-size: 12px; font-weight: 500; color: var(--text-secondary); display: block; margin-bottom: 8px; }
+.change-section { margin-bottom: 14px; }
+.change-select {
+  width: 100%; padding: 10px 12px; font-size: 13px; font-family: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--text);
+}
+</style>
+</head>
+<body>
+
+<h1 class="board-title">仁安中医 · 患者端</h1>
+<p class="board-subtitle">共 20 个画板 · 按页面流程排列 · 用于 Figma html.to.design 导入</p>
+
+<div class="board-grid">
+
+<!-- ====== 1. LOGIN - DEFAULT ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">1. 登录 - 默认状态</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="login-screen">
+        <div class="login-logo">
+          <div class="logo-icon">+</div>
+          <h1>仁安中医</h1>
+          <p>少数民族乡镇义诊服务系统</p>
+        </div>
+        <div class="login-card">
+          <div class="login-form-group"><label>工号</label><input placeholder="请输入工号"></div>
+          <div class="login-form-group"><label>密码</label><input type="password" placeholder="请输入密码"></div>
+          <div class="login-form-group">
+            <label>图形验证码</label>
+            <div class="captcha-row"><input placeholder="验证码" maxlength="4"><div class="captcha-canvas">验证码</div></div>
+            <div class="captcha-hint">点击图片刷新 · 不区分大小写</div>
+          </div>
+          <button class="btn btn-primary login-btn"><span class="btn-text">登 录</span></button>
+          <div class="login-hint">默认密码：123456 · 首次登录请修改</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 2. LOGIN - EMPTY FIELD WARNING ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">2. 登录 - 请输入工号提示</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="login-screen">
+        <div class="login-logo">
+          <div class="logo-icon">+</div>
+          <h1>仁安中医</h1>
+          <p>少数民族乡镇义诊服务系统</p>
+        </div>
+        <div class="login-card">
+          <div class="login-form-group"><label>工号</label><input placeholder="请输入工号"></div>
+          <div class="login-form-group"><label>密码</label><input type="password" placeholder="请输入密码"></div>
+          <div class="login-form-group">
+            <label>图形验证码</label>
+            <div class="captcha-row"><input placeholder="验证码" maxlength="4"><div class="captcha-canvas">验证码</div></div>
+            <div class="captcha-hint">点击图片刷新 · 不区分大小写</div>
+          </div>
+          <button class="btn btn-primary login-btn"><span class="btn-text">登 录</span></button>
+          <div class="login-hint">默认密码：123456 · 首次登录请修改</div>
+        </div>
+      </div>
+      <div class="toast warning" style="top:60px;">请输入工号</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 3. LOGIN - CAPTCHA ERROR ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">3. 登录 - 验证码错误</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="login-screen">
+        <div class="login-logo">
+          <div class="logo-icon">+</div>
+          <h1>仁安中医</h1>
+          <p>少数民族乡镇义诊服务系统</p>
+        </div>
+        <div class="login-card">
+          <div class="login-form-group"><label>工号</label><input value="OP001"></div>
+          <div class="login-form-group"><label>密码</label><input type="password" value="123456"></div>
+          <div class="login-form-group">
+            <label>图形验证码</label>
+            <div class="captcha-row"><input value="WRONG" maxlength="4"><div class="captcha-canvas">验证码</div></div>
+            <div class="captcha-hint">点击图片刷新 · 不区分大小写</div>
+          </div>
+          <div class="login-error" style="display:block;">验证码错误</div>
+          <button class="btn btn-primary login-btn"><span class="btn-text">登 录</span></button>
+          <div class="login-hint">默认密码：123456 · 首次登录请修改</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 4. LOGIN - LOADING ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">4. 登录 - 加载中</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="login-screen">
+        <div class="login-logo">
+          <div class="logo-icon">+</div>
+          <h1>仁安中医</h1>
+          <p>少数民族乡镇义诊服务系统</p>
+        </div>
+        <div class="login-card">
+          <div class="login-form-group"><label>工号</label><input value="OP001"></div>
+          <div class="login-form-group"><label>密码</label><input type="password" value="123456"></div>
+          <div class="login-form-group">
+            <label>图形验证码</label>
+            <div class="captcha-row"><input value="A3K9" maxlength="4"><div class="captcha-canvas">验证码</div></div>
+            <div class="captcha-hint">点击图片刷新 · 不区分大小写</div>
+          </div>
+          <button class="btn btn-primary login-btn" disabled>
+            <span class="btn-text" style="display:none;">登 录</span>
+            <div style="width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite;display:block;"></div>
+          </button>
+          <div class="login-hint">默认密码：123456 · 首次登录请修改</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 5. TRIAGE - STEP 1 DIRECT TAB DEFAULT ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">5. 分诊台 - 步骤1 选科室/医生（默认）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="register-tabs">
+          <button class="register-tab active">选科室/医生</button>
+          <button class="register-tab">按症状推荐</button>
+        </div>
+        <div class="dept-selector">
+          <div class="dept-item"><div class="di-body"><h4>中医内科</h4><p>感冒、咳嗽、失眠、脾胃、高血压</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>针灸推拿科</h4><p>颈椎病、腰椎间盘突出、肩周炎</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>骨伤科</h4><p>骨折、关节脱位、骨质疏松、筋伤</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>妇产科</h4><p>妇科疾病、孕期调理、产后康复</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>儿科</h4><p>小儿常见病、发育调理、免疫力</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>皮肤科</h4><p>痤疮、湿疹、皮炎、荨麻疹</p></div><span class="di-arrow">▶</span></div>
+        </div>
+        <div class="confirm-area">
+          <div class="selected-info">已选定：<strong>—</strong> - <strong>—</strong></div>
+          <button class="btn btn-primary" disabled>下一步：身份录入 →</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 6. TRIAGE - STEP 1 DIRECT TAB WITH SELECTION ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">6. 分诊台 - 步骤1 选科室/医生（已展开中医内科）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="register-tabs">
+          <button class="register-tab active">选科室/医生</button>
+          <button class="register-tab">按症状推荐</button>
+        </div>
+        <div class="dept-selector">
+          <div class="dept-item selected"><div class="di-body"><h4>中医内科</h4><p>感冒、咳嗽、失眠、脾胃、高血压</p></div><span class="di-arrow">▶</span></div>
+          <div class="doctor-sublist" style="display:flex">
+            <div class="doc-item selected">
+              <div class="doc-avatar">王</div><div class="doc-body"><h4>王建国 主任医师</h4><p>等待 3 人</p></div><span class="doc-tag green">等待3</span>
+            </div>
+            <div class="doc-item">
+              <div class="doc-avatar">李</div><div class="doc-body"><h4>李淑芳 副主任医师</h4><p>空闲</p></div><span class="doc-tag green">可挂</span>
+            </div>
+          </div>
+          <div class="dept-item"><div class="di-body"><h4>针灸推拿科</h4><p>颈椎病、腰椎间盘突出、肩周炎</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>骨伤科</h4><p>骨折、关节脱位、骨质疏松、筋伤</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>妇产科</h4><p>妇科疾病、孕期调理、产后康复</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>儿科</h4><p>小儿常见病、发育调理、免疫力</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>皮肤科</h4><p>痤疮、湿疹、皮炎、荨麻疹</p></div><span class="di-arrow">▶</span></div>
+        </div>
+        <div class="confirm-area">
+          <div class="selected-info">已选定：<strong>中医内科</strong> - <strong>王建国</strong></div>
+          <button class="btn btn-primary">下一步：身份录入 →</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 7. TRIAGE - STEP 1 SMART TAB DEFAULT ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">7. 分诊台 - 步骤1 按症状推荐（默认）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="register-tabs">
+          <button class="register-tab">选科室/医生</button>
+          <button class="register-tab active">按症状推荐</button>
+        </div>
+        <div class="symptom-hint">选择患者的主要症状（可多选）：</div>
+        <div class="symptom-tags">
+          <span class="symptom-tag">头痛头晕</span><span class="symptom-tag">咳嗽咽痛</span><span class="symptom-tag">胃痛腹胀</span><span class="symptom-tag">关节疼痛</span>
+          <span class="symptom-tag">胸闷气短</span><span class="symptom-tag">失眠多梦</span><span class="symptom-tag">皮疹发痒</span><span class="symptom-tag">其他</span>
+        </div>
+        <div class="recommend-hint" style="display:block;">请选择上方症状获取推荐</div>
+        <div class="confirm-area">
+          <div class="selected-info">已选定：<strong>—</strong> - <strong>—</strong></div>
+          <button class="btn btn-primary" disabled>下一步：身份录入 →</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 8. TRIAGE - STEP 1 SMART TAB WITH SYMPTOMS ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">8. 分诊台 - 步骤1 按症状推荐（已选3个症状）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="register-tabs">
+          <button class="register-tab">选科室/医生</button>
+          <button class="register-tab active">按症状推荐</button>
+        </div>
+        <div class="symptom-hint">选择患者的主要症状（可多选）：</div>
+        <div class="symptom-tags">
+          <span class="symptom-tag selected">头痛头晕</span><span class="symptom-tag">咳嗽咽痛</span><span class="symptom-tag selected">胃痛腹胀</span><span class="symptom-tag selected">关节疼痛</span>
+          <span class="symptom-tag">胸闷气短</span><span class="symptom-tag">失眠多梦</span><span class="symptom-tag">皮疹发痒</span><span class="symptom-tag">其他</span>
+        </div>
+        <div class="smart-options">
+          <div class="smart-option selected">
+            <div class="so-radio"></div><div class="so-info"><div class="so-dept">中医内科 · 王建国</div><div class="so-doc">症状匹配度92%</div></div><span class="so-wait green">等待 3人</span>
+          </div>
+          <div class="smart-option">
+            <div class="so-radio"></div><div class="so-info"><div class="so-dept">骨伤科 · 陈丽华</div><div class="so-doc">症状匹配度87%</div></div><span class="so-wait red">等待 5人</span>
+          </div>
+          <div class="smart-option">
+            <div class="so-radio"></div><div class="so-info"><div class="so-dept">针灸推拿科 · 张伟</div><div class="so-doc">症状匹配度85%</div></div><span class="so-wait yellow">等待 2人</span>
+          </div>
+        </div>
+        <div class="confirm-area">
+          <div class="selected-info">已选定：<strong>中医内科</strong> - <strong>王建国</strong></div>
+          <button class="btn btn-primary">下一步：身份录入 →</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 9. TRIAGE - STEP 2 EMPTY FORM ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">9. 分诊台 - 步骤2 身份录入（空表单）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="card">
+          <div class="card-title">患者身份录入</div>
+          <div class="quick-actions">
+            <div class="quick-btn"><span class="qb-label">读卡录入</span><span class="qb-sub">刷身份证/医保卡</span></div>
+            <div class="quick-btn"><span class="qb-label">拍照识别</span><span class="qb-sub">摄像头拍摄证件</span></div>
+          </div>
+          <div class="form-field"><label>姓名</label><input placeholder="请输入患者姓名"></div>
+          <div class="form-field"><label>性别</label>
+            <div class="gender-group">
+              <div class="gender-option">男</div><div class="gender-option">女</div>
+            </div>
+          </div>
+          <div class="form-field"><label>年龄</label><input type="number" placeholder="请输入年龄" min="0" max="150"></div>
+          <button class="btn btn-primary">确认录入患者信息</button>
+          <div class="identity-status unlocked"><span>○</span><span>等待录入患者信息</span><button class="reset-btn">清空</button></div>
+        </div>
+        <button class="btn btn-primary" disabled>确认并进入排队 →</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 10. TRIAGE - STEP 2 FORM FILLED (NOT CONFIRMED) ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">10. 分诊台 - 步骤2 身份录入（已填写未确认）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="card">
+          <div class="card-title">患者身份录入</div>
+          <div class="quick-actions">
+            <div class="quick-btn"><span class="qb-label">读卡录入</span><span class="qb-sub">刷身份证/医保卡</span></div>
+            <div class="quick-btn"><span class="qb-label">拍照识别</span><span class="qb-sub">摄像头拍摄证件</span></div>
+          </div>
+          <div class="form-field"><label>姓名</label><input value="吐尔逊·买买提"></div>
+          <div class="form-field"><label>性别</label>
+            <div class="gender-group">
+              <div class="gender-option selected">男</div><div class="gender-option">女</div>
+            </div>
+          </div>
+          <div class="form-field"><label>年龄</label><input type="number" value="35"></div>
+          <button class="btn btn-primary">确认录入患者信息</button>
+          <div class="identity-status unlocked"><span>○</span><span>等待录入患者信息</span><button class="reset-btn">清空</button></div>
+        </div>
+        <button class="btn btn-primary" disabled>确认并进入排队 →</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 11. TRIAGE - STEP 2 FORM LOCKED ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">11. 分诊台 - 步骤2 身份录入（已锁定）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="card">
+          <div class="card-title">患者身份录入</div>
+          <div class="quick-actions">
+            <div class="quick-btn"><span class="qb-label">读卡录入</span><span class="qb-sub">刷身份证/医保卡</span></div>
+            <div class="quick-btn"><span class="qb-label">拍照识别</span><span class="qb-sub">摄像头拍摄证件</span></div>
+          </div>
+          <div class="form-field"><label>姓名</label><input value="吐尔逊·买买提" class="locked" disabled></div>
+          <div class="form-field"><label>性别</label>
+            <div class="gender-group">
+              <div class="gender-option selected">男</div><div class="gender-option">女</div>
+            </div>
+          </div>
+          <div class="form-field"><label>年龄</label><input type="number" value="35" class="locked" disabled></div>
+          <button class="btn btn-primary" disabled style="opacity:0.5">确认录入患者信息</button>
+          <div class="identity-status locked"><span>○</span><span>已锁定（手动录入 · T021）</span><button class="reset-btn">清空</button></div>
+        </div>
+        <button class="btn btn-primary">确认并进入排队 →</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 12. TRIAGE - STEP 3 CONFIRM QUEUE ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">12. 分诊台 - 步骤3 确认排队</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="confirm-card">
+          <div class="cc-icon">✔</div>
+          <h3>确认排队</h3>
+          <div class="cc-num">A15</div>
+          <div class="cc-label">您的排队号</div>
+          <div class="confirm-details">
+            <div class="cd-row"><span class="cd-label">患者</span><span class="cd-value">吐尔逊·买买提</span></div>
+            <div class="cd-row"><span class="cd-label">科室</span><span class="cd-value">中医内科</span></div>
+            <div class="cd-row"><span class="cd-label">医生</span><span class="cd-value">王建国</span></div>
+            <div class="cd-row"><span class="cd-label">预计等候</span><span class="cd-value warning">约 12 分钟</span></div>
+          </div>
+        </div>
+        <button class="btn btn-primary">✓ 确认排队，接待下一位</button>
+        <button class="btn btn-ghost" style="margin-top:6px;">返回修改</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 13. TRIAGE - QUEUE SUCCESS TOAST ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">13. 分诊台 - 排队成功提示</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="triage-header"><span class="back">‹</span><h2>极速分诊台</h2><span class="role-badge">操作员 · OP001</span></div>
+      <div class="triage-body">
+        <div class="register-tabs">
+          <button class="register-tab active">选科室/医生</button>
+          <button class="register-tab">按症状推荐</button>
+        </div>
+        <div class="dept-selector">
+          <div class="dept-item"><div class="di-body"><h4>中医内科</h4><p>感冒、咳嗽、失眠、脾胃、高血压</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>针灸推拿科</h4><p>颈椎病、腰椎间盘突出、肩周炎</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>骨伤科</h4><p>骨折、关节脱位、骨质疏松、筋伤</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>妇产科</h4><p>妇科疾病、孕期调理、产后康复</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>儿科</h4><p>小儿常见病、发育调理、免疫力</p></div><span class="di-arrow">▶</span></div>
+          <div class="dept-item"><div class="di-body"><h4>皮肤科</h4><p>痤疮、湿疹、皮炎、荨麻疹</p></div><span class="di-arrow">▶</span></div>
+        </div>
+        <div class="confirm-area">
+          <div class="selected-info">已选定：<strong>—</strong> - <strong>—</strong></div>
+          <button class="btn btn-primary" disabled>下一步：身份录入 →</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn active">分诊台</button>
+        <button class="tab-bar-btn">候诊调度</button>
+      </div>
+      <div class="toast success">吐尔逊·买买提 已分配至 中医内科，可以接待下一位</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 14. DISPATCH - DEFAULT ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">14. 候诊调度 - 默认列表</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="dispatch-header"><span class="back">‹</span><h2>候诊调度</h2><span class="count-badge">共 15 条</span></div>
+      <div class="dispatch-body">
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部状态</option></select>
+          <select class="filter-select"><option>全部科室</option></select>
+          <div class="search-row"><input placeholder="姓名/档案号搜索"><button>搜索</button></div>
+        </div>
+        <div class="record-list">
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T006</span><span class="ri-name">阿布都拉·麦麦提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>男 · 55岁</span><span>骨伤科 · 马涛</span><span>10:00</span></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T007</span><span class="ri-name">古丽娜尔·托合提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>女 · 26岁</span><span>儿科 · 吴小明</span><span>10:08</span></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T008</span><span class="ri-name">艾力·玉素甫</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>男 · 42岁</span><span>中医内科 · 王建国</span><span>10:15</span></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T009</span><span class="ri-name">卓玛</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>女 · 58岁</span><span>骨伤科 · 陈丽华</span><span>10:18</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>改号</button></div></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T010</span><span class="ri-name">买买提·阿卜杜热合曼</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>男 · 65岁</span><span>中医内科 · 李淑芳</span><span>10:20</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>改号</button></div></div>
+          </div>
+        </div>
+        <div class="pagination">
+          <button class="page-btn" disabled>‹ 上一页</button>
+          <span class="page-info">1 / 3</span>
+          <button class="page-btn">下一页 ›</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn">分诊台</button>
+        <button class="tab-bar-btn active">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 15. DISPATCH - FILTER WAITING ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">15. 候诊调度 - 筛选等待中</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="dispatch-header"><span class="back">‹</span><h2>候诊调度</h2><span class="count-badge">共 7 条</span></div>
+      <div class="dispatch-body">
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部状态</option><option selected>等待中</option></select>
+          <select class="filter-select"><option>全部科室</option></select>
+          <div class="search-row"><input placeholder="姓名/档案号搜索"><button>搜索</button></div>
+        </div>
+        <div class="record-list">
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T009</span><span class="ri-name">卓玛</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>女 · 58岁</span><span>骨伤科 · 陈丽华</span><span>10:18</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>改号</button></div></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T010</span><span class="ri-name">买买提·阿卜杜热合曼</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>男 · 65岁</span><span>中医内科 · 李淑芳</span><span>10:20</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>改号</button></div></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T011</span><span class="ri-name">帕提曼</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>女 · 33岁</span><span>妇产科 · 张美玲</span><span>10:22</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>改号</button></div></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T012</span><span class="ri-name">库尔班</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>男 · 71岁</span><span>中医内科 · 王建国</span><span>10:26</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>改号</button></div></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T013</span><span class="ri-name">阿孜古丽</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>女 · 36岁</span><span>儿科 · 孙丽</span><span>10:30</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>改号</button></div></div>
+          </div>
+        </div>
+        <div class="pagination">
+          <button class="page-btn" disabled>‹ 上一页</button>
+          <span class="page-info">1 / 2</span>
+          <button class="page-btn">下一页 ›</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn">分诊台</button>
+        <button class="tab-bar-btn active">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 16. DISPATCH - FILTER CONSULTING ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">16. 候诊调度 - 筛选就诊中</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="dispatch-header"><span class="back">‹</span><h2>候诊调度</h2><span class="count-badge">共 3 条</span></div>
+      <div class="dispatch-body">
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部状态</option><option>等待中</option><option selected>就诊中</option></select>
+          <select class="filter-select"><option>全部科室</option></select>
+          <div class="search-row"><input placeholder="姓名/档案号搜索"><button>搜索</button></div>
+        </div>
+        <div class="record-list">
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T006</span><span class="ri-name">阿布都拉·麦麦提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>男 · 55岁</span><span>骨伤科 · 马涛</span><span>10:00</span></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T007</span><span class="ri-name">古丽娜尔·托合提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>女 · 26岁</span><span>儿科 · 吴小明</span><span>10:08</span></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T008</span><span class="ri-name">艾力·玉素甫</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>男 · 42岁</span><span>中医内科 · 王建国</span><span>10:15</span></div>
+          </div>
+        </div>
+        <div class="pagination">
+          <button class="page-btn" disabled>‹ 上一页</button>
+          <span class="page-info">1 / 1</span>
+          <button class="page-btn" disabled>下一页 ›</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn">分诊台</button>
+        <button class="tab-bar-btn active">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 17. DISPATCH - SEARCH ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">17. 候诊调度 - 搜索结果</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="dispatch-header"><span class="back">‹</span><h2>候诊调度</h2><span class="count-badge">共 1 条</span></div>
+      <div class="dispatch-body">
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部状态</option></select>
+          <select class="filter-select"><option>全部科室</option></select>
+          <div class="search-row"><input value="吐尔逊"><button>搜索</button></div>
+        </div>
+        <div class="record-list">
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T001</span><span class="ri-name">吐尔逊·买买提</span><span class="ri-status done">已完成</span></div>
+            <div class="ri-row2"><span>男 · 35岁</span><span>中医内科 · 王建国</span><span>09:15</span></div>
+          </div>
+        </div>
+        <div class="pagination">
+          <button class="page-btn" disabled>‹ 上一页</button>
+          <span class="page-info">1 / 1</span>
+          <button class="page-btn" disabled>下一页 ›</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn">分诊台</button>
+        <button class="tab-bar-btn active">候诊调度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 18. CHANGE MODAL - INITIAL ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">18. 改号弹窗 - 初始状态</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="dispatch-header"><span class="back">‹</span><h2>候诊调度</h2><span class="count-badge">共 15 条</span></div>
+      <div class="dispatch-body">
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部状态</option></select>
+          <select class="filter-select"><option>全部科室</option></select>
+          <div class="search-row"><input placeholder="姓名/档案号搜索"><button>搜索</button></div>
+        </div>
+        <div class="record-list">
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T006</span><span class="ri-name">阿布都拉·麦麦提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>男 · 55岁</span><span>骨伤科 · 马涛</span><span>10:00</span></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T007</span><span class="ri-name">古丽娜尔·托合提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>女 · 26岁</span><span>儿科 · 吴小明</span><span>10:08</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn">分诊台</button>
+        <button class="tab-bar-btn active">候诊调度</button>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal-dialog">
+          <div class="modal-header"><h3>改号 · 修改科室和医生</h3><span class="modal-close">✕</span></div>
+          <div class="modal-body">
+            <div class="change-current"><label>当前信息</label><span>骨伤科 · 陈丽华</span></div>
+            <div class="change-section"><label>选择新科室</label>
+              <select class="change-select"><option>请选择科室</option></select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-cancel">取消</button>
+            <button class="btn btn-primary" disabled>确认修改</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 19. CHANGE MODAL - WITH SELECTION ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">19. 改号弹窗 - 已选新科室医生</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="dispatch-header"><span class="back">‹</span><h2>候诊调度</h2><span class="count-badge">共 15 条</span></div>
+      <div class="dispatch-body">
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部状态</option></select>
+          <select class="filter-select"><option>全部科室</option></select>
+          <div class="search-row"><input placeholder="姓名/档案号搜索"><button>搜索</button></div>
+        </div>
+        <div class="record-list">
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T006</span><span class="ri-name">阿布都拉·麦麦提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>男 · 55岁</span><span>骨伤科 · 马涛</span><span>10:00</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn">分诊台</button>
+        <button class="tab-bar-btn active">候诊调度</button>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal-dialog">
+          <div class="modal-header"><h3>改号 · 修改科室和医生</h3><span class="modal-close">✕</span></div>
+          <div class="modal-body">
+            <div class="change-current"><label>当前信息</label><span>骨伤科 · 陈丽华</span></div>
+            <div class="change-section"><label>选择新科室</label>
+              <select class="change-select"><option>针灸推拿科</option></select>
+            </div>
+            <div class="change-section" style="display:block;"><label>选择新医生</label>
+              <select class="change-select"><option>张伟 主治医师</option></select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-cancel">取消</button>
+            <button class="btn btn-primary">确认修改</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 20. DISPATCH - CHANGE SUCCESS TOAST ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">20. 候诊调度 - 改号成功提示</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="status-icons">●●●●▸</span></div>
+    <div class="screen" style="display:flex">
+      <div class="dispatch-header"><span class="back">‹</span><h2>候诊调度</h2><span class="count-badge">共 15 条</span></div>
+      <div class="dispatch-body">
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部状态</option></select>
+          <select class="filter-select"><option>全部科室</option></select>
+          <div class="search-row"><input placeholder="姓名/档案号搜索"><button>搜索</button></div>
+        </div>
+        <div class="record-list">
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T006</span><span class="ri-name">阿布都拉·麦麦提</span><span class="ri-status consulting">就诊中</span></div>
+            <div class="ri-row2"><span>男 · 55岁</span><span>骨伤科 · 马涛</span><span>10:00</span></div>
+          </div>
+          <div class="record-item">
+            <div class="ri-row1"><span class="ri-id">T009</span><span class="ri-name">卓玛</span><span class="ri-status waiting">等待中</span></div>
+            <div class="ri-row2"><span>女 · 58岁</span><span>针灸推拿科 · 张伟</span><span>10:18</span></div>
+            <div class="ri-row3"><div class="ri-action"><button>打印</button></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-bar-btn">分诊台</button>
+        <button class="tab-bar-btn active">候诊调度</button>
+      </div>
+      <div class="toast success">改号成功，已更新科室和医生</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /board-grid -->
+
+</body>
+</html>

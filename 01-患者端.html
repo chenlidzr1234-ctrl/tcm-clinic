@@ -4,988 +4,1495 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>仁安中医 · 患者端</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    /* Primary */
-    --primary: #1a7a5c;
-    --primary-dark: #0f5c42;
-    --primary-light: #e8f5f0;
-    --primary-glow: rgba(26,122,92,0.08);
+:root {
+  --primary: #1a7a5c;
+  --primary-dark: #0f5c42;
+  --primary-light: #e8f5f0;
+  --primary-glow: rgba(26,122,92,0.10);
+  --bg: #f5f5f0;
+  --card: #ffffff;
+  --text: #2a2a28;
+  --text-secondary: #8a8a82;
+  --text-muted: #c0bfb8;
+  --border: #e8e6e0;
+  --border-light: #f2f1ec;
+  --success: #2d8a4e;
+  --success-light: #eaf7ee;
+  --warning: #d97706;
+  --warning-light: #fef3e7;
+  --danger: #dc2626;
+  --danger-light: #fde8e8;
+  --info: #2563eb;
+  --info-light: #e8f1ff;
+  --shadow-sm: 0 1px 4px rgba(42,42,40,0.05);
+  --shadow: 0 2px 12px rgba(42,42,40,0.06);
+  --shadow-md: 0 4px 16px rgba(42,42,40,0.08);
+  --shadow-lg: 0 8px 30px rgba(42,42,40,0.10);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+  --ease-out: cubic-bezier(0.16,1,0.3,1);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; font-size:16px; }
+body {
+  font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+  background: #EDEBE5;
+  color: var(--text);
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; padding: 20px;
+}
 
-    /* Gold accent */
-    --gold: #c9975e;
-    --gold-light: #faf3e8;
+/* Phone frame */
+.phone {
+  width: 390px; height: 844px;
+  background: var(--bg); border-radius: 32px; overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 8px #1a1a1a, 0 0 0 10px #333, 0 20px 60px rgba(0,0,0,0.3);
+}
 
-    /* Neutral */
-    --bg: #f5f5f0;
-    --card: #ffffff;
-    --text: #2a2a28;
-    --text-secondary: #8a8a82;
-    --text-tertiary: #b8b2aa;
-    --border: #e8e6e0;
+/* Status bar */
+.status-bar {
+  height: 44px; display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 28px 0; font-size: 12px; font-weight: 600; color: var(--text); background: transparent;
+}
+.status-bar .time { font-size: 13px; }
+.status-icons { display: flex; gap: 6px; align-items: center; font-size: 11px; }
 
-    /* Shadows */
-    --shadow-sm: 0 1px 4px rgba(42,42,40,0.05);
-    --shadow-md: 0 2px 12px rgba(42,42,40,0.06);
-    --shadow-lg: 0 8px 30px rgba(42,42,40,0.10);
-    --shadow-xl: 0 20px 60px rgba(42,42,40,0.15);
+/* Screens */
+.screen { display: none; flex-direction: column; height: calc(100% - 44px); overflow-y: auto; position: relative; }
+.screen.active { display: flex; }
+.screen::-webkit-scrollbar { width:0; }
 
-    /* Spacing */
-    --space-xs: 4px;
-    --space-sm: 8px;
-    --space-md: 12px;
-    --space-lg: 16px;
-    --space-xl: 20px;
-    --space-2xl: 24px;
-    --space-3xl: 32px;
+/* Toast */
+.toast {
+  position: absolute; top: 60px; left: 50%;
+  transform: translateX(-50%) translateY(-120px);
+  background: var(--text); color: #fff;
+  padding: 12px 24px; border-radius: var(--radius-sm);
+  font-size: 13px; z-index: 200; pointer-events: none;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: var(--shadow-lg); white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warning { background: var(--warning); }
 
-    /* Radius */
-    --radius-sm: 8px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --radius-xl: 16px;
-    --radius-full: 999px;
+/* Loading */
+.loading-overlay {
+  display: none; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.85); z-index: 150;
+  align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+}
+.loading-overlay.show { display: flex; }
+.spinner {
+  width: 36px; height: 36px; border: 3px solid var(--border);
+  border-top-color: var(--primary); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-overlay p { font-size: 13px; color: var(--text-secondary); }
 
-    /* Semantic */
-    --success: #2d8a4e;
-    --warning: #d97706;
-    --danger: #dc2626;
-    --info: #2563eb;
+/* ===== Shared ===== */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm);
+  font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+  transition: all 0.2s; letter-spacing: 0.5px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff; box-shadow: 0 4px 12px rgba(26,122,92,0.25);
+}
+.btn-outline { background: var(--card); color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-ghost { background: transparent; color: var(--text-secondary); font-size: 14px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.btn-sm { padding: 10px 16px; font-size: 13px; width: auto; }
 
-    /* Effects */
-    --ease-out: cubic-bezier(0.16,1,0.3,1);
-    --transition: 250ms var(--ease-out);
-  }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html { -webkit-font-smoothing:antialiased; font-size:16px; }
-  body { font-family:'Noto Sans SC',-apple-system,'PingFang SC',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; min-height:100vh; display:flex; justify-content:center; }
-  .app { width:100%; max-width:834px; min-height:100vh; background:var(--bg); position:relative; box-shadow:0 0 60px rgba(0,0,0,0.04); }
+.form-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.form-field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.3px; }
+.form-field input, .form-field select {
+  padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 15px; outline: none; font-family: inherit; background: var(--card);
+  transition: all 0.2s; color: var(--text);
+}
+.form-field input:focus, .form-field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+.form-field input::placeholder { color: var(--text-muted); }
+.form-field input.locked { background: var(--primary-light); border-color: var(--primary); cursor: default; }
+.form-field select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%23B8B5AC' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.form-hint { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-  /* ===== 顶部 ===== */
-  .top-bar { height:4px; background:linear-gradient(90deg,var(--primary),var(--gold),var(--primary)); }
-  .status-line { padding:10px 28px; display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary); background:rgba(255,255,255,0.7); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+/* ==================== SCREEN: LOGIN ==================== */
+.login-screen {
+  background: linear-gradient(135deg, #f5f5f0 0%, #e8f5f0 100%);
+  padding: 60px 24px 0; flex: 1;
+  display: flex; flex-direction: column;
+}
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo .logo-icon {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px; font-size: 30px; box-shadow: 0 4px 20px rgba(26,122,92,0.3);
+}
+.login-logo h1 { font-size: 22px; font-weight: 700; color: var(--primary-dark); letter-spacing: 2px; }
+.login-logo p { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
-  /* ===== 页面容器 ===== */
-  .page { display:none; padding-bottom:88px; animation:pageIn 0.4s ease; }
-  .page.active { display:block; }
-  @keyframes pageIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.login-card {
+  background: var(--card); border-radius: var(--radius-lg); padding: 24px 20px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.login-form-group { margin-bottom: 14px; }
+.login-form-group:last-child { margin-bottom: 0; }
+.login-form-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
+.login-form-group input {
+  width: 100%; padding: 12px 14px; font-size: 15px; font-family: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  outline: none; transition: all 0.15s; background: var(--card); color: var(--text);
+}
+.login-form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+.login-form-group input::placeholder { color: var(--text-muted); }
 
-  /* ===== 网络横幅 ===== */
-  .net-banner { display:none; position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:834px; z-index:999; background:var(--danger); color:#fff; text-align:center; padding:12px 20px; font-size:13px; }
-  .net-banner.show { display:block; }
-  .net-banner .nb-btn { background:rgba(255,255,255,0.2); border:none; color:#fff; padding:4px 14px; border-radius:6px; cursor:pointer; font-size:12px; margin-left:10px; font-family:inherit; }
+.captcha-row { display: flex; gap: 10px; align-items: center; }
+.captcha-row input { flex: 1; }
+.captcha-canvas { border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; flex-shrink: 0; height: 44px; }
+.captcha-hint { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; }
 
-  /* ===== Toast ===== */
-  .toast { position:fixed; top:24px; left:50%; transform:translateX(-50%) translateY(-80px); background:var(--text); color:#fff; padding:12px 28px; border-radius:var(--radius-sm); font-size:14px; z-index:999; transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1); box-shadow:var(--shadow-lg); max-width:90%; text-align:center; pointer-events:none; }
-  .toast.show { transform:translateX(-50%) translateY(0); }
-  .toast.toast-error { background:var(--danger); }
-  .toast.toast-success { background:var(--success); }
+.login-error { font-size: 12px; color: var(--danger); margin-top: 8px; display: none; }
+.login-error.show { display: block; }
 
-  /* ===== 按钮禁用 ===== */
-  button:disabled { opacity:0.6; cursor:not-allowed !important; }
+.login-btn { margin-top: 16px; }
+.login-btn.loading { pointer-events: none; }
+.login-btn .login-spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; display: none; }
+.login-btn.loading .login-spinner { display: block; }
+.login-btn.loading .btn-text { display: none; }
 
-  /* ===== 登录页 ===== */
-  .login-wrap { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:40px 32px; background:linear-gradient(160deg,var(--bg) 0%,var(--primary-light) 100%); }
-  .login-emblem { font-size:72px; margin-bottom:8px; filter:drop-shadow(0 4px 12px rgba(26,122,92,0.15)); }
-  .login-title { font-family:'Noto Serif SC',serif; font-size:30px; font-weight:700; color:var(--primary-dark); letter-spacing:4px; }
-  .login-sub { color:var(--text-secondary); font-size:14px; margin:6px 0 32px; }
-  .login-card { background:var(--card); border-radius:var(--radius-lg); padding:32px; width:100%; max-width:400px; box-shadow:var(--shadow-lg); border:1px solid var(--border); }
-  .login-card .field { margin-bottom:18px; }
-  .login-card .field label { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); margin-bottom:6px; }
-  .login-card .field input { width:100%; padding:14px 16px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:15px; outline:none; transition:var(--transition); font-family:inherit; background:#fafaf8; }
-  .login-card .field input:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-glow); background:#fff; }
-  .code-row { display:flex; gap:10px; }
-  .code-row input { flex:1; }
-  .code-btn { padding:14px 18px; border:1.5px solid var(--primary); border-radius:var(--radius-sm); background:var(--primary-light); color:var(--primary); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; font-family:inherit; transition:var(--transition); }
-  .code-btn:active { transform:scale(0.97); }
-  .code-btn:disabled { opacity:0.4; cursor:not-allowed; }
-  .login-btn { width:100%; padding:15px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-size:16px; font-weight:600; cursor:pointer; transition:var(--transition); font-family:inherit; letter-spacing:1px; margin-top:4px; box-shadow:0 4px 16px rgba(26,122,92,0.3); }
-  .login-btn:active { transform:scale(0.98); }
-  .login-hint { text-align:center; margin-top:16px; font-size:12px; color:var(--text-tertiary); }
+.login-hint { font-size: 11px; color: var(--text-muted); margin-top: 10px; text-align: center; }
 
-  /* ===== 建档页 ===== */
-  .reg-wrap { padding:48px 32px 32px; max-width:520px; margin:0 auto; }
-  .reg-icon { text-align:center; font-size:52px; margin-bottom:8px; }
-  .reg-wrap h2 { text-align:center; font-family:'Noto Serif SC',serif; font-size:22px; font-weight:700; color:var(--primary-dark); }
-  .reg-wrap .reg-desc { text-align:center; color:var(--text-secondary); font-size:13px; margin:4px 0 24px; }
-  .reg-card { background:var(--card); border-radius:var(--radius-lg); padding:28px; box-shadow:var(--shadow-md); border:1px solid var(--border); }
-  .reg-card .field { margin-bottom:16px; }
-  .reg-card .field label { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); margin-bottom:5px; }
-  .reg-card .field input, .reg-card .field select { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:15px; outline:none; transition:var(--transition); font-family:inherit; background:#fafaf8; }
-  .reg-card .field input:focus, .reg-card .field select:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-glow); background:#fff; }
-  .reg-card .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .reg-btn { width:100%; padding:14px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-size:15px; font-weight:600; cursor:pointer; transition:var(--transition); font-family:inherit; margin-top:4px; box-shadow:0 4px 16px rgba(26,122,92,0.25); }
-  .reg-btn:active { transform:scale(0.98); }
-  .reg-agree { text-align:center; margin-top:14px; font-size:12px; color:var(--text-tertiary); }
+/* ==================== SCREEN: TRIAGE DESK ==================== */
+.triage-header {
+  background: var(--primary); padding: 14px 20px; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.triage-header .back { font-size: 26px; cursor: pointer; color: rgba(255,255,255,0.8); padding: 0 4px; }
+.triage-header h2 { font-size: 16px; font-weight: 600; flex: 1; }
+.triage-header .role-badge {
+  background: rgba(255,255,255,0.15); padding: 3px 12px; border-radius: var(--radius-full);
+  font-size: 10px; letter-spacing: 0.5px;
+}
 
-  /* ===== 首页 Hero ===== */
-  .hero { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); padding:28px 28px 32px; color:#fff; position:relative; overflow:hidden; }
-  .hero::before { content:'🌿'; position:absolute; right:-10px; bottom:-28px; font-size:140px; opacity:0.06; }
-  .hero-top { display:flex; justify-content:space-between; align-items:flex-start; }
-  .hero-greeting { font-size:13px; opacity:0.8; }
-  .hero-name { font-size:26px; font-weight:700; margin:2px 0 4px; }
-  .hero-id { font-size:12px; opacity:0.65; }
-  .hero-badge { background:rgba(255,255,255,0.15); backdrop-filter:blur(4px); padding:5px 16px 5px 12px; border-radius:var(--radius-full); font-size:12px; }
-  .hero-stats { display:flex; gap:24px; margin-top:16px; font-size:13px; opacity:0.9; }
+.triage-body { flex: 1; padding: 14px 16px; overflow-y: auto; }
 
-  /* ===== 首页功能区 ===== */
-  .home-content { padding:20px 20px 24px; }
-  .action-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
-  .action-card { background:var(--card); border-radius:var(--radius-lg); padding:20px 12px; text-align:center; box-shadow:var(--shadow-md); cursor:pointer; transition:var(--transition); border:1px solid var(--border); }
-  .action-card:active { transform:scale(0.96); }
-  .action-card .ac-icon { font-size:32px; margin-bottom:6px; }
-  .action-card .ac-label { font-size:14px; font-weight:600; }
-  .action-card .ac-desc { font-size:11px; color:var(--text-secondary); margin-top:2px; }
-  .section-title { font-size:15px; font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
-  .queue-card { background:var(--card); border-radius:var(--radius-lg); padding:18px 20px; box-shadow:var(--shadow-md); display:flex; align-items:center; gap:16px; cursor:pointer; border:1px solid var(--border); transition:var(--transition); margin-bottom:20px; }
-  .queue-card:active { transform:scale(0.98); }
-  .queue-num { text-align:center; min-width:60px; }
-  .queue-num .num { font-size:30px; font-weight:700; color:var(--primary); }
-  .queue-num .lbl { font-size:11px; color:var(--text-secondary); }
-  .queue-info h4 { font-size:14px; font-weight:600; }
-  .queue-info p { font-size:12px; color:var(--text-secondary); margin-top:2px; }
-  .queue-ahead { margin-left:auto; background:var(--primary-light); color:var(--primary); padding:6px 14px; border-radius:var(--radius-full); font-size:13px; font-weight:600; }
+.step-content { display: none; }
+.step-content.active { display: block; }
 
-  /* ===== 就诊卡片 ===== */
-  .visit-card { background:var(--card); border-radius:var(--radius-lg); padding:18px 20px; box-shadow:var(--shadow-md); border:1px solid var(--border); margin-bottom:12px; }
-  .visit-card .vc-row { display:flex; justify-content:space-between; padding:6px 0; font-size:13px; border-bottom:1px solid var(--border); }
-  .visit-card .vc-row:last-child { border-bottom:none; }
+/* Step 1: Patient Identity */
+.card { background: var(--card); border-radius: var(--radius-lg); padding: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
-  /* ===== 处方卡片 ===== */
-  .rx-card2 { background:var(--card); border-radius:var(--radius-lg); padding:16px 18px; box-shadow:var(--shadow-md); border:1px solid var(--border); margin-bottom:10px; }
-  .rx-card2 .rx-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
-  .rx-card2 .rx-top h4 { font-size:14px; font-weight:600; }
-  .rx-card2 .rx-meta { font-size:12px; color:var(--text-secondary); }
-  .rx-card2 .rx-drugs { margin:8px 0; font-size:13px; line-height:1.7; color:var(--text); }
-  .rx-card2 .rx-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border); }
-  .rx-card2 .rx-price { font-size:17px; font-weight:700; color:var(--gold); }
+.quick-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+.quick-btn {
+  flex: 1; padding: 24px 10px; text-align: center; border: 2px dashed var(--border);
+  border-radius: var(--radius-md); cursor: pointer; background: var(--card);
+  transition: all 0.2s; font-family: inherit;
+}
+.quick-btn:active { transform: scale(0.97); }
+.quick-btn .qb-icon { font-size: 26px; display: block; margin-bottom: 4px; }
+.quick-btn .qb-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.quick-btn .qb-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
-  /* ===== 标签 ===== */
-  .tag { font-size:11px; padding:3px 12px; border-radius:var(--radius-full); font-weight:500; }
-  .tag.green { background:var(--primary-light); color:var(--primary); }
-  .tag.orange { background:var(--gold-light); color:#b87a30; }
-  .tag.gray { background:#f0eee9; color:var(--text-secondary); }
+.gender-group { display: flex; gap: 10px; }
+.gender-option {
+  flex: 1; padding: 10px; text-align: center; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 500;
+  transition: all 0.15s; background: var(--card);
+}
+.gender-option:active { transform: scale(0.97); }
+.gender-option.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
 
-  /* ===== 底部Tab ===== */
-  .tabbar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:834px; background:rgba(255,255,255,0.94); backdrop-filter:blur(14px); display:flex; border-top:1px solid var(--border); z-index:100; padding-bottom:env(safe-area-inset-bottom,0); }
-  .tabbar .tab { flex:1; padding:10px 0 8px; text-align:center; font-size:11px; color:var(--text-secondary); cursor:pointer; transition:var(--transition); position:relative; }
-  .tabbar .tab.active { color:var(--primary); }
-  .tabbar .tab.active::after { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:28px; height:2.5px; background:var(--primary); border-radius:0 0 4px 4px; }
-  .tabbar .tab .ti { font-size:22px; display:block; margin-bottom:2px; }
+.identity-status {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  border-radius: var(--radius-sm); font-size: 12px; margin-top: 12px;
+}
+.identity-status.unlocked { background: var(--border-light); color: var(--text-secondary); }
+.identity-status.locked { background: var(--success-light); color: var(--success); }
+.identity-status .is-icon { font-size: 14px; }
+.reset-btn {
+  margin-left: auto; background: none; border: none; color: var(--danger);
+  cursor: pointer; font-size: 12px; font-family: inherit; padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
 
-  /* ===== 消息页 ===== */
-  .page-header { display:flex; align-items:center; padding:16px 20px; gap:12px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; }
-  .page-header h1 { font-size:19px; font-weight:700; letter-spacing:0.5px; }
-  .msg-content { padding:20px; }
-  .msg-item { display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer; transition:var(--transition); }
-  .msg-item:active { opacity:0.7; }
-  .msg-item .mi-icon { width:44px; height:44px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:22px; background:var(--primary-light); flex-shrink:0; }
-  .msg-item .mi-body { flex:1; min-width:0; }
-  .msg-item .mi-body h4 { font-size:14px; font-weight:600; }
-  .msg-item .mi-body p { font-size:12px; color:var(--text-secondary); margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .msg-item .mi-time { font-size:11px; color:var(--text-tertiary); white-space:nowrap; }
-  .msg-empty { text-align:center; padding:80px 20px; }
-  .msg-empty .me-icon { font-size:56px; margin-bottom:8px; opacity:0.5; }
-  .msg-empty h3 { font-size:16px; font-weight:600; }
-  .msg-empty p { font-size:13px; color:var(--text-secondary); margin-top:4px; }
-  .seg-row { display:flex; gap:6px; padding:4px; background:#f0eee9; border-radius:var(--radius-sm); margin-bottom:16px; }
-  .seg-row .seg { flex:1; padding:9px 12px; text-align:center; border:none; border-radius:var(--radius-sm); font-size:13px; font-weight:500; cursor:pointer; transition:var(--transition); background:transparent; color:var(--text-secondary); font-family:inherit; }
-  .seg-row .seg.active { background:#fff; color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,0.06); }
 
-  /* ===== 我的页 ===== */
-  .profile-header { text-align:center; padding:32px 20px 20px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; }
-  .profile-header .pa { font-size:56px; margin-bottom:6px; }
-  .profile-header h2 { font-size:22px; font-weight:700; }
-  .profile-header p { font-size:12px; opacity:0.7; margin-top:4px; }
-  .profile-list { margin:16px 20px; background:var(--card); border-radius:var(--radius-lg); box-shadow:var(--shadow-md); overflow:hidden; border:1px solid var(--border); }
-  .profile-item { display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--border); cursor:pointer; transition:var(--transition); }
-  .profile-item:last-child { border-bottom:none; }
-  .profile-item:active { background:#fafaf8; }
-  .profile-item .pi-icon { width:40px; height:40px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
-  .profile-item .pi-icon.gr { background:var(--primary-light); }
-  .profile-item .pi-icon.am { background:var(--gold-light); }
-  .profile-item .pi-icon.bl { background:#e8f0fa; }
-  .profile-item .pi-icon.pu { background:#f3e8fa; }
-  .profile-item .pi-icon.re { background:#fef3ee; }
-  .profile-item .pi-info { flex:1; }
-  .profile-item .pi-info h4 { font-size:14px; font-weight:600; }
-  .profile-item .pi-info p { font-size:12px; color:var(--text-secondary); }
-  .profile-item .pi-arrow { color:var(--text-tertiary); font-size:20px; }
+.register-tabs {
+  display: flex; gap: 4px; padding: 3px; background: var(--border-light);
+  border-radius: var(--radius-md); margin-bottom: 12px;
+}
+.register-tab {
+  flex: 1; padding: 9px; text-align: center; border: none;
+  border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s; background: transparent; color: var(--text-secondary); font-family: inherit;
+}
+.register-tab.active { background: var(--card); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
 
-  /* ===== 缴费页 / 就诊记录页 ===== */
-  .list-card { background:var(--card); border-radius:var(--radius-lg); padding:16px 18px; box-shadow:var(--shadow-md); border:1px solid var(--border); margin-bottom:10px; }
-  .list-card.lc-green { border-left:3px solid var(--primary); }
-  .list-card.lc-amber { border-left:3px solid #d35400; }
-  .list-card.lc-gray { border-left:3px solid var(--text-tertiary); opacity:0.7; }
-  .list-card .lc-top { display:flex; justify-content:space-between; align-items:start; }
-  .list-card .lc-top h4 { font-size:14px; font-weight:600; }
-  .list-card .lc-meta { font-size:12px; color:var(--text-secondary); margin-top:2px; }
-  .list-card .lc-body { margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:13px; }
-  .list-card .lc-right { text-align:right; }
-  .list-card .lc-price { font-size:17px; font-weight:700; }
-  .list-card .lc-price.green { color:var(--primary); }
-  .list-card .lc-price.amber { color:#d35400; }
-  .lc-btn { display:inline-block; margin-top:6px; padding:8px 18px; border:none; border-radius:var(--radius-sm); background:var(--primary); color:#fff; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:var(--transition); }
-  .lc-btn:active { transform:scale(0.96); }
-  .lc-btn:disabled { opacity:0.6; cursor:not-allowed; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
 
-  /* ===== 骨架屏 ===== */
-  .skeleton { background:linear-gradient(90deg,#f0eee9 25%,#f7f5f2 37%,#f0eee9 63%); background-size:400% 100%; animation:skel 1.4s ease infinite; border-radius:var(--radius-sm); }
-  @keyframes skel { 0%{background-position:100% 50%} 100%{background-position:0 50%} }
+/* Direct: dept list + doctor list */
+.dept-selector { display: flex; flex-direction: column; gap: 8px; }
+.dept-item {
+  padding: 12px 14px; background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 10px;
+}
+.dept-item:active { transform: scale(0.98); }
+.dept-item.selected { border-color: var(--primary); background: var(--primary-light); }
+.dept-item .di-icon { font-size: 18px; }
+.dept-item .di-body { flex: 1; }
+.dept-item .di-body h4 { font-size: 14px; font-weight: 600; }
+.dept-item .di-body p { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.dept-item .di-arrow { font-size: 16px; color: var(--text-muted); }
 
-  /* ===== 模态弹窗 ===== */
-  .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(42,42,40,0.4); backdrop-filter:blur(4px); z-index:200; justify-content:center; align-items:center; }
-  .modal-overlay.active { display:flex; }
-  .modal-sheet { background:var(--card); border-radius:var(--radius-xl) var(--radius-xl) 0 0; padding:24px; width:100%; max-width:834px; max-height:85vh; overflow-y:auto; animation:sheetUp 0.35s cubic-bezier(0.34,1.56,0.64,1); }
-  .modal-sheet.bottom { align-self:flex-end; }
-  @keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
-  .modal-sheet .handle { width:36px; height:4px; background:#d0ccc6; border-radius:4px; margin:0 auto 16px; }
-  .modal-sheet h3 { font-size:16px; font-weight:600; margin-bottom:16px; }
-  .modal-sheet .field { margin-bottom:14px; }
-  .modal-sheet .field label { display:block; font-size:13px; font-weight:500; color:var(--text-secondary); margin-bottom:5px; }
-  .modal-sheet .field input, .modal-sheet .field select { width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:15px; outline:none; font-family:inherit; background:#fafaf8; transition:var(--transition); }
-  .modal-sheet .field input:focus, .modal-sheet .field select:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-glow); }
-  .modal-btn { width:100%; padding:13px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
-  .modal-btn:active { transform:scale(0.98); }
+/* Doctor sublist */
+.doctor-sublist { display: none; flex-direction: column; gap: 6px; padding: 4px 0 4px 28px; }
+.doctor-sublist.show { display: flex; }
+.doctor-sublist .doc-item {
+  padding: 10px 14px; background: var(--card); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; gap: 8px;
+  transition: all 0.15s;
+}
+.doctor-sublist .doc-item:active { transform: scale(0.97); }
+.doctor-sublist .doc-item.selected { border-color: var(--primary); background: var(--primary-light); }
+.doctor-sublist .doc-item .doc-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--primary-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--primary); font-weight: 700;
+}
+.doctor-sublist .doc-item .doc-body { flex: 1; }
+.doctor-sublist .doc-item .doc-body h4 { font-size: 13px; font-weight: 600; }
+.doctor-sublist .doc-item .doc-body p { font-size: 10px; color: var(--text-secondary); }
+.doctor-sublist .doc-item .doc-tag { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 500; }
+.doc-tag.green { background: var(--success-light); color: var(--success); }
+.doc-tag.yellow { background: var(--warning-light); color: var(--warning); }
+.doc-tag.red { background: var(--danger-light); color: var(--danger); }
 
-  /* ===== 居中弹窗（确认等） ===== */
-  .modal-center { background:var(--card); border-radius:var(--radius-xl); padding:var(--space-2xl); width:90%; max-width:380px; margin:auto; box-shadow:var(--shadow-xl); animation:centerIn 0.3s var(--ease-out); }
-  @keyframes centerIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+/* Smart symptom */
+.symptom-hint { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.symptom-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.symptom-tag {
+  padding: 7px 14px; border-radius: var(--radius-full); font-size: 12px;
+  border: 1px solid var(--border); cursor: pointer; transition: all 0.15s;
+  background: var(--card); user-select: none;
+}
+.symptom-tag:active { transform: scale(0.95); }
+.symptom-tag.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 600; }
 
-  /* ===== 医生列表 ===== */
-  .doctor-item { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); }
-  .doctor-item:last-child { border-bottom:none; }
-  .doctor-item .doc-av { font-size:28px; }
-  .doctor-item .doc-info { flex:1; }
-  .doctor-item .doc-info h4 { font-size:14px; font-weight:600; }
-  .doctor-item .doc-info p { font-size:12px; color:var(--text-secondary); }
-  .doctor-item .doc-queue { font-size:12px; color:var(--text-secondary); white-space:nowrap; }
-  .doctor-item .doc-btn { padding:7px 16px; border:none; border-radius:var(--radius-sm); background:var(--primary); color:#fff; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
-  .doctor-item .doc-btn:active { transform:scale(0.95); }
-  .no-result { text-align:center; padding:24px; font-size:13px; color:var(--text-secondary); }
+.smart-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.smart-option {
+  display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+  background: var(--card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.15s;
+}
+.smart-option:active { transform: scale(0.98); }
+.smart-option.selected { border-color: var(--primary); background: var(--primary-light); }
+.smart-option .so-radio {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text-muted);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.smart-option.selected .so-radio { border-color: var(--primary); }
+.smart-option.selected .so-radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.smart-option .so-info { flex: 1; }
+.smart-option .so-dept { font-size: 13px; font-weight: 600; }
+.smart-option .so-doc { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.smart-option .so-wait { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 500; }
+.so-wait.green { background: var(--success-light); color: var(--success); }
+.so-wait.yellow { background: var(--warning-light); color: var(--warning); }
 
-  /* ===== 表单错误态 ===== */
-  .field-error input, .field-error select, .field-error .code-row input { border-color:var(--danger) !important; box-shadow:0 0 0 2px rgba(220,38,38,0.1) !important; }
-  .field-error .field-errmsg { display:block; color:var(--danger); font-size:11px; margin-top:3px; }
-  .field-errmsg { display:none; }
+.recommend-hint { text-align: center; font-size: 12px; color: var(--text-muted); padding: 16px 0; }
+.confirm-area { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+.confirm-area .selected-info { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.confirm-area .selected-info strong { color: var(--text); }
 
-  @media (min-width:768px) {
-    .home-content { padding:24px 28px; }
-    .action-grid { grid-template-columns:repeat(3,1fr); gap:16px; }
-    .profile-list { margin:20px 28px; }
-    .msg-content { padding:20px 28px; }
-    .reg-wrap { padding:60px 32px 32px; }
-    .reg-card { padding:36px; }
-  }
+/* Step 3: Confirm Queue */
+.confirm-card {
+  background: var(--card); border-radius: var(--radius-lg); padding: 24px 20px;
+  border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  text-align: center; margin-bottom: 16px;
+}
+.confirm-card .cc-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--success-light); display: flex;
+  align-items: center; justify-content: center;
+  margin: 0 auto 12px; font-size: 28px;
+}
+.confirm-card h3 { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+.confirm-card .cc-num {
+  font-size: 48px; font-weight: 700; color: var(--primary); margin: 8px 0; line-height: 1;
+}
+.confirm-card .cc-label { font-size: 12px; color: var(--text-secondary); }
+
+.confirm-details { margin-top: 14px; }
+.confirm-details .cd-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 13px;
+}
+.confirm-details .cd-row:last-child { border-bottom: none; }
+.confirm-details .cd-label { color: var(--text-secondary); }
+.confirm-details .cd-value { font-weight: 600; }
+.confirm-details .cd-value.warning { color: var(--warning); }
+
+/* ==================== SCREEN: DISPATCH HALL ==================== */
+.dispatch-header {
+  background: var(--primary); padding: 14px 20px; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.dispatch-header .back { font-size: 26px; cursor: pointer; color: rgba(255,255,255,0.8); padding: 0 4px; }
+.dispatch-header h2 { font-size: 16px; font-weight: 600; flex: 1; }
+.dispatch-header .count-badge { background: rgba(255,255,255,0.15); padding: 3px 10px; border-radius: var(--radius-full); font-size: 10px; }
+
+.dispatch-body { flex: 1; padding: 12px 16px; overflow-y: auto; }
+
+/* Filters */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.filter-bar select {
+  padding: 8px 10px; font-size: 12px; font-family: inherit; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card); color: var(--text); outline: none; flex: 1; min-width: 0;
+}
+.filter-bar select:focus { border-color: var(--primary); }
+.search-row { display: flex; gap: 6px; width: 100%; }
+.search-row input {
+  flex: 1; padding: 8px 12px; font-size: 12px; font-family: inherit; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); outline: none; background: var(--card);
+}
+.search-row input:focus { border-color: var(--primary); }
+.search-row button {
+  padding: 8px 14px; font-size: 12px; border: none; background: var(--primary); color: #fff;
+  border-radius: var(--radius-sm); cursor: pointer; font-family: inherit;
+}
+.search-row button:active { transform: scale(0.97); }
+
+/* List */
+.record-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.record-item {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 12px 14px; transition: all 0.15s;
+}
+.record-item .ri-row1 {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+}
+.record-item .ri-id { font-size: 12px; font-weight: 700; color: var(--primary); }
+.record-item .ri-name { font-size: 14px; font-weight: 600; flex: 1; }
+.record-item .ri-status { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 500; }
+.ri-status.consulting { background: var(--info-light); color: var(--info); }
+.ri-status.waiting { background: var(--warning-light); color: var(--warning); }
+.ri-status.done { background: var(--success-light); color: var(--success); }
+
+.record-item .ri-row2 { font-size: 11px; color: var(--text-secondary); display: flex; gap: 12px; }
+.record-item .ri-row3 { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+.record-item .ri-action { margin-left: auto; }
+.record-item .ri-action button {
+  padding: 4px 10px; font-size: 11px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card); cursor: pointer; font-family: inherit;
+}
+.record-item .ri-action button:active { transform: scale(0.95); }
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; z-index: 1000; inset: 0;
+  background: rgba(0,0,0,0.45); align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-dialog {
+  background: var(--card); border-radius: var(--radius-lg); width: 88%;
+  max-width: 340px; max-height: 80vh; overflow-y: auto;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.18); animation: modalIn 0.2s ease;
+}
+@keyframes modalIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 0; }
+.modal-header h3 { font-size: 15px; font-weight: 600; margin: 0; }
+.modal-close { font-size: 18px; cursor: pointer; color: var(--text-secondary); line-height: 1; }
+.modal-close:active { opacity: 0.5; }
+.modal-body { padding: 14px 18px; }
+.modal-footer { display: flex; gap: 10px; padding: 0 18px 16px; justify-content: flex-end; }
+.modal-footer .btn { padding: 8px 18px; font-size: 13px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-family: inherit; }
+.modal-footer .btn-primary { background: var(--primary); color: #fff; }
+.modal-footer .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.modal-footer .btn-cancel { background: var(--bg); color: var(--text-secondary); }
+
+.change-current { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 14px; }
+.change-current label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+.change-current span { font-size: 13px; font-weight: 500; }
+.change-section label { font-size: 12px; font-weight: 500; color: var(--text-secondary); display: block; margin-bottom: 8px; }
+.change-section { margin-bottom: 14px; }
+.change-select {
+  width: 100%; padding: 10px 12px; font-size: 13px; font-family: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--text); outline: none; cursor: pointer;
+  appearance: auto; -webkit-appearance: auto;
+}
+.change-select:focus { border-color: var(--primary); }
+
+/* Pagination */
+.pagination {
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0;
+}
+.page-btn {
+  padding: 6px 12px; font-size: 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card); cursor: pointer; font-family: inherit;
+}
+.page-btn:active { transform: scale(0.97); }
+.page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.page-info { font-size: 12px; color: var(--text-secondary); margin: 0 6px; }
+
+/* ===== Tab bar navigation ===== */
+.tab-bar {
+  display: flex; border-top: 1px solid var(--border); background: var(--card);
+  flex-shrink: 0;
+}
+.tab-bar-btn {
+  flex: 1; padding: 8px 0; text-align: center; cursor: pointer;
+  border: none; background: transparent; font-family: inherit;
+  font-size: 10px; color: var(--text-muted); transition: all 0.2s;
+}
+
+.tab-bar-btn.active { color: var(--primary); }
+.tab-bar-btn:active { transform: scale(0.95); }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="top-bar"></div>
-  <div class="status-line"><span class="time" id="clock">09:30</span><span>📶 🔋</span></div>
 
-  <!-- ====== 网络横幅 ====== -->
-  <div class="net-banner" id="netBanner">
-    <span>⚠️ 网络连接异常</span>
-    <button class="nb-btn" onclick="checkNet()">重试</button>
+<div class="phone">
+  <div class="status-bar">
+    <span class="time" id="clock">9:41</span>
+    <span class="status-icons">●●●●▸</span>
   </div>
 
-  <!-- ====== 登录 ====== -->
-  <div class="page active" id="login">
-    <div class="login-wrap">
-      <div class="login-emblem">🌿</div>
-      <div class="login-title">仁安中医</div>
-      <div class="login-sub">您的健康守护者</div>
+  <!-- ==================== SCREEN: LOGIN ==================== -->
+  <div class="screen active" id="screen-login">
+    <div class="login-screen">
+      <div class="login-logo">
+        <div class="logo-icon">+</div>
+        <h1>仁安中医</h1>
+        <p>少数民族乡镇义诊服务系统</p>
+      </div>
       <div class="login-card">
-        <div class="field"><label>手机号</label><input id="loginPhone" placeholder="请输入手机号" maxlength="11" value="13800138000"></div>
-        <div class="field"><label>验证码</label>
-          <div class="code-row">
-            <input id="loginCode" placeholder="输入验证码" maxlength="6">
-            <button class="code-btn" id="codeBtn" onclick="sendCode()">获取验证码</button>
+        <div class="login-form-group">
+          <label>工号</label>
+          <input type="text" id="empId" placeholder="请输入工号" autocomplete="username">
+        </div>
+        <div class="login-form-group">
+          <label>密码</label>
+          <input type="password" id="empPwd" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+        <div class="login-form-group">
+          <label>图形验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="captchaInput" placeholder="验证码" maxlength="4" autocomplete="off">
+            <canvas class="captcha-canvas" id="captchaCanvas" width="100" height="44" title="点击刷新验证码"></canvas>
+          </div>
+          <div class="captcha-hint">点击图片刷新 · 不区分大小写</div>
+        </div>
+        <div class="login-error" id="loginError">工号或密码错误</div>
+        <button class="btn btn-primary login-btn" id="loginBtn">
+          <span class="login-spinner"></span>
+          <span class="btn-text">登 录</span>
+        </button>
+        <div class="login-hint">默认密码：123456 · 首次登录请修改</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN: TRIAGE DESK ==================== -->
+  <div class="screen" id="screen-triage">
+    <div class="triage-header">
+      <span class="back" onclick="showScreen('login'); resetLogin()">‹</span>
+      <h2>极速分诊台</h2>
+      <span class="role-badge" id="triageRole">操作员</span>
+    </div>
+    <div class="triage-body">
+      <!-- Step 1: Department -->
+      <div class="step-content active" id="stepContent1">
+
+        <div class="register-tabs" id="registerTabs">
+          <button class="register-tab active" data-tab="direct">选科室/医生</button>
+          <button class="register-tab" data-tab="smart">按症状推荐</button>
+        </div>
+
+        <!-- Direct -->
+        <div class="tab-content active" id="tabDirect">
+          <div class="dept-selector" id="deptSelector">
+            <!-- populated by JS -->
+          </div>
+          <div class="confirm-area">
+            <div class="selected-info">已选定：<strong id="selectedDept">—</strong> - <strong id="selectedDoctor">—</strong></div>
+            <button class="btn btn-primary" id="step1Next" disabled onclick="goToStep2()">下一步：身份录入 →</button>
           </div>
         </div>
-        <button class="login-btn" id="loginBtn" onclick="doLogin()">登 录</button>
-      </div>
-      <div class="login-hint">新用户自动建档 · 无需注册</div>
-    </div>
-  </div>
 
-  <!-- ====== 启动骨架 ====== -->
-  <div class="page" id="loading">
-    <div style="padding:20px 28px;">
-      <div class="skeleton" style="height:140px;border-radius:var(--radius-lg);margin-bottom:14px;"></div>
-      <div class="skeleton" style="height:90px;border-radius:var(--radius-lg);margin-bottom:14px;"></div>
-      <div class="skeleton" style="height:200px;border-radius:var(--radius-lg);"></div>
-    </div>
-  </div>
-
-  <!-- ====== 建档 ====== -->
-  <div class="page" id="register">
-    <div class="reg-wrap">
-      <div class="reg-icon">📝</div>
-      <h2>新建档案</h2>
-      <div class="reg-desc">首次就诊请填写以下信息</div>
-      <div class="reg-card">
-        <div class="field"><label>姓名 <span style="color:var(--danger);">*</span></label><input id="regName" placeholder="请输入姓名" value="张明"></div>
-        <div class="grid-2">
-          <div class="field"><label>性别 <span style="color:var(--danger);">*</span></label>
-            <select id="regGender"><option>男</option><option>女</option></select>
+        <!-- Smart -->
+        <div class="tab-content" id="tabSmart">
+          <div class="symptom-hint">选择患者的主要症状（可多选）：</div>
+          <div class="symptom-tags" id="symptomTags">
+            <span class="symptom-tag">头痛头晕</span>
+            <span class="symptom-tag">咳嗽咽痛</span>
+            <span class="symptom-tag">胃痛腹胀</span>
+            <span class="symptom-tag">关节疼痛</span>
+            <span class="symptom-tag">胸闷气短</span>
+            <span class="symptom-tag">失眠多梦</span>
+            <span class="symptom-tag">皮疹发痒</span>
+            <span class="symptom-tag">其他</span>
           </div>
-          <div class="field"><label>出生日期 <span style="color:var(--danger);">*</span></label><input id="regBirth" type="date" value="1990-01-01"></div>
+          <div class="smart-options" id="smartOptions"></div>
+          <div class="recommend-hint" id="recommendHint">请选择上方症状获取推荐</div>
+          <div class="confirm-area">
+            <button class="btn btn-primary" id="smartNextBtn" disabled onclick="goToStep2()">下一步：身份录入 →</button>
+          </div>
         </div>
-        <div class="field"><label>身份证号 <span style="color:var(--danger);">*</span></label><input id="regId" placeholder="请输入18位身份证号" maxlength="18"><span class="field-errmsg"></span></div>
-        <div class="field"><label>手机号</label><input id="regPhone" readonly style="background:#f0eee9;color:var(--text-secondary);"></div>
-        <div class="field"><label>常住地址</label><input id="regAddr" placeholder="选填" value="北京市朝阳区"></div>
-        <button class="reg-btn" id="regBtn" onclick="doRegister()">确认建档</button>
       </div>
-      <div class="reg-agree">建档即表示同意《服务协议》和《隐私政策》</div>
+
+      <!-- Step 2: Identity -->
+      <div class="step-content" id="stepContent2">
+        <div class="card">
+          <div class="card-title">患者身份录入</div>
+          <div class="quick-actions">
+            <div class="quick-btn" id="cardReaderBtn">
+              <span class="qb-label">读卡录入</span>
+              <span class="qb-sub">刷身份证/医保卡</span>
+            </div>
+            <div class="quick-btn" id="ocrBtn">
+              <span class="qb-label">拍照识别</span>
+              <span class="qb-sub">摄像头拍摄证件</span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>姓名</label>
+            <input type="text" id="patientName" placeholder="请输入患者姓名">
+          </div>
+          <div class="form-field">
+            <label>性别</label>
+            <div class="gender-group" id="genderGroup">
+              <div class="gender-option" data-gender="男">男</div>
+              <div class="gender-option" data-gender="女">女</div>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>年龄</label>
+            <input type="number" id="patientAge" placeholder="请输入年龄" min="0" max="150">
+          </div>
+          <button class="btn btn-primary" id="patientConfirmBtn">确认录入患者信息</button>
+          <div class="identity-status unlocked" id="identityStatus">
+            <span class="is-icon">○</span>
+            <span id="identityStatusText">等待录入患者信息</span>
+            <button class="reset-btn" id="resetFormBtn">清空</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="step2Next" disabled onclick="goToStep3()">确认并进入排队 →</button>
+      </div>
+
+      <!-- Step 3: Confirm -->
+      <div class="step-content" id="stepContent3">
+        <div class="confirm-card" id="confirmCard">
+          <div class="cc-icon">✔</div>
+          <h3>确认排队</h3>
+          <div class="cc-num" id="confirmQueueNum">—</div>
+          <div class="cc-label">您的排队号</div>
+          <div class="confirm-details">
+            <div class="cd-row"><span class="cd-label">患者</span><span class="cd-value" id="confirmName">—</span></div>
+            <div class="cd-row"><span class="cd-label">科室</span><span class="cd-value" id="confirmDept">—</span></div>
+            <div class="cd-row"><span class="cd-label">医生</span><span class="cd-value" id="confirmDoctor">—</span></div>
+            <div class="cd-row"><span class="cd-label">预计等候</span><span class="cd-value warning" id="confirmWait">—</span></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="confirmQueue()">✓ 确认排队，接待下一位</button>
+        <button class="btn btn-ghost" onclick="goToStep2()" style="margin-top:6px;">返回修改</button>
+      </div>
+    </div>
+
+      <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-bar-btn active" onclick="switchMainTab('triage')">
+        分诊台
+      </button>
+      <button class="tab-bar-btn" onclick="switchMainTab('dispatch')">
+        候诊调度
+      </button>
     </div>
   </div>
 
-  <!-- ====== 首页 ====== -->
-  <div class="page" id="home">
-    <div class="hero">
-      <div class="hero-top">
-        <div>
-          <div class="hero-greeting">👋 欢迎就诊</div>
-          <div class="hero-name">张三</div>
-          <div class="hero-id">档案号 P20240001</div>
-        </div>
-        <div class="hero-badge">📅 2024-01-15</div>
-      </div>
-      <div class="hero-stats"><span>🕐 挂号 09:30</span><span>👨‍⚕️ 王建国 主任</span><span>🏥 中医内科</span></div>
+  <!-- ==================== SCREEN: DISPATCH HALL ==================== -->
+  <div class="screen" id="screen-dispatch">
+    <div class="dispatch-header">
+      <span class="back" onclick="switchMainTab('triage')">‹</span>
+      <h2>候诊调度</h2>
+      <span class="count-badge" id="dispatchCount">共 20 条</span>
     </div>
-    <div class="home-content">
-      <div class="action-grid">
-        <div class="action-card" onclick="openModal('regModal')">
-          <div class="ac-icon">📝</div>
-          <div class="ac-label">挂号</div>
-          <div class="ac-desc">指定医生或分诊</div>
-        </div>
-        <div class="action-card" onclick="openModal('queueModal')">
-          <div class="ac-icon">👁️</div>
-          <div class="ac-label">排队进度</div>
-          <div class="ac-desc">当前候诊情况</div>
-        </div>
-        <div class="action-card" onclick="openModal('paymentModal')">
-          <div class="ac-icon">💰</div>
-          <div class="ac-label">缴费</div>
-          <div class="ac-desc">待缴费处方</div>
+    <div class="dispatch-body">
+      <div class="filter-bar">
+        <select id="filterStatus">
+          <option value="all">全部状态</option>
+          <option value="consulting">就诊中</option>
+          <option value="waiting">等待中</option>
+          <option value="done">已完成</option>
+        </select>
+        <select id="filterDept">
+          <option value="all">全部科室</option>
+        </select>
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="姓名/档案号搜索">
+          <button id="searchBtn">搜索</button>
         </div>
       </div>
-      <div class="queue-card" onclick="openModal('queueModal')">
-        <div class="queue-num"><div class="num">03</div><div class="lbl">叫号</div></div>
-        <div class="queue-info"><h4>王建国 主任医师 · 诊室102</h4><p>中医内科 · 当前叫号：01号</p></div>
-        <div class="queue-ahead">前有 2人</div>
+
+      <div class="record-list" id="recordList">
+        <!-- populated by JS -->
       </div>
-      <div class="section-title">📋 本次就诊</div>
-      <div class="visit-card">
-        <div class="vc-row"><span style="color:var(--text-secondary);">医生</span><span style="font-weight:500;">王建国 主任医师</span></div>
-        <div class="vc-row"><span style="color:var(--text-secondary);">诊断</span><span style="font-weight:500;">风热感冒</span></div>
-        <div class="vc-row"><span style="color:var(--text-secondary);">状态</span><span style="font-weight:600;color:#d35400;">待缴费</span></div>
-        <button class="lc-btn" style="width:100%;margin-top:10px;" onclick="openModal('paymentModal')">去缴费</button>
+
+      <div class="pagination" id="pagination">
+        <button class="page-btn" id="prevPage" disabled>‹ 上一页</button>
+        <span class="page-info" id="pageInfo">1 / 1</span>
+        <button class="page-btn" id="nextPage" disabled>下一页 ›</button>
       </div>
-      <div class="section-title">💊 最近处方</div>
-      <div id="rxSection">
-        <div class="rx-card2">
-          <div class="rx-top"><h4>处方 #R20240115-001</h4><span class="tag orange">待缴费</span></div>
-          <div class="rx-meta">王建国 医师 · 2024-01-15</div>
-          <div class="rx-drugs">· 银翘解毒片 × 2盒<br>· 板蓝根颗粒 × 1盒</div>
-          <div class="rx-bottom"><span class="rx-price">¥68.00</span><button class="lc-btn" onclick="openModal('paymentModal')">去缴费</button></div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-bar-btn" onclick="switchMainTab('triage')">
+        分诊台
+      </button>
+      <button class="tab-bar-btn active" onclick="switchMainTab('dispatch')">
+        候诊调度
+      </button>
+    </div>
+  </div>
+
+  <!-- Change Dept Dialog -->
+  <div class="modal-overlay" id="changeModal" onclick="closeChangeDialog()">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>改号 · 修改科室和医生</h3>
+        <span class="modal-close" onclick="closeChangeDialog()">✕</span>
+      </div>
+      <div class="modal-body">
+        <div class="change-current">
+          <label>当前信息</label>
+          <span id="changeCurrentInfo">—</span>
+        </div>
+        <div class="change-section">
+          <label>选择新科室</label>
+          <select id="changeDeptSelect" class="change-select">
+            <option value="">请选择科室</option>
+          </select>
+        </div>
+        <div class="change-section" id="changeDoctorSection" style="display:none;">
+          <label>选择新医生</label>
+          <select id="changeDoctorSelect" class="change-select">
+            <option value="">请选择医生</option>
+          </select>
         </div>
       </div>
-      <div id="rxEmpty" style="display:none;">
-        <div class="msg-empty"><div class="me-icon">📄</div><h3>暂无处方</h3><p>就诊后处方将在这里显示</p></div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" onclick="closeChangeDialog()">取消</button>
+        <button class="btn btn-primary" id="changeConfirmBtn" disabled onclick="confirmChange()">确认修改</button>
       </div>
     </div>
   </div>
 
-  <!-- ====== 缴费记录 ====== -->
-  <div class="page" id="payments">
-    <div class="page-header"><h1>💰 缴费记录</h1></div>
-    <div style="padding:20px;">
-      <div class="list-card lc-green">
-        <div class="lc-top">
-          <div><h4>处方 #R20240115-001</h4><div class="lc-meta">王建国 医师 · 2024-01-15</div></div>
-          <div class="lc-right"><div class="lc-price green">¥68.00</div><span class="tag green">✅ 已缴费</span></div>
-        </div>
-        <div class="lc-body">银翘解毒片 × 2盒 · 板蓝根颗粒 × 1盒</div>
-      </div>
-      <div class="list-card lc-amber">
-        <div class="lc-top">
-          <div><h4>处方 #R20240110-003</h4><div class="lc-meta">李淑芳 医师 · 2024-01-10</div></div>
-          <div class="lc-right"><div class="lc-price amber">¥36.00</div><span class="tag orange">🕐 待缴费</span><button class="lc-btn" onclick="switchTab('home');setTimeout(function(){openModal('paymentModal')},300)">去缴费</button></div>
-        </div>
-        <div class="lc-body">六味地黄丸 × 2瓶</div>
-      </div>
-      <div class="list-card lc-gray">
-        <div class="lc-top">
-          <div><h4>处方 #R20240105-007</h4><div class="lc-meta">王建国 医师 · 2024-01-05</div></div>
-          <div class="lc-right"><div class="lc-price" style="color:var(--text-secondary);">¥45.00</div><span class="tag gray">已完成</span></div>
-        </div>
-        <div class="lc-body">感冒清热颗粒 × 3盒</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====== 消息 ====== -->
-  <div class="page" id="messages">
-    <div class="page-header"><h1>🔔 消息</h1></div>
-    <div class="msg-content">
-      <div class="seg-row" id="msgTabs">
-        <button class="seg active" onclick="switchMsgTab('all',this)">全部</button>
-        <button class="seg" onclick="switchMsgTab('notice',this)">通知</button>
-        <button class="seg" onclick="switchMsgTab('queue',this)">叫号提醒</button>
-      </div>
-      <div id="msgList">
-        <div class="msg-item"><div class="mi-icon">🔔</div><div class="mi-body"><h4>缴费提醒</h4><p>您有处方 #R20240115-001 待缴费</p></div><span class="mi-time">刚刚</span></div>
-        <div class="msg-item"><div class="mi-icon">📢</div><div class="mi-body"><h4>叫号提醒</h4><p>您前面还有 2 位患者，请做好准备</p></div><span class="mi-time">10分钟前</span></div>
-        <div class="msg-item"><div class="mi-icon">✅</div><div class="mi-body"><h4>处方已完成</h4><p>处方 #R20240110-003 已配药完成，请到药房取药</p></div><span class="mi-time">昨天</span></div>
-        <div class="msg-item"><div class="mi-icon">📋</div><div class="mi-body"><h4>就诊提醒</h4><p>您于 2024-01-15 09:30 在中医内科就诊</p></div><span class="mi-time">昨天</span></div>
-      </div>
-      <div id="msgEmpty" style="display:none;">
-        <div class="msg-empty"><div class="me-icon">🔔</div><h3>暂无消息</h3><p>通知和提醒将在这里显示</p></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====== 我的 ====== -->
-  <div class="page" id="mine">
-    <div class="profile-header">
-      <div class="pa">👤</div>
-      <h2>张三</h2>
-      <p>档案号 P20240001 · 男 · 1990-01-01</p>
-    </div>
-    <div class="profile-list">
-      <div class="profile-item" onclick="switchTab('visits')"><div class="pi-icon gr">📋</div><div class="pi-info"><h4>就诊记录</h4><p>查看历史病历与处方</p></div><span class="pi-arrow">›</span></div>
-      <div class="profile-item" onclick="openModal('historyModal')"><div class="pi-icon bl">📝</div><div class="pi-info"><h4>历史档案</h4><p>查看历史档案信息</p></div><span class="pi-arrow">›</span></div>
-      <div class="profile-item"><div class="pi-icon pu">👤</div><div class="pi-info"><h4>个人信息</h4><p>修改档案资料</p></div><span class="pi-arrow">›</span></div>
-      <div class="profile-item" onclick="confirmLogout()"><div class="pi-icon re">🚪</div><div class="pi-info"><h4>退出登录</h4><p style="color:#e05a3a;">退出当前账号</p></div><span class="pi-arrow">›</span></div>
-    </div>
-    <div style="text-align:center;padding:20px;font-size:11px;color:var(--text-tertiary);">仁安中医诊所 · 患者端 v1.0</div>
-  </div>
-
-  <!-- ====== 就诊记录 ====== -->
-  <div class="page" id="visits">
-    <div class="page-header"><h1>📋 就诊记录</h1></div>
-    <div style="padding:20px;">
-      <div class="list-card"><div class="lc-top"><div><h4>2024-01-15 · 中医内科</h4><div class="lc-meta">王建国 主任医师</div></div><span class="tag green">已完成</span></div><div class="lc-body"><strong>诊断：</strong>风热感冒<br><strong>处方：</strong>银翘解毒片、板蓝根颗粒<br><strong>费用：</strong>¥68.00</div></div>
-      <div class="list-card"><div class="lc-top"><div><h4>2024-01-05 · 中医内科</h4><div class="lc-meta">王建国 主任医师</div></div><span class="tag green">已完成</span></div><div class="lc-body"><strong>诊断：</strong>风寒感冒<br><strong>处方：</strong>感冒清热颗粒 × 3盒<br><strong>费用：</strong>¥45.00</div></div>
-      <div class="list-card"><div class="lc-top"><div><h4>2023-12-20 · 针灸推拿科</h4><div class="lc-meta">张伟 主治医师</div></div><span class="tag green">已完成</span></div><div class="lc-body"><strong>诊断：</strong>颈椎病<br><strong>治疗：</strong>针灸推拿 5次<br><strong>费用：</strong>¥300.00</div></div>
-    </div>
-  </div>
-
-  <!-- ====== 底部导航 ====== -->
-  <div class="tabbar">
-    <div class="tab active" onclick="switchTab('home')"><span class="ti">🏠</span>首页</div>
-    <div class="tab" onclick="switchTab('payments')"><span class="ti">💰</span>缴费记录</div>
-    <div class="tab" onclick="switchTab('messages')"><span class="ti">🔔</span>消息</div>
-    <div class="tab" onclick="switchTab('mine')"><span class="ti">👤</span>我的</div>
-  </div>
-
-  <!-- ====== Toast ====== -->
+  <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- ====== 挂号弹窗 ====== -->
-  <div class="modal-overlay" id="regModal">
-    <div class="modal-sheet bottom">
-      <div class="handle"></div>
-      <h3>📝 挂号</h3>
-      <div class="seg-row" style="margin-bottom:14px;">
-        <button class="seg active" onclick="setRegType('spec',this)">🏥 指定医生</button>
-        <button class="seg" onclick="setRegType('auto',this)">🎲 自动分诊</button>
-      </div>
-      <div id="reg-spec">
-        <div class="field" style="position:relative;"><label>搜索医生</label><input id="doctorSearch" placeholder="输入医生姓名" oninput="filterDoctors()"></div>
-        <div class="field"><label>科室</label><select onchange="filterDoctors()"><option value="">全部科室</option><option>中医内科</option><option>针灸推拿科</option><option>骨伤科</option></select></div>
-        <div id="doctorList">
-          <div class="doctor-item" data-name="王建国" data-dept="中医内科"><div class="doc-av">👨‍⚕️</div><div class="doc-info"><h4>王建国</h4><p>主任医师 · 中医内科</p></div><span class="doc-queue">候诊 3人</span><button class="doc-btn" onclick="handleReg(this,'王建国',3)">选他</button></div>
-          <div class="doctor-item" data-name="李淑芳" data-dept="中医内科"><div class="doc-av">👩‍⚕️</div><div class="doc-info"><h4>李淑芳</h4><p>副主任医师 · 中医内科</p></div><span class="doc-queue">候诊 5人</span><button class="doc-btn" onclick="handleReg(this,'李淑芳',5)">选他</button></div>
-          <div class="doctor-item" data-name="张伟" data-dept="针灸推拿科" style="display:none;"><div class="doc-av">👨‍⚕️</div><div class="doc-info"><h4>张伟</h4><p>主治医师 · 针灸推拿科</p></div><span class="doc-queue">候诊 2人</span><button class="doc-btn" onclick="handleReg(this,'张伟',2)">选他</button></div>
-          <div class="no-result" id="noDocMatch" style="display:none;">未找到匹配的医生</div>
-        </div>
-      </div>
-      <div id="reg-auto" style="display:none;">
-        <div class="field"><label>选择症状</label><select><option>咳嗽咽痛</option><option>腰痛</option><option>失眠</option><option>胃疼</option><option>其他</option></select></div>
-        <button class="modal-btn" id="autoRegBtn" onclick="handleAutoReg()">确认分诊</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====== 排队弹窗 ====== -->
-  <div class="modal-overlay" id="queueModal">
-    <div class="modal-sheet bottom">
-      <div class="handle"></div>
-      <h3>👁️ 排队进度</h3>
-      <div class="queue-card" style="cursor:default;margin-bottom:16px;">
-        <div class="queue-num"><div class="num">01</div><div class="lbl">叫号中</div></div>
-        <div class="queue-info"><h4>王建国 主任医师</h4><p>诊室102 · 中医内科</p></div>
-        <div class="queue-ahead">您前面 2人</div>
-      </div>
-      <div style="font-size:13px;">
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);"><span>✅ 01号 · 李明</span><span style="color:var(--text-secondary);">09:15</span></div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);"><span>⏳ 02号 · 正在就诊</span><span style="color:var(--text-secondary);">09:25</span></div>
-        <div style="display:flex;justify-content:space-between;background:var(--primary-light);border-radius:6px;padding:9px;margin:4px 0;"><span style="color:var(--primary);font-weight:600;">🟢 03号 · 您</span><span style="color:var(--primary);font-weight:600;">等待中</span></div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;"><span>⏳ 04号 · 王芳</span><span style="color:var(--text-secondary);">—</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====== 缴费弹窗 ====== -->
-  <div class="modal-overlay" id="paymentModal">
-    <div class="modal-sheet bottom">
-      <div class="handle"></div>
-      <h3>💰 缴费</h3>
-      <div class="rx-card2">
-        <div class="rx-top"><h4>处方 #R20240115-001</h4><span class="tag orange">待缴费</span></div>
-        <div class="rx-meta">王建国 医师 · 2024-01-15</div>
-        <div class="rx-drugs">· 银翘解毒片 × 2盒<br>· 板蓝根颗粒 × 1盒</div>
-        <div class="rx-bottom"><span class="rx-price">¥68.00</span><button class="lc-btn" id="payBtn" onclick="handlePayment()">确认缴费</button></div>
-      </div>
-      <div style="padding:14px 0;text-align:center;font-size:13px;color:var(--text-secondary);">暂无其他待缴费项目</div>
-    </div>
-  </div>
-
-  <!-- ====== 就诊历史弹窗 ====== -->
-  <div class="modal-overlay" id="historyModal">
-    <div class="modal-sheet bottom">
-      <div class="handle"></div>
-      <h3>📋 历史档案</h3>
-      <div class="rx-card2"><div class="rx-top"><h4>2024-01-15 · 中医内科</h4><span class="tag green">已完成</span></div><div class="rx-meta">王建国 主任医师</div><div class="rx-drugs">诊断：风热感冒<br>处方：银翘解毒片、板蓝根颗粒</div></div>
-      <p style="text-align:center;padding:10px 0;font-size:13px;color:var(--text-secondary);">— 没有更早的记录 —</p>
-    </div>
-  </div>
-
-  <!-- ====== 建档弹窗（旧入口兼容） ====== -->
-  <div class="modal-overlay" id="newPatientModal">
-    <div class="modal-sheet bottom" style="max-height:90vh;">
-      <div class="handle"></div>
-      <h3>📝 新建档案</h3>
-      <div class="seg-row"><button class="seg active" onclick="setIdType('id',this)">🪪 有身份证</button><button class="seg" onclick="setIdType('none',this)">👤 无身份证</button></div>
-      <div id="id-form"><div class="field"><label>身份证号</label><input placeholder="请输入18位身份证号"></div></div>
-      <div id="no-id-form" style="display:none;"><div style="display:flex;gap:10px;"><div class="field" style="flex:2"><label>姓名</label><input placeholder="请输入姓名"></div><div class="field" style="flex:1"><label>性别</label><select><option>男</option><option>女</option></select></div></div><div class="field"><label>出生日期</label><input type="date"></div></div>
-      <div class="field"><label>手机号</label><input placeholder="请输入手机号"></div>
-      <button class="modal-btn" onclick="handleNewPatientReg(this)">确认建档</button>
-    </div>
-  </div>
-
-  <!-- ====== 退出确认弹窗 ====== -->
-  <div class="modal-overlay" id="logoutConfirm">
-    <div class="modal-center">
-      <h3 style="text-align:center;margin-bottom:8px;">🚪 退出登录</h3>
-      <p style="text-align:center;font-size:14px;color:var(--text-secondary);margin:12px 0 20px;">确定要退出当前账号吗？</p>
-      <div style="display:flex;gap:12px;">
-        <button class="modal-btn" style="background:var(--border);color:var(--text);flex:1;" onclick="closeModal('logoutConfirm')">取消</button>
-        <button class="modal-btn" id="confirmLogoutBtn" style="background:linear-gradient(135deg,var(--danger),#b91c1c);flex:1;" onclick="doLogout()">退出</button>
-      </div>
-    </div>
+  <!-- Loading -->
+  <div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+    <p id="loadingText">处理中...</p>
   </div>
 </div>
 
 <script>
+// ==================== DATA ====================
+var doctorsByDept = {
+  '中医内科': [
+    { name: '王建国', wait: 3, status: 'green', title: '主任医师' },
+    { name: '李淑芳', wait: 0, status: 'green', title: '副主任医师' },
+  ],
+  '针灸推拿科': [
+    { name: '张伟', wait: 2, status: 'yellow', title: '主治医师' },
+    { name: '周强', wait: 0, status: 'green', title: '医师' },
+  ],
+  '骨伤科': [
+    { name: '陈丽华', wait: 5, status: 'red', title: '主任医师' },
+    { name: '马涛', wait: 1, status: 'green', title: '主治医师' },
+  ],
+  '妇产科': [
+    { name: '张美玲', wait: 2, status: 'yellow', title: '副主任医师' },
+  ],
+  '儿科': [
+    { name: '吴小明', wait: 3, status: 'yellow', title: '主治医师' },
+    { name: '孙丽', wait: 0, status: 'green', title: '医师' },
+  ],
+  '皮肤科': [
+    { name: '郑志远', wait: 1, status: 'green', title: '主治医师' },
+  ],
+};
+
+var symptomDeptMap = {
+  '头痛头晕': ['中医内科', '骨伤科'],
+  '咳嗽咽痛': ['中医内科', '儿科'],
+  '胃痛腹胀': ['中医内科'],
+  '关节疼痛': ['骨伤科', '针灸推拿科'],
+  '胸闷气短': ['中医内科'],
+  '失眠多梦': ['中医内科', '针灸推拿科'],
+  '皮疹发痒': ['皮肤科', '中医内科', '儿科'],
+  '其他': ['中医内科'],
+};
+
+var queueRecords = [
+  { archiveId: 'T001', name: '吐尔逊·买买提', gender: '男', age: 35, time: '09:15', dept: '中医内科', doctor: '王建国', status: 'done' },
+  { archiveId: 'T002', name: '阿依古丽·热合曼', gender: '女', age: 28, time: '09:22', dept: '妇产科', doctor: '张美玲', status: 'done' },
+  { archiveId: 'T003', name: '艾尼瓦尔·库尔班', gender: '男', age: 52, time: '09:30', dept: '中医内科', doctor: '李淑芳', status: 'done' },
+  { archiveId: 'T004', name: '帕提古丽·吐逊', gender: '女', age: 45, time: '09:38', dept: '骨伤科', doctor: '陈丽华', status: 'done' },
+  { archiveId: 'T005', name: '亚森·吾买尔', gender: '男', age: 68, time: '09:45', dept: '中医内科', doctor: '王建国', status: 'done' },
+  { archiveId: 'T006', name: '阿布都拉·麦麦提', gender: '男', age: 55, time: '10:00', dept: '骨伤科', doctor: '马涛', status: 'consulting' },
+  { archiveId: 'T007', name: '古丽娜尔·托合提', gender: '女', age: 26, time: '10:08', dept: '儿科', doctor: '吴小明', status: 'consulting' },
+  { archiveId: 'T008', name: '艾力·玉素甫', gender: '男', age: 42, time: '10:15', dept: '中医内科', doctor: '王建国', status: 'consulting' },
+  { archiveId: 'T009', name: '卓玛', gender: '女', age: 58, time: '10:18', dept: '骨伤科', doctor: '陈丽华', status: 'waiting' },
+  { archiveId: 'T010', name: '买买提·阿卜杜热合曼', gender: '男', age: 65, time: '10:20', dept: '中医内科', doctor: '李淑芳', status: 'waiting' },
+  { archiveId: 'T011', name: '帕提曼', gender: '女', age: 33, time: '10:22', dept: '妇产科', doctor: '张美玲', status: 'waiting' },
+  { archiveId: 'T012', name: '库尔班', gender: '男', age: 71, time: '10:26', dept: '中医内科', doctor: '王建国', status: 'waiting' },
+  { archiveId: 'T013', name: '阿孜古丽', gender: '女', age: 36, time: '10:30', dept: '儿科', doctor: '孙丽', status: 'waiting' },
+  { archiveId: 'T014', name: '伊力哈木', gender: '男', age: 39, time: '10:34', dept: '骨伤科', doctor: '马涛', status: 'waiting' },
+];
+
+var recordCounter = 20;
+function nextRecordId() { recordCounter++; return 'T' + String(recordCounter).padStart(3, '0'); }
+
+var currentPage = 1;
+var pageSize = 5;
+var filteredRecords = [];
+
+// ==================== STATE ====================
+var triageState = {
+  patientLocked: false,
+  patientData: null,
+  currentRecordId: null,
+  selectedDept: '',
+  selectedDoctor: '',
+  smartSelectedDept: null,
+  smartSelectedDoctor: null,
+  currentStep: 1,
+  queueNum: '',
+};
+
+// ==================== CLOCK ====================
+function updateClock() {
+  var d = new Date();
+  document.getElementById('clock').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+updateClock(); setInterval(updateClock, 30000);
+
+// ==================== TOAST ====================
 var toastTimer;
 function showToast(msg, type) {
   var t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.remove('toast-error','toast-success');
-  if (type === 'error') t.classList.add('toast-error');
-  else if (type === 'success') t.classList.add('toast-success');
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2500);
+  t.textContent = msg; t.className = 'toast ' + (type || '') + ' show';
+  clearTimeout(toastTimer); toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2500);
 }
 
-function shouldFail() { return Math.random() < 0.15; }
+// ==================== LOADING ====================
+function showLoading(text) { document.getElementById('loadingText').textContent = text || '处理中...'; document.getElementById('loading').classList.add('show'); }
+function hideLoading() { document.getElementById('loading').classList.remove('show'); }
 
-function switchTab(tab) {
-  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-  document.getElementById(tab).classList.add('active');
-  document.querySelectorAll('.tabbar .tab').forEach(function(t){ t.classList.remove('active'); });
-  var tabs = {home:0, payments:1, messages:2, mine:3, visits:0};
-  var idx = tabs[tab];
-  if (idx !== undefined) {
-    document.querySelectorAll('.tabbar .tab')[idx].classList.add('active');
+// ==================== SCREEN ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ==================== CAPTCHA ====================
+var captchaCode = '';
+var captchaCanvas = document.getElementById('captchaCanvas');
+var captchaCtx = captchaCanvas.getContext('2d');
+
+function generateCaptcha() {
+  var chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  captchaCode = '';
+  for (var i = 0; i < 4; i++) captchaCode += chars[Math.floor(Math.random() * chars.length)];
+  var w = captchaCanvas.width, h = captchaCanvas.height;
+  captchaCtx.clearRect(0, 0, w, h);
+  captchaCtx.fillStyle = '#f0f0e8';
+  captchaCtx.fillRect(0, 0, w, h);
+  for (var i = 0; i < 4; i++) {
+    captchaCtx.strokeStyle = 'rgba(26,122,92,' + (0.08 + Math.random() * 0.1) + ')';
+    captchaCtx.beginPath();
+    captchaCtx.moveTo(Math.random() * w, Math.random() * h);
+    captchaCtx.lineTo(Math.random() * w, Math.random() * h);
+    captchaCtx.stroke();
   }
-  window.scrollTo(0,0);
+  for (var i = 0; i < captchaCode.length; i++) {
+    captchaCtx.save();
+    captchaCtx.translate(12 + i * 22, 30);
+    captchaCtx.rotate((Math.random() - 0.5) * 0.5);
+    captchaCtx.font = 'bold 22px "Noto Sans SC", sans-serif';
+    captchaCtx.fillStyle = '#1a7a5c';
+    captchaCtx.fillText(captchaCode[i], -8, 7);
+    captchaCtx.restore();
+  }
+  for (var i = 0; i < 30; i++) {
+    captchaCtx.fillStyle = 'rgba(26,122,92,' + (0.04 + Math.random() * 0.08) + ')';
+    captchaCtx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+}
+generateCaptcha();
+captchaCanvas.addEventListener('click', generateCaptcha);
+
+// ==================== LOGIN ====================
+function resetLogin() {
+  document.getElementById('empId').value = '';
+  document.getElementById('empPwd').value = '';
+  document.getElementById('captchaInput').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  generateCaptcha();
 }
 
-function openModal(id) { document.getElementById(id).classList.add('active'); }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-document.querySelectorAll('.modal-overlay').forEach(function(m){
-  m.addEventListener('click',function(e){ if(e.target===this) this.classList.remove('active'); });
+document.getElementById('loginBtn').addEventListener('click', function() {
+  var empId = document.getElementById('empId').value.trim();
+  var pwd = document.getElementById('empPwd').value;
+  var code = document.getElementById('captchaInput').value.trim();
+
+  if (!empId) { showToast('请输入工号', 'warning'); return; }
+  if (!pwd) { showToast('请输入密码', 'warning'); return; }
+  if (!code) { showToast('请输入验证码', 'warning'); return; }
+  if (code.toUpperCase() !== captchaCode.toUpperCase()) {
+    document.getElementById('loginError').textContent = '验证码错误';
+    document.getElementById('loginError').classList.add('show');
+    generateCaptcha();
+    document.getElementById('captchaInput').value = '';
+    return;
+  }
+
+  var btn = document.getElementById('loginBtn');
+  btn.classList.add('loading');
+  document.getElementById('loginError').classList.remove('show');
+
+  setTimeout(function() {
+    btn.classList.remove('loading');
+    if (pwd === '123456') {
+      document.getElementById('triageRole').textContent = '操作员 · ' + empId;
+      showScreen('triage');
+      resetTriage();
+      showToast('登录成功', 'success');
+    } else {
+      document.getElementById('loginError').textContent = '工号或密码错误';
+      document.getElementById('loginError').classList.add('show');
+      generateCaptcha();
+    }
+  }, 800);
 });
 
-/* ===== 表单错误 ===== */
-function clearFieldErrors() {
-  document.querySelectorAll('.field-error').forEach(function(el){ el.classList.remove('field-error'); });
-}
+document.getElementById('empPwd').addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('loginBtn').click(); });
+document.getElementById('captchaInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('loginBtn').click(); });
 
-/* ===== 处方显示切换 ===== */
-function refreshRxDisplay(hasData) {
-  var rxSection = document.getElementById('rxSection');
-  var rxEmpty = document.getElementById('rxEmpty');
-  if (rxSection) rxSection.style.display = hasData ? 'block' : 'none';
-  if (rxEmpty) rxEmpty.style.display = hasData ? 'none' : 'block';
-}
-
-/* ===== 登录 ===== */
-var codeTimer;
-function sendCode() {
-  var phone = document.getElementById('loginPhone').value;
-  if (phone.length < 11) { showToast('请输入正确的手机号','error'); return; }
-  var btn = document.getElementById('codeBtn');
-  btn.disabled = true;
-  var sec = 60; btn.textContent = sec + 's';
-  codeTimer = setInterval(function() {
-    sec--; btn.textContent = sec + 's';
-    if (sec <= 0) { clearInterval(codeTimer); btn.disabled = false; btn.textContent = '获取验证码'; }
-  }, 1000);
-  showToast('验证码已发送至 ' + phone.slice(0,3) + '****' + phone.slice(7),'success');
-}
-
-function doLogin() {
-  clearFieldErrors();
-  var phone = document.getElementById('loginPhone').value;
-  var code = document.getElementById('loginCode').value;
-  var loginBtn = document.getElementById('loginBtn');
-  if (phone.length < 11) {
-    document.getElementById('loginPhone').closest('.field').classList.add('field-error');
-    showToast('请输入正确的手机号','error');
-    return;
+// ==================== TAB BAR ====================
+function switchMainTab(tab) {
+  if (tab === 'triage') {
+    showScreen('triage');
+  } else {
+    showScreen('dispatch');
+    refreshDispatchView();
   }
-  if (code.length < 4) {
-    document.getElementById('loginCode').closest('.field').classList.add('field-error');
-    showToast('请输入验证码','error');
-    return;
-  }
-  if (shouldFail()) {
-    showToast('❌ 登录失败：网络异常，请重试','error');
-    return;
-  }
-  loginBtn.disabled = true;
-  loginBtn.textContent = '处理中...';
-  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-  document.getElementById('loading').classList.add('active');
-  setTimeout(function() {
-    var patientDB = JSON.parse(localStorage.getItem('patientDB') || '{}');
-    var existing = patientDB[phone];
-    document.getElementById('regPhone').value = phone;
-    if (existing) {
-      saveCurrentSession(existing);
-      restoreSession(existing);
-    } else {
-      document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-      document.getElementById('register').classList.add('active');
-      window.scrollTo(0,0);
-    }
-    loginBtn.disabled = false;
-    loginBtn.textContent = '登 录';
-  }, 800);
 }
 
-function doRegister() {
-  clearFieldErrors();
-  var name = document.getElementById('regName').value.trim();
-  var idCard = document.getElementById('regId').value.trim();
-  var phone = document.getElementById('regPhone').value;
-  var regBtn = document.getElementById('regBtn');
-  if (!name) {
-    document.getElementById('regName').closest('.field').classList.add('field-error');
-    showToast('请输入姓名','error');
-    return;
-  }
-  if (idCard.length < 18) {
-    document.getElementById('regId').closest('.field').classList.add('field-error');
-    showToast('请输入正确的身份证号','error');
-    return;
-  }
-  if (shouldFail()) {
-    showToast('❌ 建档失败：系统繁忙，请重试','error');
-    return;
-  }
-  regBtn.disabled = true;
-  regBtn.textContent = '处理中...';
-  var gender = document.getElementById('regGender').value;
-  var birth = document.getElementById('regBirth').value;
-  var addr = document.getElementById('regAddr').value;
-  var archivesNo = 'P' + Date.now().toString().slice(-6);
-  var patientData = {
-    name: name, phone: phone, gender: gender, birth: birth,
-    idCard: idCard, addr: addr, archivesNo: archivesNo, hasRxData: false
-  };
-  var patientDB = JSON.parse(localStorage.getItem('patientDB') || '{}');
-  patientDB[phone] = patientData;
-  localStorage.setItem('patientDB', JSON.stringify(patientDB));
-  saveCurrentSession(patientData);
-  showToast('✅ 建档成功！','success');
-  setTimeout(function() {
-    document.querySelector('.hero-name').textContent = name;
-    document.querySelector('.hero-id').textContent = '档案号 ' + archivesNo;
-    var ph2 = document.querySelector('.profile-header h2');
-    var pp = document.querySelector('.profile-header p');
-    if (ph2) ph2.textContent = name;
-    if (pp) pp.textContent = '档案号 ' + archivesNo + ' · ' + gender + ' · ' + birth;
-    refreshRxDisplay(false);
-    switchTab('home');
-    regBtn.disabled = false;
-    regBtn.textContent = '确认建档';
-  }, 600);
-}
-
-/* ===== 挂号 ===== */
-function handleReg(btn, doctorName, queueCount) {
-  if (btn.disabled) return;
-  btn.disabled = true;
-  btn.textContent = '处理中...';
-  setTimeout(function() {
-    if (shouldFail()) {
-      showToast('❌ 挂号失败：系统繁忙，请重试','error');
-      btn.textContent = '选他';
-      btn.disabled = false;
-      return;
-    }
-    closeModal('regModal');
-    showToast('✅ 挂号成功！当前排队 ' + queueCount + '人','success');
-    setTimeout(function() {
-      btn.textContent = '选他';
-      btn.disabled = false;
-    }, 400);
-  }, 1200 + Math.random() * 800);
-}
-
-function handleAutoReg() {
-  var btn = document.getElementById('autoRegBtn');
-  if (btn.disabled) return;
-  btn.disabled = true;
-  btn.textContent = '处理中...';
-  setTimeout(function() {
-    if (shouldFail()) {
-      showToast('❌ 分诊失败：系统繁忙，请重试','error');
-      btn.textContent = '确认分诊';
-      btn.disabled = false;
-      return;
-    }
-    closeModal('regModal');
-    showToast('✅ 已自动分诊至 中医内科 · 王建国 主任','success');
-    btn.textContent = '确认分诊';
-    btn.disabled = false;
-  }, 1200 + Math.random() * 800);
-}
-
-/* ===== 缴费 ===== */
-function handlePayment() {
-  var btn = document.getElementById('payBtn');
-  if (btn.disabled) return;
-  btn.disabled = true;
-  btn.textContent = '处理中...';
-  setTimeout(function() {
-    if (shouldFail()) {
-      showToast('❌ 缴费失败：系统繁忙，请重试','error');
-      btn.textContent = '确认缴费';
-      btn.disabled = false;
-      return;
-    }
-    closeModal('paymentModal');
-    showToast('✅ 缴费成功！请前往药房取药','success');
-    btn.textContent = '确认缴费';
-    btn.disabled = false;
-  }, 1200 + Math.random() * 800);
-}
-
-/* ===== 旧入口建档 ===== */
-function handleNewPatientReg(btn) {
-  if (btn.disabled) return;
-  btn.disabled = true;
-  btn.textContent = '处理中...';
-  setTimeout(function() {
-    if (shouldFail()) {
-      showToast('❌ 建档失败：系统繁忙，请重试','error');
-      btn.textContent = '确认建档';
-      btn.disabled = false;
-      return;
-    }
-    closeModal('newPatientModal');
-    showToast('✅ 建档成功！','success');
-    btn.textContent = '确认建档';
-    btn.disabled = false;
-  }, 1000);
-}
-
-/* ===== 退出登录 ===== */
-function confirmLogout() {
-  openModal('logoutConfirm');
-}
-
-function doLogout() {
-  closeModal('logoutConfirm');
-  // Clear sensitive DOM data
-  document.querySelector('.hero-name').textContent = '';
-  document.querySelector('.hero-id').textContent = '';
-  var ph2 = document.querySelector('.profile-header h2');
-  var pp = document.querySelector('.profile-header p');
-  if (ph2) ph2.textContent = '';
-  if (pp) pp.textContent = '';
-  // Clear localStorage
-  localStorage.removeItem('currentPatient');
-  localStorage.removeItem('loggedIn');
-  // Go to login
-  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-  document.getElementById('login').classList.add('active');
-  document.querySelectorAll('.tabbar .tab').forEach(function(t){ t.classList.remove('active'); });
-  document.querySelectorAll('.tabbar .tab')[0].classList.add('active');
-  document.getElementById('loginPhone').value = '';
-  document.getElementById('loginCode').value = '';
-  window.scrollTo(0,0);
-  showToast('已退出登录');
-}
-
-/* ===== 搜索医生 ===== */
-function filterDoctors() {
-  var q = (document.getElementById('doctorSearch').value || '').trim().toLowerCase();
-  var dept = document.querySelector('#reg-spec select').value;
-  var items = document.querySelectorAll('#doctorList .doctor-item');
-  var visible = 0;
-  items.forEach(function(item) {
-    var name = (item.dataset.name || '').toLowerCase();
-    var matchDept = !dept || item.dataset.dept === dept;
-    var matchName = !q || name.indexOf(q) !== -1;
-    var show = matchDept && matchName;
-    item.style.display = show ? 'flex' : 'none';
-    if (show) visible++;
+// ==================== TRIAGE: PATIENT FORM ====================
+document.querySelectorAll('.gender-option').forEach(function(el) {
+  el.addEventListener('click', function() {
+    if (triageState.patientLocked) return;
+    document.querySelectorAll('.gender-option').forEach(function(g) { g.classList.remove('selected'); });
+    el.classList.add('selected');
   });
-  document.getElementById('noDocMatch').style.display = visible === 0 ? 'block' : 'none';
+});
+
+document.getElementById('patientConfirmBtn').addEventListener('click', function() {
+  if (triageState.patientLocked) { showToast('当前已有患者，请清空重填', 'warning'); return; }
+  var name = document.getElementById('patientName').value.trim();
+  var genderEl = document.querySelector('.gender-option.selected');
+  var age = document.getElementById('patientAge').value.trim();
+
+  if (!name) { showToast('请输入患者姓名', 'warning'); return; }
+  if (!genderEl) { showToast('请选择性别', 'warning'); return; }
+  if (!age || isNaN(Number(age)) || Number(age) < 0 || Number(age) > 150) { showToast('请输入有效年龄', 'warning'); return; }
+
+  var gender = genderEl.getAttribute('data-gender');
+  var recordId = nextRecordId();
+  lockPatient(name, gender, Number(age), recordId, '手动录入');
+  showToast('患者信息录入成功', 'success');
+});
+
+// Card reader
+document.getElementById('cardReaderBtn').addEventListener('click', function() {
+  if (triageState.patientLocked) { showToast('当前已有患者，请清空重填', 'warning'); return; }
+  showToast('正在读取身份证...', 'info');
+  var self = this;
+  self.style.opacity = '0.6';
+  document.getElementById('ocrBtn').style.opacity = '0.6';
+
+  setTimeout(function() {
+    self.style.opacity = '1';
+    document.getElementById('ocrBtn').style.opacity = '1';
+    var names = ['买买提·阿卜杜热合曼', '古丽娜尔·托合提', '阿依夏木·库尔班', '艾山江·吐尔逊'];
+    var name = names[Math.floor(Math.random() * names.length)];
+    var gender = Math.random() > 0.5 ? '男' : '女';
+    var age = Math.floor(Math.random() * 40) + 25;
+    var recordId = nextRecordId();
+    lockPatient(name, gender, age, recordId, '身份证读卡');
+    showToast('读卡成功，已自动录入', 'success');
+  }, 1200);
+});
+
+// OCR
+document.getElementById('ocrBtn').addEventListener('click', function() {
+  if (triageState.patientLocked) { showToast('当前已有患者，请清空重填', 'warning'); return; }
+  showToast('正在启动摄像头...', 'info');
+  var self = this;
+  self.style.opacity = '0.6';
+  document.getElementById('cardReaderBtn').style.opacity = '0.6';
+
+  setTimeout(function() {
+    self.style.opacity = '1';
+    document.getElementById('cardReaderBtn').style.opacity = '1';
+    var names = ['阿布都拉·麦麦提', '热依汗古丽·吾斯曼', '库尔班江·伊明', '阿孜古丽·买买提'];
+    var name = names[Math.floor(Math.random() * names.length)];
+    var gender = Math.random() > 0.5 ? '男' : '女';
+    var age = Math.floor(Math.random() * 40) + 25;
+    var recordId = nextRecordId();
+    lockPatient(name, gender, age, recordId, 'OCR识别');
+    showToast('识别成功，已自动录入', 'success');
+  }, 1500);
+});
+
+function lockPatient(name, gender, age, recordId, source) {
+  document.getElementById('patientName').value = name;
+  document.getElementById('patientName').classList.add('locked');
+  document.getElementById('patientName').disabled = true;
+  document.querySelectorAll('.gender-option').forEach(function(g) {
+    g.classList.toggle('selected', g.getAttribute('data-gender') === gender);
+  });
+  document.getElementById('patientAge').value = age;
+  document.getElementById('patientAge').classList.add('locked');
+  document.getElementById('patientAge').disabled = true;
+
+  triageState.currentRecordId = recordId;
+  triageState.patientLocked = true;
+  triageState.patientData = { name: name, gender: gender, age: age, archiveId: recordId };
+
+  var status = document.getElementById('identityStatus');
+  status.className = 'identity-status locked';
+  document.getElementById('identityStatusText').textContent = '已锁定（' + source + ' · ' + recordId + '）';
+
+  document.getElementById('step2Next').disabled = false;
 }
 
-/* ===== 消息Tab ===== */
-function switchMsgTab(t, el) {
-  document.querySelectorAll('#msgTabs .seg').forEach(function(b){ b.classList.remove('active'); });
-  el.classList.add('active');
-  var items = document.querySelectorAll('#msgList .msg-item');
-  items.forEach(function(item){ item.style.display = 'flex'; });
-  document.getElementById('msgEmpty').style.display = 'none';
-  if (t === 'queue') {
-    items.forEach(function(item){ if((item.querySelector('h4')||{}).textContent.indexOf('叫号')===-1) item.style.display='none'; });
-  } else if (t === 'notice') {
-    items.forEach(function(item){ if((item.querySelector('h4')||{}).textContent.indexOf('叫号')!==-1) item.style.display='none'; });
-  }
-  var visible = 0; items.forEach(function(i){ if(i.style.display !== 'none') visible++; });
-  if (visible === 0) document.getElementById('msgEmpty').style.display = 'block';
+function resetPatientForm() {
+  if (triageState.patientLocked && !confirm('确认清空当前患者信息？')) return;
+
+  document.getElementById('patientName').value = '';
+  document.getElementById('patientName').classList.remove('locked');
+  document.getElementById('patientName').disabled = false;
+  document.querySelectorAll('.gender-option').forEach(function(g) { g.classList.remove('selected'); });
+  document.getElementById('patientAge').value = '';
+  document.getElementById('patientAge').classList.remove('locked');
+  document.getElementById('patientAge').disabled = false;
+
+  triageState.patientLocked = false;
+  triageState.patientData = null;
+  triageState.currentRecordId = null;
+  triageState.selectedDept = '';
+  triageState.selectedDoctor = '';
+
+  var status = document.getElementById('identityStatus');
+  status.className = 'identity-status unlocked';
+  document.getElementById('identityStatusText').textContent = '等待录入患者信息';
+
+
+  document.getElementById('step2Next').disabled = true;
+}
+document.getElementById('resetFormBtn').addEventListener('click', resetPatientForm);
+
+// ==================== TRIAGE: STEPS ====================
+function updateSteps(step) {
+  triageState.currentStep = step;
+  [1,2,3].forEach(function(i) {
+    document.getElementById('stepContent' + i).classList.toggle('active', i === step);
+  });
 }
 
-/* ===== 挂号类型 ===== */
-function setRegType(t, el) {
-  document.querySelectorAll('#regModal .seg').forEach(function(b){ b.classList.remove('active'); });
-  el.classList.add('active');
-  document.getElementById('reg-spec').style.display = t === 'spec' ? 'block' : 'none';
-  document.getElementById('reg-auto').style.display = t === 'auto' ? 'block' : 'none';
-}
-function setIdType(t, el) {
-  document.querySelectorAll('#newPatientModal .seg').forEach(function(b){ b.classList.remove('active'); });
-  el.classList.add('active');
-  document.getElementById('id-form').style.display = t === 'id' ? 'block' : 'none';
-  document.getElementById('no-id-form').style.display = t === 'none' ? 'block' : 'none';
+function goToStep2() {
+  var dept = triageState.selectedDept || triageState.smartSelectedDept;
+  if (!dept) { showToast('请先选择科室', 'warning'); return; }
+  updateSteps(2);
 }
 
-/* ===== 网络检测 ===== */
-function checkNet() {
-  var banner = document.getElementById('netBanner');
-  if (navigator.onLine) { banner.classList.remove('show'); showToast('网络已恢复','success'); }
-  else { banner.classList.add('show'); }
-}
-window.addEventListener('online', function(){ var b=document.getElementById('netBanner'); if(b)b.classList.remove('show'); showToast('网络已恢复','success'); });
-window.addEventListener('offline', function(){ var b=document.getElementById('netBanner'); if(b)b.classList.add('show'); });
+function goToStep3() {
+  if (!triageState.patientLocked) { showToast('请先录入患者身份信息', 'warning'); return; }
+  var dept = triageState.selectedDept || triageState.smartSelectedDept;
+  var doctor = triageState.selectedDoctor || triageState.smartSelectedDoctor;
 
-/* ===== 时钟 ===== */
-function updateClock() { var c=document.getElementById('clock'); if(c)c.textContent=new Date().toTimeString().slice(0,5); }
-updateClock(); setInterval(updateClock, 30000);
-
-/* ===== 数据持久化 ===== */
-function saveCurrentSession(data) {
-  localStorage.setItem('currentPatient', JSON.stringify(data));
-  localStorage.setItem('loggedIn', 'true');
+  updateSteps(3);
+  document.getElementById('confirmName').textContent = triageState.patientData.name;
+  document.getElementById('confirmDept').textContent = dept;
+  document.getElementById('confirmDoctor').textContent = doctor || '—';
+  var waitTime = Math.floor(Math.random() * 20) + 5;
+  document.getElementById('confirmWait').textContent = '约 ' + waitTime + ' 分钟';
 }
 
-function restoreSession(data) {
-  document.querySelector('.hero-name').textContent = data.name || '用户';
-  document.querySelector('.hero-id').textContent = '档案号 ' + (data.archivesNo || '');
-  var ph2 = document.querySelector('.profile-header h2');
-  var pp = document.querySelector('.profile-header p');
-  if (ph2) ph2.textContent = data.name || '用户';
-  if (pp) pp.textContent = '档案号 ' + (data.archivesNo || '') + ' · ' + (data.gender || '') + ' · ' + (data.birth || '');
-  refreshRxDisplay(data.hasRxData !== false);
-  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-  document.getElementById('home').classList.add('active');
-  document.querySelectorAll('.tabbar .tab').forEach(function(t){ t.classList.remove('active'); });
-  document.querySelectorAll('.tabbar .tab')[0].classList.add('active');
-  window.scrollTo(0,0);
-  showToast('✅ 欢迎回来，' + (data.name || '用户'),'success');
-}
+// ==================== TRIAGE: DEPARTMENT ====================
+var deptIcons = {
+  '中医内科': '', '针灸推拿科': '', '骨伤科': '',
+  '妇产科': '', '儿科': '', '皮肤科': ''
+};
+var deptDescriptions = {
+  '中医内科': '感冒、咳嗽、失眠、脾胃、高血压',
+  '针灸推拿科': '颈椎病、腰椎间盘突出、肩周炎',
+  '骨伤科': '骨折、关节脱位、骨质疏松、筋伤',
+  '妇产科': '妇科疾病、孕期调理、产后康复',
+  '儿科': '小儿常见病、发育调理、免疫力',
+  '皮肤科': '痤疮、湿疹、皮炎、荨麻疹'
+};
 
-function initApp() {
-  // Seed demo patient for returning user flow
-  var patientDB = JSON.parse(localStorage.getItem('patientDB') || '{}');
-  if (!patientDB['13800138000']) {
-    patientDB['13800138000'] = {
-      name: '张三', phone: '13800138000', gender: '男', birth: '1990-01-01',
-      idCard: '110101199001010011', addr: '北京市朝阳区',
-      archivesNo: 'P20240001', hasRxData: true
-    };
-    localStorage.setItem('patientDB', JSON.stringify(patientDB));
-  }
-  // Restore session
-  var loggedIn = localStorage.getItem('loggedIn');
-  if (loggedIn === 'true') {
-    var data = JSON.parse(localStorage.getItem('currentPatient') || '{}');
-    if (data && data.phone) {
-      document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-      document.getElementById('loading').classList.add('active');
-      setTimeout(function() { restoreSession(data); }, 600);
-      return;
-    }
-  }
-  // Default: login page stays visible
-}
+function renderDepts() {
+  var container = document.getElementById('deptSelector');
+  var html = '';
+  var deptKeys = Object.keys(doctorsByDept);
+  deptKeys.forEach(function(dept) {
+    var icon = deptIcons[dept] || '';
+    var desc = deptDescriptions[dept] || '';
+    html += '<div class="dept-item" data-dept="' + dept + '">'
+      + '<span class="di-icon">' + icon + '</span>'
+      + '<div class="di-body"><h4>' + dept + '</h4><p>' + desc + '</p></div>'
+      + '<span class="di-arrow">▶</span></div>'
+      + '<div class="doctor-sublist" data-dept="' + dept + '"></div>';
+  });
+  container.innerHTML = html;
 
-/* ===== 排队模拟自动刷新 ===== */
-var queueSimTimer;
-function startQueueSimulation() {
-  queueSimTimer = setInterval(function() {
-    var aheadEls = document.querySelectorAll('.queue-ahead');
-    aheadEls.forEach(function(el) {
-      if (el.offsetParent === null) return; // not visible
-      var text = el.textContent || '';
-      var match = text.match(/(\d+)/);
-      if (match) {
-        var num = parseInt(match[1]);
-        var delta = Math.random() > 0.6 ? -1 : (Math.random() > 0.5 ? 1 : 0);
-        if (delta === -1 && num <= 0) delta = 0;
-        num = Math.max(0, Math.min(15, num + delta));
-        el.textContent = text.replace(/\d+/, num);
-      }
+  container.querySelectorAll('.dept-item').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var dept = el.getAttribute('data-dept');
+      toggleDept(dept);
     });
-    // Update queue modal number
-    var qNum = document.querySelector('#queueModal .queue-num .num');
-    if (qNum && qNum.offsetParent !== null) {
-      var current = parseInt(qNum.textContent);
-      if (!isNaN(current) && Math.random() > 0.75) {
-        qNum.textContent = String(current + 1).padStart(2, '0');
-      }
-    }
-    // Update home queue number
-    var hNum = document.querySelector('#home .queue-num .num');
-    if (hNum && hNum.offsetParent !== null) {
-      var hc = parseInt(hNum.textContent);
-      if (!isNaN(hc) && Math.random() > 0.75) {
-        hNum.textContent = String(hc + (Math.random() > 0.5 ? 1 : 0)).padStart(2, '0');
-      }
-    }
-  }, 8000);
+  });
 }
 
-// Initialize
-initApp();
-startQueueSimulation();
+var currentOpenDept = '';
+
+function toggleDept(dept) {
+  // Close all sublists
+  document.querySelectorAll('.doctor-sublist').forEach(function(s) { s.classList.remove('show'); });
+  document.querySelectorAll('.dept-item').forEach(function(d) { d.classList.remove('selected'); });
+
+  if (currentOpenDept === dept) {
+    currentOpenDept = '';
+    triageState.selectedDept = '';
+    triageState.selectedDoctor = '';
+    document.getElementById('step1Next').disabled = true;
+    updateSelectedInfo();
+    return;
+  }
+
+  currentOpenDept = dept;
+  var deptEl = document.querySelector('.dept-item[data-dept="' + dept + '"]');
+  if (deptEl) deptEl.classList.add('selected');
+
+  var sublist = document.querySelector('.doctor-sublist[data-dept="' + dept + '"]');
+  if (!sublist) return;
+
+  var doctors = doctorsByDept[dept] || [];
+  var html = '';
+  doctors.forEach(function(d, i) {
+    var sel = i === 0 ? ' selected' : '';
+    var statusLabel = d.wait > 0 ? '等' + d.wait + '人' : '空闲';
+    html += '<div class="doc-item' + sel + '" data-dept="' + dept + '" data-doc="' + d.name + '">'
+      + '<div class="doc-avatar">' + d.name.charAt(0) + '</div>'
+      + '<div class="doc-body"><h4>' + d.name + ' ' + d.title + '</h4><p>' + statusLabel + '</p></div>'
+      + '<span class="doc-tag ' + d.status + '">' + (d.wait > 0 ? '等待' + d.wait : '可挂') + '</span></div>';
+  });
+  sublist.innerHTML = html;
+  sublist.classList.add('show');
+
+  // Select first doctor by default
+  if (doctors.length > 0) {
+    triageState.selectedDept = dept;
+    triageState.selectedDoctor = doctors[0].name;
+    document.getElementById('step1Next').disabled = false;
+  }
+
+  sublist.querySelectorAll('.doc-item').forEach(function(el) {
+    el.addEventListener('click', function() {
+      sublist.querySelectorAll('.doc-item').forEach(function(d) { d.classList.remove('selected'); });
+      el.classList.add('selected');
+      triageState.selectedDept = el.getAttribute('data-dept');
+      triageState.selectedDoctor = el.getAttribute('data-doc');
+      document.getElementById('step1Next').disabled = false;
+      updateSelectedInfo();
+    });
+  });
+
+  updateSelectedInfo();
+}
+
+function updateSelectedInfo() {
+  document.getElementById('selectedDept').textContent = triageState.selectedDept || '—';
+  document.getElementById('selectedDoctor').textContent = triageState.selectedDoctor || '—';
+}
+
+renderDepts();
+
+// ==================== REGISTER TABS ====================
+document.querySelectorAll('#registerTabs .register-tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('#registerTabs .register-tab').forEach(function(t) { t.classList.remove('active'); });
+    tab.classList.add('active');
+    var t = tab.getAttribute('data-tab');
+    document.getElementById('tabDirect').classList.toggle('active', t === 'direct');
+    document.getElementById('tabSmart').classList.toggle('active', t === 'smart');
+  });
+});
+
+// ==================== SMART SYMPTOM ====================
+document.querySelectorAll('.symptom-tag').forEach(function(tag) {
+  tag.addEventListener('click', function() {
+    tag.classList.toggle('selected');
+    updateSmartRecommendation();
+  });
+});
+
+function updateSmartRecommendation() {
+  var selected = [];
+  document.querySelectorAll('.symptom-tag.selected').forEach(function(t) { selected.push(t.textContent.trim()); });
+
+  var container = document.getElementById('smartOptions');
+  var hint = document.getElementById('recommendHint');
+
+  if (selected.length === 0) {
+    container.innerHTML = '';
+    hint.style.display = 'block';
+    triageState.smartSelectedDept = null;
+    triageState.smartSelectedDoctor = null;
+    document.getElementById('smartNextBtn').disabled = true;
+    return;
+  }
+  hint.style.display = 'none';
+
+  var deptSet = {};
+  selected.forEach(function(s) {
+    var depts = symptomDeptMap[s] || [];
+    depts.forEach(function(d) { deptSet[d] = (deptSet[d] || 0) + 1; });
+  });
+
+  var sortedDepts = Object.keys(deptSet).sort(function(a, b) { return deptSet[b] - deptSet[a]; });
+  var recs = [];
+  sortedDepts.forEach(function(dept) {
+    var docs = doctorsByDept[dept] || [];
+    if (docs.length > 0) {
+      recs.push({ dept: dept, doctor: docs[0], score: deptSet[dept] });
+    }
+  });
+
+  recs.sort(function(a, b) { return b.score - a.score; });
+  recs = recs.slice(0, 5);
+
+  if (recs.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">暂无匹配推荐，请尝试其他症状或切换到选科室</div>';
+    triageState.smartSelectedDept = null;
+    triageState.smartSelectedDoctor = null;
+    document.getElementById('smartNextBtn').disabled = true;
+    return;
+  }
+
+  var html = '';
+  recs.forEach(function(r, i) {
+    var sel = i === 0 ? ' selected' : '';
+    var waitClass = r.doctor.wait <= 2 ? 'green' : (r.doctor.wait <= 6 ? 'yellow' : 'red');
+    var waitLabel = r.doctor.wait > 0 ? '等待 ' + r.doctor.wait + '人' : '空闲';
+    html += '<div class="smart-option' + sel + '" data-dept="' + r.dept + '" data-doc="' + r.doctor.name + '">'
+      + '<div class="so-radio"></div>'
+      + '<div class="so-info"><div class="so-dept">' + r.dept + ' · ' + r.doctor.name + '</div>'
+      + '<div class="so-doc">症状匹配度' + (80 + Math.floor(Math.random() * 15)) + '%</div></div>'
+      + '<span class="so-wait ' + waitClass + '">' + waitLabel + '</span></div>';
+  });
+  container.innerHTML = html;
+
+  triageState.smartSelectedDept = recs[0].dept;
+  triageState.smartSelectedDoctor = recs[0].doctor.name;
+  document.getElementById('smartNextBtn').disabled = false;
+
+  container.querySelectorAll('.smart-option').forEach(function(el) {
+    el.addEventListener('click', function() {
+      container.querySelectorAll('.smart-option').forEach(function(o) { o.classList.remove('selected'); });
+      el.classList.add('selected');
+      triageState.smartSelectedDept = el.getAttribute('data-dept');
+      triageState.smartSelectedDoctor = el.getAttribute('data-doc');
+    });
+  });
+}
+
+// ==================== CONFIRM QUEUE ====================
+function confirmQueue() {
+  if (!triageState.patientLocked || !triageState.patientData) {
+    showToast('请先录入患者身份信息', 'warning'); return;
+  }
+
+  var dept = triageState.selectedDept || triageState.smartSelectedDept;
+  var doctor = triageState.selectedDoctor || triageState.smartSelectedDoctor;
+  if (!dept) { showToast('请选择科室', 'warning'); return; }
+
+  var btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '排队中...';
+
+  setTimeout(function() {
+    var now = new Date();
+    var time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    var queueNum = 'A' + String(queueRecords.length + 1).padStart(2, '0');
+
+    queueRecords.push({
+      archiveId: triageState.patientData.archiveId,
+      name: triageState.patientData.name,
+      gender: triageState.patientData.gender,
+      age: triageState.patientData.age,
+      time: time,
+      dept: dept,
+      doctor: doctor,
+      status: 'waiting'
+    });
+
+    var waiting = queueRecords.filter(function(r) { return r.status === 'waiting'; }).length;
+
+    showToast(triageState.patientData.name + ' 已分配至 ' + dept + '，可以接待下一位', 'success');
+
+    btn.disabled = false;
+    btn.innerHTML = '✓ 确认排队，接待下一位';
+
+    resetPatientForm();
+    updateSteps(1);
+  }, 1000);
+}
+
+
+function resetTriage() {
+  resetPatientForm();
+  updateSteps(1);
+  triageState.selectedDept = '';
+  triageState.selectedDoctor = '';
+  triageState.smartSelectedDept = null;
+  triageState.smartSelectedDoctor = null;
+  currentOpenDept = '';
+  document.querySelectorAll('.doctor-sublist').forEach(function(s) { s.classList.remove('show'); });
+  document.querySelectorAll('.dept-item').forEach(function(d) { d.classList.remove('selected'); });
+  document.querySelectorAll('.symptom-tag').forEach(function(t) { t.classList.remove('selected'); });
+  document.getElementById('smartOptions').innerHTML = '';
+  document.getElementById('recommendHint').style.display = 'block';
+}
+
+// ==================== DISPATCH HALL ====================
+function initDeptFilter() {
+  var sel = document.getElementById('filterDept');
+  var seen = {};
+  queueRecords.forEach(function(r) {
+    var key = r.dept;
+    if (!seen[key]) {
+      seen[key] = true;
+      var opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = key;
+      sel.appendChild(opt);
+    }
+  });
+}
+initDeptFilter();
+
+function refreshDispatchView() { applyFilters(); }
+
+function applyFilters() {
+  var statusFilter = document.getElementById('filterStatus').value;
+  var deptFilter = document.getElementById('filterDept').value;
+  var searchText = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  filteredRecords = queueRecords.filter(function(r) {
+    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+    if (deptFilter !== 'all' && r.dept !== deptFilter) return false;
+    if (searchText && !r.name.toLowerCase().includes(searchText) && !r.archiveId.toLowerCase().includes(searchText)) return false;
+    return true;
+  });
+
+  filteredRecords.sort(function(a, b) { return a.time < b.time ? 1 : -1; });
+  currentPage = 1;
+  renderRecords();
+}
+
+document.getElementById('filterStatus').addEventListener('change', applyFilters);
+document.getElementById('filterDept').addEventListener('change', applyFilters);
+document.getElementById('searchBtn').addEventListener('click', applyFilters);
+document.getElementById('searchInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') applyFilters(); });
+
+function renderRecords() {
+  var total = filteredRecords.length;
+  var totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  var start = (currentPage - 1) * pageSize;
+  var pageData = filteredRecords.slice(start, start + pageSize);
+
+  var list = document.getElementById('recordList');
+  document.getElementById('dispatchCount').textContent = '共 ' + total + ' 条';
+
+  if (pageData.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:13px;">暂无匹配记录</div>';
+  } else {
+    var html = '';
+    pageData.forEach(function(r) {
+      var statusLabel = r.status === 'consulting' ? '就诊中' : (r.status === 'waiting' ? '等待中' : '已完成');
+      var actions = '';
+      if (r.status === 'waiting') {
+        actions = '<button onclick="showChangeDialog(\'' + r.archiveId + '\')">改号</button>';
+      }
+      if (r.changed) {
+        actions += '<button onclick="printSlip(\'' + r.archiveId + '\')" style="background:var(--primary);color:#fff;border-color:var(--primary);">打印</button>';
+      }
+      html += '<div class="record-item">'
+        + '<div class="ri-row1">'
+        + '<span class="ri-id">' + r.archiveId + '</span>'
+        + '<span class="ri-name">' + r.name + '</span>'
+        + '<span class="ri-status ' + r.status + '">' + statusLabel + '</span>'
+        + '</div>'
+        + '<div class="ri-row2">'
+        + '<span>' + r.gender + ' · ' + r.age + '岁</span>'
+        + '<span>' + r.dept + ' · ' + r.doctor + '</span>'
+        + '<span>' + r.time + '</span>'
+        + '</div>'
+        + (actions ? '<div class="ri-row3"><div class="ri-action">' + actions + '</div></div>' : '')
+        + '</div>';
+    });
+    list.innerHTML = html;
+  }
+
+  document.getElementById('pageInfo').textContent = currentPage + ' / ' + totalPages;
+  document.getElementById('prevPage').disabled = currentPage <= 1;
+  document.getElementById('nextPage').disabled = currentPage >= totalPages;
+}
+
+document.getElementById('prevPage').addEventListener('click', function() {
+  if (currentPage > 1) { currentPage--; renderRecords(); }
+});
+document.getElementById('nextPage').addEventListener('click', function() {
+  var totalPages = Math.ceil(filteredRecords.length / pageSize);
+  if (currentPage < totalPages) { currentPage++; renderRecords(); }
+});
+
+// ==================== CHANGE DIALOG ====================
+var changeRecordId = null;
+var changeSelectedDept = '';
+var changeSelectedDoctor = '';
+
+function showChangeDialog(archiveId) {
+  var record = queueRecords.find(function(r) { return r.archiveId === archiveId; });
+  if (!record) return;
+
+  changeRecordId = archiveId;
+  changeSelectedDept = '';
+  changeSelectedDoctor = '';
+
+  document.getElementById('changeCurrentInfo').textContent = record.dept + ' · ' + record.doctor;
+
+  // Populate department select
+  var deptSelect = document.getElementById('changeDeptSelect');
+  deptSelect.innerHTML = '<option value="">请选择科室</option>';
+  var deptKeys = Object.keys(doctorsByDept);
+  deptKeys.forEach(function(dept) {
+    var opt = document.createElement('option');
+    opt.value = dept;
+    opt.textContent = dept;
+    deptSelect.appendChild(opt);
+  });
+  deptSelect.value = '';
+
+  document.getElementById('changeDoctorSection').style.display = 'none';
+  document.getElementById('changeDoctorSelect').innerHTML = '<option value="">请选择医生</option>';
+  document.getElementById('changeConfirmBtn').disabled = true;
+
+  document.getElementById('changeModal').classList.add('show');
+}
+
+document.getElementById('changeDeptSelect').addEventListener('change', function() {
+  var dept = this.value;
+  if (!dept) {
+    document.getElementById('changeDoctorSection').style.display = 'none';
+    document.getElementById('changeConfirmBtn').disabled = true;
+    return;
+  }
+  changeSelectedDept = dept;
+  renderChangeDoctors(dept);
+});
+
+document.getElementById('changeDoctorSelect').addEventListener('change', function() {
+  var doctor = this.value;
+  if (!doctor) {
+    document.getElementById('changeConfirmBtn').disabled = true;
+    return;
+  }
+  changeSelectedDoctor = doctor;
+  document.getElementById('changeConfirmBtn').disabled = false;
+});
+
+function renderChangeDoctors(dept) {
+  var doctors = doctorsByDept[dept] || [];
+  var select = document.getElementById('changeDoctorSelect');
+  select.innerHTML = '<option value="">请选择医生</option>';
+  doctors.forEach(function(d) {
+    var opt = document.createElement('option');
+    opt.value = d.name;
+    opt.textContent = d.name + ' ' + d.title;
+    select.appendChild(opt);
+  });
+  select.value = '';
+  document.getElementById('changeDoctorSection').style.display = 'block';
+  document.getElementById('changeConfirmBtn').disabled = true;
+  changeSelectedDoctor = '';
+}
+
+function confirmChange() {
+  if (!changeRecordId || !changeSelectedDept || !changeSelectedDoctor) return;
+
+  var record = queueRecords.find(function(r) { return r.archiveId === changeRecordId; });
+  if (!record) return;
+
+  record.dept = changeSelectedDept;
+  record.doctor = changeSelectedDoctor;
+  record.changed = true;
+
+  closeChangeDialog();
+  renderRecords();
+  showToast('改号成功，已更新科室和医生', 'success');
+}
+
+function closeChangeDialog() {
+  document.getElementById('changeModal').classList.remove('show');
+  changeRecordId = null;
+  changeSelectedDept = '';
+  changeSelectedDoctor = '';
+}
+
+function printSlip(archiveId) {
+  showToast('打印已发送：' + archiveId, 'success');
+}
+
+// ==================== INIT ====================
+applyFilters();
+console.log('仁安中医 · 患者端 v2.0');
 </script>
 </body>
 </html>
