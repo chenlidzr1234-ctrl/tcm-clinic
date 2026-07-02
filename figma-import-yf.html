@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>仁安中医 · 药房端 · Figma画板</title>
+<style>
+/* ========================================
+   DESIGN SYSTEM - 药房端设计语言完整保留
+   ======================================== */
+:root {
+  --primary: #0f3b5e;
+  --primary-light: #1a567a;
+  --primary-lighter: #e8f0fe;
+  --primary-dark: #0a2a45;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --bg: #f7f6f3;
+  --bg-alt: #eeede9;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --border-light: #f1f0ec;
+  --shadow-sm: 0 1px 2px rgba(15,59,94,0.05);
+  --shadow: 0 2px 8px rgba(15,59,94,0.06);
+  --shadow-md: 0 4px 16px rgba(15,59,94,0.08);
+  --shadow-lg: 0 8px 30px rgba(15,59,94,0.10);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  --font-serif: 'Noto Serif SC', 'Noto Sans SC', serif;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; }
+
+/* ===== Board Body ===== */
+body.board {
+  font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #1a1a1a; color: var(--text); padding: 40px;
+}
+
+.board-title {
+  color: #fff; font-size: 32px; font-weight: 700; margin-bottom: 8px; text-align: center;
+}
+.board-subtitle { color: #999; font-size: 14px; margin-bottom: 40px; text-align: center; }
+.board-grid {
+  display: flex; flex-wrap: wrap; gap: 60px 40px; justify-content: center;
+}
+
+.artboard-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.artboard-label {
+  font-size: 13px; color: #fff; font-weight: 600; text-align: center;
+  background: rgba(255,255,255,0.08); padding: 6px 16px; border-radius: 20px;
+}
+
+/* ===== Desktop Frame ===== */
+.desktop-frame {
+  width: 1280px; height: 900px;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(15,59,94,0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 0 0 2px #333, 0 20px 60px rgba(0,0,0,0.5);
+  position: relative; flex-shrink: 0;
+  display: flex; justify-content: center;
+}
+
+/* ===== Scrollbar ===== */
+.desktop-frame ::-webkit-scrollbar { width: 5px; }
+.desktop-frame ::-webkit-scrollbar-track { background: transparent; }
+.desktop-frame ::-webkit-scrollbar-thumb { background: #d4d0c9; border-radius: 4px; }
+
+/* ===== App Container ===== */
+.app {
+  width: 1200px; flex-shrink: 0;
+  background: transparent;
+  position: relative;
+  display: flex; flex-direction: column;
+  min-height: 100%;
+}
+
+/* ===== Top Ornament ===== */
+.top-ornament {
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary), var(--primary-light));
+  position: relative; overflow: hidden;
+}
+.top-ornament::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  animation: shimmer 3s infinite;
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ===== Top Bar ===== */
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 24px; height: 48px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #fff; font-size: 13px; flex-shrink: 0;
+}
+.top-bar-brand {
+  font-family: var(--font-serif); font-weight: 700; font-size: 15px; letter-spacing: 1px;
+}
+.top-bar-right { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.top-bar-right .tb-net { display: inline-flex; align-items: center; gap: 4px; opacity: 0.8; }
+.top-bar-right .tb-net .tb-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #4ade80; display: inline-block;
+}
+.top-bar-right .tb-pharmacist { opacity: 0.9; }
+
+/* ===== Page ===== */
+.page { display: none; padding: 0; }
+.page.active { display: block; }
+.page-content-inner { padding: 20px 24px 40px; }
+
+/* ===== Page Header ===== */
+.page-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  position: relative; overflow: hidden;
+}
+.page-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.25; pointer-events: none;
+}
+.page-header-title {
+  font-family: var(--font-serif); font-size: 18px; font-weight: 700;
+  color: #fff; position: relative; letter-spacing: 1.5px;
+}
+.page-header-back {
+  font-size: 26px; cursor: pointer; padding: 2px 6px 2px 2px;
+  color: rgba(255,255,255,0.85); position: relative;
+  transition: all var(--transition); line-height: 1; user-select: none; font-weight: 300;
+}
+.page-header-badges { margin-left: auto; display: flex; align-items: center; gap: 10px; position: relative; }
+.page-header-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.12); padding: 5px 14px 5px 10px;
+  border-radius: 20px; font-size: 12px; color: #fff;
+  position: relative; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); white-space: nowrap;
+}
+
+/* ===== Card ===== */
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  margin-bottom: 14px; box-shadow: var(--shadow);
+  border: 1px solid var(--border); border-left: 3px solid var(--primary);
+  transition: box-shadow var(--transition);
+}
+.card-header {
+  font-family: var(--font-serif); font-size: 15px; font-weight: 700;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--primary);
+}
+.card-header .icon {
+  width: 28px; height: 28px; border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; background: var(--primary-lighter); color: var(--primary); flex-shrink: 0;
+}
+
+/* ===== Fields ===== */
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: block; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); margin-bottom: 5px; letter-spacing: 0.3px;
+}
+.field input, .field select, .field textarea {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; outline: none; transition: all var(--transition);
+  background: #fafaf8; font-family: inherit; color: var(--text);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--primary); background: #fff;
+  box-shadow: 0 0 0 3px rgba(15,59,94,0.08);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 28px; border: none; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: all var(--transition); font-family: inherit;
+  letter-spacing: 0.3px; user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff; box-shadow: 0 4px 14px rgba(15,59,94,0.25);
+}
+.btn-success {
+  background: linear-gradient(135deg, var(--success), #047857);
+  color: #fff; box-shadow: 0 4px 14px rgba(5,150,105,0.25);
+}
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger), #b91c1c);
+  color: #fff; box-shadow: 0 4px 14px rgba(220,38,38,0.25);
+}
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: var(--radius-xs); }
+.btn-block { width: 100%; }
+
+/* ===== Stat Cards ===== */
+.stat-row { display: flex; gap: 12px; margin-bottom: 18px; }
+.stat-card {
+  flex: 1; text-align: center; padding: 16px 8px;
+  background: var(--card); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); transition: all var(--transition);
+}
+.stat-card .num { font-family: var(--font-serif); font-size: 28px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+.stat-card .lbl { font-size: 11px; color: var(--text-secondary); margin-top: 3px; letter-spacing: 0.3px; }
+.stat-card.green .num { color: var(--success); }
+.stat-card.red .num { color: var(--danger); }
+
+/* ===== Workflow Hint ===== */
+.workflow-hint {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; margin-bottom: 14px;
+  background: var(--primary-lighter); border: 1px solid rgba(15,59,94,0.10);
+  border-left: 3px solid var(--primary); border-radius: var(--radius-sm); font-size: 13px;
+}
+.wf-status { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--primary); }
+.wf-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: inline-block; flex-shrink: 0; }
+.wf-tip { color: var(--text-secondary); font-size: 12px; }
+.wf-tip strong { color: var(--primary); font-weight: 600; }
+
+/* ===== Tags ===== */
+.tag {
+  display: inline-block; font-size: 11px; padding: 3px 12px;
+  border-radius: 12px; font-weight: 500; white-space: nowrap;
+}
+.tag.blue { background: var(--primary-lighter); color: var(--primary); }
+.tag.green { background: var(--success-light); color: #065f46; }
+.tag.red { background: var(--danger-light); color: var(--danger); }
+.tag.purple { background: #f0ecf9; color: #6f42c1; }
+.tag.amber { background: var(--warning-light); color: #92400e; }
+
+/* ===== Search ===== */
+.search { position: relative; margin-bottom: 16px; }
+.search input {
+  width: 100%; padding: 11px 14px 11px 40px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; outline: none; transition: all var(--transition);
+  background: #fafaf8; font-family: inherit; color: var(--text);
+}
+.search input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+.search input::placeholder { color: var(--text-muted); }
+.search .s-icon {
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 15px; pointer-events: none;
+}
+
+/* ===== App Layout: Left Nav + Content ===== */
+.app-body { display:flex; flex:1; overflow:hidden; min-height:0; }
+.app-nav {
+  width:64px; flex-shrink:0; background:#fff;
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center;
+  padding-top:10px; overflow:hidden; z-index:5;
+}
+.nav-item {
+  width:48px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; border-radius:10px; cursor:pointer;
+  margin-bottom:2px; transition:all var(--transition);
+  color:var(--text-muted); position:relative; padding:10px 0; gap:3px;
+}
+.nav-item.active { background:var(--primary-lighter); color:var(--primary); }
+.nav-item.active::before {
+  content:''; position:absolute; left:-4px; top:50%; transform:translateY(-50%);
+  width:3px; height:20px; background:var(--primary); border-radius:0 3px 3px 0;
+}
+.nav-item .ni-icon { font-size:18px; line-height:1; }
+.nav-item .ni-label { font-size:10px; line-height:1; white-space:nowrap; font-weight:500; letter-spacing:0.3px; }
+
+.app-content { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; background:var(--bg); }
+.app-content .page { display:none; flex:1; overflow-y:auto; }
+.app-content .page.active { display:block; }
+.app-content .page-content-inner { padding:20px 24px 40px; }
+
+/* ===== Modal ===== */
+.modal-overlay {
+  display: flex;
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15,59,94,0.35);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+}
+.modal-box {
+  background: var(--card); border-radius: 16px; padding: 0;
+  width: 92%; max-width: 440px;
+  box-shadow: 0 20px 60px rgba(15,59,94,0.15);
+  border: 1px solid var(--border); overflow: hidden;
+}
+.modal-box .modal-header {
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-box .modal-header h3 { font-family: var(--font-serif); font-size: 16px; font-weight: 700; }
+.modal-box .modal-body {
+  font-size: 13px; color: var(--text-secondary); margin-bottom: 0;
+  line-height: 1.6; padding: 20px 24px;
+}
+.modal-box .modal-highlight {
+  background: var(--primary-lighter); border: 1px solid rgba(15,59,94,0.08);
+  border-radius: var(--radius-sm); padding: 16px; font-size: 13px;
+  margin: 0 24px 18px;
+}
+.modal-box .modal-highlight .patient-name { font-weight: 600; color: var(--text); font-size: 14px; }
+.modal-box .modal-highlight .rx-ref { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+.modal-actions { display: flex; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--border); }
+.modal-actions .btn { flex: 1; }
+
+/* ===== Toast ===== */
+.toast {
+  position: absolute;
+  top: 60px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff;
+  padding: 10px 24px; border-radius: var(--radius-sm);
+  font-size: 14px; z-index: 1000; opacity: 1;
+  pointer-events: none; max-width: 90%;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  white-space: nowrap;
+}
+.toast.success { background: var(--success); }
+.toast.warning { background: var(--warning); }
+.toast.error { background: var(--danger); }
+
+/* ===== Toggle Switch ===== */
+.toggle { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; margin: 0; }
+.toggle .slider {
+  position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+  background: #d0ccc6; border-radius: 13px; transition: 0.3s;
+}
+.toggle .slider::before {
+  content: ''; position: absolute; height: 20px; width: 20px;
+  left: 3px; bottom: 3px; background: #fff; border-radius: 50%;
+  transition: 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.toggle input:checked + .slider { background: var(--primary); }
+.toggle input:checked + .slider::before { transform: translateX(20px); }
+
+/* ===== Skeleton ===== */
+.skeleton {
+  background: linear-gradient(90deg, #eeede9 25%, #e6e4df 50%, #eeede9 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-line { height: 14px; margin-bottom: 10px; width: 100%; }
+.skeleton-line.w80 { width: 80%; }
+.skeleton-line.w60 { width: 60%; }
+.skeleton-line.w40 { width: 40%; }
+.skeleton-card { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 10px; background: var(--card); }
+.skeleton-card .skeleton { margin-bottom: 8px; }
+.skeleton-title { height: 18px; width: 45%; margin-bottom: 14px; }
+
+/* ===== Empty State ===== */
+.empty-state { text-align: center; padding: 60px 20px; }
+.empty-state .empty-icon { font-size: 56px; margin-bottom: 14px; opacity: 0.6; display: block; }
+.empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; color: var(--text-secondary); max-width: 280px; margin: 0 auto 18px; line-height: 1.6; }
+
+/* ===== Login ===== */
+.login-logo {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--primary-lighter); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 36px; margin: 0 auto 12px;
+}
+.login-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--primary-dark); letter-spacing: 2px; }
+.login-subtitle { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+.login-footer { text-align: center; margin-top: 16px; font-size: 12px; color: var(--text-secondary); }
+
+/* ===== DISPENSE TWO-COLUMN LAYOUT ===== */
+.dispense-layout { display: flex; gap: 16px; min-height: 520px; }
+.queue-panel { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; }
+.queue-panel-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; background: var(--card);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border: 1px solid var(--border); border-bottom: none;
+}
+.queue-panel-header h3 {
+  font-family: var(--font-serif); font-size: 14px; font-weight: 700;
+  color: var(--primary-dark); display: flex; align-items: center; gap: 6px;
+}
+.queue-panel-body {
+  flex: 1; overflow-y: auto; background: var(--card);
+  border: 1px solid var(--border); border-top: none;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm); max-height: 420px;
+}
+.queue-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; cursor: pointer;
+  transition: all var(--transition); border-bottom: 1px solid var(--border-light); position: relative;
+}
+.queue-item:last-child { border-bottom: none; }
+.queue-item.selected { background: var(--primary-lighter); border-left: 3px solid var(--primary); padding-left: 13px; }
+.queue-item .q-num { font-family: var(--font-serif); font-size: 12px; font-weight: 700; color: var(--text-muted); width: 32px; flex-shrink: 0; }
+.queue-item .q-name { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; min-width: 0; }
+.queue-item .q-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.queue-item .q-tag.pending { background: var(--primary-lighter); color: var(--primary); }
+.queue-item .q-tag.done { background: var(--success-light); color: #065f46; }
+.queue-panel-footer { padding: 10px 16px; background: var(--primary-lighter); border-radius: var(--radius-sm); margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--primary); text-align: center; }
+
+/* Detail Panel */
+.detail-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.detail-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--card); border-radius: var(--radius);
+  border: 1px dashed var(--border); color: var(--text-muted);
+  font-size: 14px; padding: 40px; text-align: center; gap: 8px;
+}
+.detail-empty .de-icon { font-size: 40px; opacity: 0.4; }
+.detail-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 18px 20px; }
+.detail-card.detail-rx { border-left: 3px solid var(--primary); }
+.detail-card-header {
+  font-family: var(--font-serif); font-size: 15px; font-weight: 700;
+  color: var(--primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.detail-card-header .icon {
+  width: 28px; height: 28px; border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; background: var(--primary-lighter); color: var(--primary);
+}
+.detail-patient-info { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.detail-patient-info .patient-name { font-size: 16px; font-weight: 700; color: var(--text); }
+.detail-patient-info .patient-meta { font-size: 12px; color: var(--text-secondary); }
+
+/* Drug Row */
+.drug-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-light); gap: 12px; }
+.drug-row:last-child { border-bottom: none; }
+.drug-row .dr-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--primary-lighter); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.drug-row .dr-name { flex: 1; font-size: 14px; font-weight: 500; color: var(--text); min-width: 0; }
+.drug-row .dr-qty { font-size: 14px; font-weight: 600; color: #b45309; white-space: nowrap; }
+.drug-row .dr-stock { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.drug-row .dr-stock.ok { background: var(--success-light); color: #065f46; }
+.drug-row .dr-stock.warn { background: var(--danger-light); color: var(--danger); font-weight: 600; }
+
+/* Patient info grid */
+.patient-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 10px 0; padding: 10px 14px; background: #fafaf8; border-radius: var(--radius-xs); }
+.pi-item { display: flex; gap: 6px; font-size: 13px; align-items: center; }
+.pi-label { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.pi-value { font-weight: 600; color: var(--text); }
+
+/* Hint bar */
+.hint-bar { padding: 8px 16px; background: var(--warning-light); border-radius: var(--radius-sm); border: 1px solid rgba(217,119,6,0.12); font-size: 12px; color: #92400e; margin-top: 8px; }
+
+/* Operation Bar */
+.operation-bar { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 16px 20px; }
+.operation-bar .ob-title { font-family: var(--font-serif); font-size: 14px; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.operation-bar .ob-buttons { display: flex; flex-direction: column; gap: 10px; }
+.operation-bar .ob-btn {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px 16px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--card);
+  cursor: pointer; transition: all var(--transition);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  text-align: left; color: var(--text);
+}
+.operation-bar .ob-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.operation-bar .ob-btn .ob-step {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.operation-bar .ob-btn .ob-label { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.operation-bar .ob-btn .ob-desc { font-size: 11px; font-weight: 400; color: var(--text-secondary); }
+.ob-btn-dispense { border-color: var(--success) !important; background: linear-gradient(135deg, var(--success-light), #fff) !important; }
+.ob-btn-dispense .ob-step { background: var(--success) !important; }
+
+/* Status bar */
+.status-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--primary-lighter); border-radius: var(--radius-sm); border: 1px solid rgba(15,59,94,0.10); font-size: 13px; }
+.status-bar.done { background: var(--success-light); border-color: rgba(5,150,105,0.10); }
+.status-bar .sb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+.status-bar.done .sb-dot { background: var(--success); }
+.status-bar .sb-text { font-weight: 500; color: var(--text); }
+
+.detail-divider { height: 1px; background: var(--border); margin: 0; }
+
+/* ===== Inventory Center ===== */
+.inv-tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 2px solid var(--border); }
+.inv-tabs .inv-tab {
+  padding: 10px 24px; font-size: 14px; font-weight: 600;
+  cursor: pointer; border: none; background: transparent;
+  color: var(--text-secondary); font-family: inherit;
+  transition: all var(--transition); border-bottom: 2px solid transparent;
+  margin-bottom: -2px; user-select: none;
+}
+.inv-tabs .inv-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+.inv-summary {
+  display: flex; gap: 16px; padding: 14px 20px;
+  background: var(--card); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); margin-bottom: 16px;
+  font-size: 13px; flex-wrap: wrap;
+}
+.inv-summary .is-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.inv-summary .is-num { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--primary); }
+.inv-summary .is-num.red { color: var(--danger); }
+
+.inv-action-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+
+.inv-drug-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-light); gap: 12px; transition: background var(--transition); }
+.inv-drug-row:last-child { border-bottom: none; }
+.inv-drug-row.warning { background: var(--danger-light); margin: 0 -16px; padding-left: 16px; padding-right: 16px; border-radius: var(--radius-xs); }
+.inv-drug-row .idr-left { flex: 1; min-width: 0; }
+.inv-drug-row .idr-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.inv-drug-row .idr-spec { font-size: 12px; color: var(--text-muted); margin-left: 6px; font-weight: 400; }
+.inv-drug-row .idr-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.inv-drug-row .idr-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; flex-shrink: 0; }
+.inv-drug-row .idr-stock { font-size: 14px; font-weight: 700; font-family: var(--font-serif); min-width: 60px; text-align: right; }
+.inv-drug-row .idr-stock .slash { color: var(--text-muted); font-weight: 400; font-family: 'Noto Sans SC', sans-serif; }
+.inv-drug-row .idr-stock.ok { color: var(--success); }
+.inv-drug-row .idr-stock.warn { color: var(--danger); }
+
+.inv-pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--text-secondary); }
+.inv-pagination button { padding: 6px 16px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); cursor: pointer; font-family: inherit; font-size: 13px; color: var(--text); transition: all var(--transition); }
+.inv-pagination button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.inv-record-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.inv-record-table th { text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--text-secondary); font-weight: 600; font-size: 12px; white-space: nowrap; background: #fafaf8; }
+.inv-record-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); color: var(--text); white-space: nowrap; }
+
+/* Alert Settings Table */
+.alert-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.alert-table th { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--border); color: var(--text-secondary); font-weight: 600; font-size: 12px; background: #fafaf8; }
+.alert-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-light); color: var(--text); }
+.alert-table td input[type="number"] { width: 60px; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: var(--radius-xs); font-size: 13px; text-align: center; font-family: inherit; outline: none; }
+
+.modal-body .add-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.modal-body .add-row input { padding: 8px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-xs); font-size: 13px; font-family: inherit; outline: none; background: #fafaf8; color: var(--text); }
+.modal-body .add-row input[type="text"] { flex: 1; }
+.modal-body .add-row input[type="number"] { width: 60px; text-align: center; }
+
+.zone-preview { padding: 12px 16px; background: var(--primary-lighter); border-radius: var(--radius-sm); font-family: var(--font-serif); font-size: 14px; color: var(--primary-dark); margin-top: 10px; letter-spacing: 0.5px; word-break: break-all; line-height: 1.6; }
+
+/* Loading spinner */
+.loading-spinner {
+  display: inline-block; width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Record line */
+.record-line { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; border-bottom: 1px solid var(--border-light); }
+.record-line:last-child { border-bottom: none; }
+.record-line .lbl { color: var(--text-secondary); }
+.record-line .val { font-weight: 500; }
+</style>
+</head>
+<body class="board">
+
+<h1 class="board-title">仁安中医 · 药房端</h1>
+<p class="board-subtitle">共 23 个画板 · 按页面流程排列 · 用于 Figma html.to.design 导入</p>
+
+<div class="board-grid">
+
+<!-- ====== 1. 登录 - 默认 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">1. 登录 - 默认（表单已填）</div>
+  <div class="desktop-frame" style="height:800px;">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="page active" id="login1">
+        <div style="padding:48px 24px 32px;text-align:center;">
+          <div class="login-logo"></div>
+          <div class="login-title">药房管理</div>
+          <div class="login-subtitle">仁安中医诊所</div>
+        </div>
+        <div style="padding:0 24px;">
+          <div class="card" style="border-left:3px solid var(--primary);max-width:400px;margin:0 auto;">
+            <div class="field"><label>工号</label><input placeholder="请输入工号" value="P001"></div>
+            <div class="field"><label>密码</label><input type="password" value="······"></div>
+            <button class="btn btn-primary btn-block">登 录</button>
+          </div>
+          <div class="login-footer">李药师 · 1号窗口</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 2. 登录 - Toast 请输入工号 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">2. 登录 - Toast 请输入工号</div>
+  <div class="desktop-frame" style="height:800px;">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="page active">
+        <div style="padding:48px 24px 32px;text-align:center;">
+          <div class="login-logo"></div>
+          <div class="login-title">药房管理</div>
+          <div class="login-subtitle">仁安中医诊所</div>
+        </div>
+        <div style="padding:0 24px;">
+          <div class="card" style="border-left:3px solid var(--primary);max-width:400px;margin:0 auto;">
+            <div class="field"><label>工号</label><input placeholder="请输入工号" value=""></div>
+            <div class="field"><label>密码</label><input type="password" value=""></div>
+            <button class="btn btn-primary btn-block">登 录</button>
+          </div>
+          <div class="login-footer">李药师 · 1号窗口</div>
+        </div>
+      </div>
+      <div class="toast warning">请输入工号</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 3. 登录 - Toast 密码错误 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">3. 登录 - Toast 密码错误</div>
+  <div class="desktop-frame" style="height:800px;">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="page active">
+        <div style="padding:48px 24px 32px;text-align:center;">
+          <div class="login-logo"></div>
+          <div class="login-title">药房管理</div>
+          <div class="login-subtitle">仁安中医诊所</div>
+        </div>
+        <div style="padding:0 24px;">
+          <div class="card" style="border-left:3px solid var(--primary);max-width:400px;margin:0 auto;">
+            <div class="field"><label>工号</label><input placeholder="请输入工号" value="P001"></div>
+            <div class="field"><label>密码</label><input type="password" value="wrongpass"></div>
+            <button class="btn btn-primary btn-block">登 录</button>
+          </div>
+          <div class="login-footer">李药师 · 1号窗口</div>
+        </div>
+      </div>
+      <div class="toast error">密码错误，请重试</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 4. 登录 - 加载中 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">4. 登录 - 加载中</div>
+  <div class="desktop-frame" style="height:800px;">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="page active">
+        <div style="padding:48px 24px 32px;text-align:center;">
+          <div class="login-logo"></div>
+          <div class="login-title">药房管理</div>
+          <div class="login-subtitle">仁安中医诊所</div>
+        </div>
+        <div style="padding:0 24px;">
+          <div class="card" style="border-left:3px solid var(--primary);max-width:400px;margin:0 auto;">
+            <div class="field"><label>工号</label><input placeholder="请输入工号" value="P001"></div>
+            <div class="field"><label>密码</label><input type="password" value="······"></div>
+            <button class="btn btn-primary btn-block" disabled>
+              <span class="loading-spinner"></span> 验证中...
+            </button>
+          </div>
+          <div class="login-footer">李药师 · 1号窗口</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 5. 配发药 - 初始状态（未选择患者） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">5. 配发药 - 初始状态（未选择患者）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">3</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">15</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">1</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="workflow-hint">
+                <div class="wf-status"><span class="wf-dot"></span><span>选择患者开始发药</span></div>
+                <div class="wf-tip">扫码已自动完成出库扣减，此处点击 <strong>发药</strong> 确认闭环</div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3><span style="font-size:12px;color:var(--text-secondary);">窗口 1</span></div>
+                  <div class="queue-panel-body">
+                    <div class="queue-item"><span class="q-num">001</span><span class="q-name">李四</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">002</span><span class="q-name">王五</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">003</span><span class="q-name">赵六</span><span class="q-tag pending">待发药</span></div>
+                  </div>
+                  <div class="queue-panel-footer">【总计】3 人待发</div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-empty">
+                    <span class="de-icon">·</span>
+                    <span>请在左侧选择患者<br>查看发药单详情</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 6. 配发药 - 已选择患者（李四，板蓝根库存预警） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">6. 配发药 - 已选择患者 李四（板蓝根库存预警）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">3</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">15</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">1</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="workflow-hint">
+                <div class="wf-status"><span class="wf-dot"></span><span>待发药</span></div>
+                <div class="wf-tip">扫码已自动完成出库扣减，此处点击 <strong>发药</strong> 确认闭环</div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3><span style="font-size:12px;color:var(--text-secondary);">窗口 1</span></div>
+                  <div class="queue-panel-body">
+                    <div class="queue-item selected"><span class="q-num">001</span><span class="q-name">李四</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">002</span><span class="q-name">王五</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">003</span><span class="q-name">赵六</span><span class="q-tag pending">待发药</span></div>
+                  </div>
+                  <div class="queue-panel-footer">【总计】3 人待发</div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-card detail-rx">
+                    <div class="detail-card-header"><div class="icon">Rx</div>处方明细</div>
+                    <div class="detail-patient-info">
+                      <span class="patient-name">李四</span>
+                      <span class="tag blue">已缴费</span>
+                    </div>
+                    <div class="patient-info-grid">
+                      <div class="pi-item"><span class="pi-label">门诊号</span><span class="pi-value">20260629-002</span></div>
+                      <div class="pi-item"><span class="pi-label">科室</span><span class="pi-value">内科</span></div>
+                      <div class="pi-item"><span class="pi-label">诊断</span><span class="pi-value">风寒感冒</span></div>
+                      <div class="pi-item"><span class="pi-label">开方时间</span><span class="pi-value">10:25</span></div>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">处方 #R20240115-002 · 内科-王建国 医师</div>
+                    <div class="detail-divider"></div>
+                    <div>
+                      <div class="drug-row">
+                        <span class="dr-num">①</span><span class="dr-name">感冒灵颗粒</span><span class="dr-qty">x 2 盒</span><span class="dr-stock ok">库存 35 盒 · 充足</span>
+                      </div>
+                      <div class="drug-row">
+                        <span class="dr-num">②</span><span class="dr-name">板蓝根颗粒</span><span class="dr-qty">x 1 袋</span><span class="dr-stock warn">库存 5 袋 · 预警</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="operation-bar">
+                    <div class="ob-title">操作栏 · 极简模式</div>
+                    <div class="ob-buttons">
+                      <button class="ob-btn ob-btn-dispense">
+                        <span class="ob-step">F</span>
+                        <span class="ob-label">[ 确认发药 ]<span class="ob-desc">一键完成发药流程</span></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="status-bar">
+                    <span class="sb-dot"></span><span class="sb-text">待发药</span>
+                  </div>
+                  <div class="hint-bar">【提示】 点击上方按钮一键完成发药流程</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 7. 配发药 - 已选择患者（王五，库存充足） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">7. 配发药 - 已选择患者 王五（库存充足）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">3</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">15</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">1</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="workflow-hint">
+                <div class="wf-status"><span class="wf-dot"></span><span>待发药</span></div>
+                <div class="wf-tip">扫码已自动完成出库扣减，此处点击 <strong>发药</strong> 确认闭环</div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3><span style="font-size:12px;color:var(--text-secondary);">窗口 1</span></div>
+                  <div class="queue-panel-body">
+                    <div class="queue-item"><span class="q-num">001</span><span class="q-name">李四</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item selected"><span class="q-num">002</span><span class="q-name">王五</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">003</span><span class="q-name">赵六</span><span class="q-tag pending">待发药</span></div>
+                  </div>
+                  <div class="queue-panel-footer">【总计】3 人待发</div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-card detail-rx">
+                    <div class="detail-card-header"><div class="icon">Rx</div>处方明细</div>
+                    <div class="detail-patient-info">
+                      <span class="patient-name">王五</span>
+                      <span class="tag blue">已缴费</span>
+                    </div>
+                    <div class="patient-info-grid">
+                      <div class="pi-item"><span class="pi-label">门诊号</span><span class="pi-value">20260629-003</span></div>
+                      <div class="pi-item"><span class="pi-label">科室</span><span class="pi-value">骨伤科</span></div>
+                      <div class="pi-item"><span class="pi-label">诊断</span><span class="pi-value">腰肌劳损</span></div>
+                      <div class="pi-item"><span class="pi-label">开方时间</span><span class="pi-value">10:40</span></div>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">处方 #R20240115-003 · 骨伤科-李淑芳 医师</div>
+                    <div class="detail-divider"></div>
+                    <div>
+                      <div class="drug-row">
+                        <span class="dr-num">①</span><span class="dr-name">六味地黄丸</span><span class="dr-qty">x 3 瓶</span><span class="dr-stock ok">库存 25 瓶 · 充足</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="operation-bar">
+                    <div class="ob-title">操作栏 · 极简模式</div>
+                    <div class="ob-buttons">
+                      <button class="ob-btn ob-btn-dispense">
+                        <span class="ob-step">F</span>
+                        <span class="ob-label">[ 确认发药 ]<span class="ob-desc">一键完成发药流程</span></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="status-bar">
+                    <span class="sb-dot"></span><span class="sb-text">待发药</span>
+                  </div>
+                  <div class="hint-bar">【提示】 点击上方按钮一键完成发药流程</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 8. 配发药 - 发药完成状态（status bar done + 可退款） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">8. 配发药 - 发药完成状态（已发药，可退款）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">2</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">16</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">1</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="workflow-hint">
+                <div class="wf-status"><span class="wf-dot" style="background:var(--success);"></span><span style="color:var(--success);">已发药</span></div>
+                <div class="wf-tip">扫码已自动完成出库扣减，此处点击 <strong>发药</strong> 确认闭环</div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3><span style="font-size:12px;color:var(--text-secondary);">窗口 1</span></div>
+                  <div class="queue-panel-body">
+                    <div class="queue-item selected"><span class="q-num">001</span><span class="q-name">李四</span><span class="q-tag done">已发药</span></div>
+                    <div class="queue-item"><span class="q-num">002</span><span class="q-name">王五</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">003</span><span class="q-name">赵六</span><span class="q-tag pending">待发药</span></div>
+                  </div>
+                  <div class="queue-panel-footer">【总计】2 人待发</div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-card detail-rx">
+                    <div class="detail-card-header"><div class="icon">Rx</div>处方明细</div>
+                    <div class="detail-patient-info">
+                      <span class="patient-name">李四</span>
+                      <span class="tag green">已发药</span>
+                    </div>
+                    <div class="patient-info-grid">
+                      <div class="pi-item"><span class="pi-label">门诊号</span><span class="pi-value">20260629-002</span></div>
+                      <div class="pi-item"><span class="pi-label">科室</span><span class="pi-value">内科</span></div>
+                      <div class="pi-item"><span class="pi-label">诊断</span><span class="pi-value">风寒感冒</span></div>
+                      <div class="pi-item"><span class="pi-label">开方时间</span><span class="pi-value">10:25</span></div>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">处方 #R20240115-002 · 内科-王建国 医师</div>
+                    <div class="detail-divider"></div>
+                    <div>
+                      <div class="drug-row">
+                        <span class="dr-num">①</span><span class="dr-name">感冒灵颗粒</span><span class="dr-qty">x 2 盒</span><span class="dr-stock ok">库存 35 盒 · 充足</span>
+                      </div>
+                      <div class="drug-row">
+                        <span class="dr-num">②</span><span class="dr-name">板蓝根颗粒</span><span class="dr-qty">x 1 袋</span><span class="dr-stock warn">库存 5 袋 · 预警</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="operation-bar">
+                    <div class="ob-title">操作栏 · 极简模式</div>
+                    <div class="ob-buttons">
+                      <button class="ob-btn ob-btn-dispense" disabled>
+                        <span class="ob-step">F</span>
+                        <span class="ob-label">[ 确认发药 ]<span class="ob-desc">一键完成发药流程</span></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="status-bar done">
+                    <span class="sb-dot"></span><span class="sb-text">已发药 (status: 1)</span>
+                  </div>
+                  <div class="hint-bar">【提示】 该处方已完成发药，<span style="color:var(--danger);text-decoration:underline;">可申请退款</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 9. 配发药 - 全部发药完成 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">9. 配发药 - 全部发药完成（空队列）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">0</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">18</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">0</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="workflow-hint">
+                <div class="wf-status"><span class="wf-dot"></span><span>选择患者开始发药</span></div>
+                <div class="wf-tip">扫码已自动完成出库扣减，此处点击 <strong>发药</strong> 确认闭环</div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3><span style="font-size:12px;color:var(--text-secondary);">窗口 1</span></div>
+                  <div class="queue-panel-body">
+                    <div class="empty-state" style="padding:40px 20px;">
+                      <span class="empty-icon">OK</span>
+                      <h3>队列已清空</h3>
+                      <p>暂无待发药处方</p>
+                    </div>
+                  </div>
+                  <div class="queue-panel-footer">【总计】0 人待发</div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-empty">
+                    <span class="de-icon">OK</span>
+                    <span>全部发药完成！<br>今日已无待发药处方</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 10. 配发药 - 骨架屏加载 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">10. 配发药 - 骨架屏加载</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div style="display:flex;gap:16px;">
+                <div style="width:280px;">
+                  <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div></div>
+                  <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div></div>
+                  <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w40"></div></div>
+                </div>
+                <div style="flex:1;">
+                  <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div><div class="skeleton skeleton-line w40"></div></div>
+                  <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 11. 配发药 - Toast 发药成功 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">11. 配发药 - Toast 发药成功</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">2</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">16</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">1</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="workflow-hint">
+                <div class="wf-status"><span class="wf-dot"></span><span>待发药</span></div>
+                <div class="wf-tip">扫码已自动完成出库扣减，此处点击 <strong>发药</strong> 确认闭环</div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3><span style="font-size:12px;color:var(--text-secondary);">窗口 1</span></div>
+                  <div class="queue-panel-body">
+                    <div class="queue-item selected"><span class="q-num">001</span><span class="q-name">王五</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">002</span><span class="q-name">赵六</span><span class="q-tag pending">待发药</span></div>
+                  </div>
+                  <div class="queue-panel-footer">【总计】2 人待发</div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-card detail-rx">
+                    <div class="detail-card-header"><div class="icon">Rx</div>处方明细</div>
+                    <div class="detail-patient-info">
+                      <span class="patient-name">王五</span>
+                      <span class="tag blue">已缴费</span>
+                    </div>
+                    <div class="patient-info-grid">
+                      <div class="pi-item"><span class="pi-label">门诊号</span><span class="pi-value">20260629-003</span></div>
+                      <div class="pi-item"><span class="pi-label">科室</span><span class="pi-value">骨伤科</span></div>
+                      <div class="pi-item"><span class="pi-label">诊断</span><span class="pi-value">腰肌劳损</span></div>
+                      <div class="pi-item"><span class="pi-label">开方时间</span><span class="pi-value">10:40</span></div>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">处方 #R20240115-003 · 骨伤科-李淑芳 医师</div>
+                    <div class="detail-divider"></div>
+                    <div>
+                      <div class="drug-row"><span class="dr-num">①</span><span class="dr-name">六味地黄丸</span><span class="dr-qty">x 3 瓶</span><span class="dr-stock ok">库存 25 瓶 · 充足</span></div>
+                    </div>
+                  </div>
+                  <div class="operation-bar">
+                    <div class="ob-title">操作栏 · 极简模式</div>
+                    <div class="ob-buttons">
+                      <button class="ob-btn ob-btn-dispense"><span class="ob-step">F</span><span class="ob-label">[ 确认发药 ]<span class="ob-desc">一键完成发药流程</span></span></button>
+                    </div>
+                  </div>
+                  <div class="status-bar"><span class="sb-dot"></span><span class="sb-text">待发药</span></div>
+                  <div class="hint-bar">【提示】 点击上方按钮一键完成发药流程</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast success">发药成功！</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 12. 配发药 - Toast 请先选择患者 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">12. 配发药 - Toast 请先选择患者</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">3</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">15</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">1</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="workflow-hint">
+                <div class="wf-status"><span class="wf-dot"></span><span>选择患者开始发药</span></div>
+                <div class="wf-tip">扫码已自动完成出库扣减，此处点击 <strong>发药</strong> 确认闭环</div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3><span style="font-size:12px;color:var(--text-secondary);">窗口 1</span></div>
+                  <div class="queue-panel-body">
+                    <div class="queue-item"><span class="q-num">001</span><span class="q-name">李四</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">002</span><span class="q-name">王五</span><span class="q-tag pending">待发药</span></div>
+                    <div class="queue-item"><span class="q-num">003</span><span class="q-name">赵六</span><span class="q-tag pending">待发药</span></div>
+                  </div>
+                  <div class="queue-panel-footer">【总计】3 人待发</div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-empty">
+                    <span class="de-icon">·</span>
+                    <span>请在左侧选择患者<br>查看发药单详情</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast warning">请先在左侧选择患者</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ====== 13. 库存中心 - 库存看板 tab ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">13. 库存中心 - 库存看板（默认）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges">
+                <div class="page-header-badge">管理员: 王药师</div>
+              </div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="inv-summary">
+                <div class="is-item">库存概览:</div>
+                <div class="is-item">总 <span class="is-num">276</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">低库存 <span class="is-num red">2</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">今日入库 <span class="is-num">3</span> 笔</div>
+              </div>
+              <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;">
+                <div class="search" style="flex:1;margin-bottom:0;">
+                  <span class="s-icon"></span>
+                  <input placeholder="药品名称">
+                </div>
+                <select style="width:130px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="all">货架位置: 全部</option>
+                </select>
+                <button class="btn btn-primary btn-sm" style="height:40px;flex-shrink:0;">搜索</button>
+              </div>
+              <div class="inv-action-bar">
+                <button class="btn btn-primary btn-sm">入库</button>
+                <button class="btn btn-outline btn-sm">预警设置</button>
+                <button class="btn btn-outline btn-sm">药物分区</button>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: B-1</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">12 <span class="slash">/ 预警: 20</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">维生素C片</span><span class="idr-spec">(0.1gx100片)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: C-3</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">8 <span class="slash">/ 预警: 15</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">维生素B6</span><span class="idr-spec">(100片/瓶)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: C-4</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">3 <span class="slash">/ 预警: 20</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">银黄含片</span><span class="idr-spec">(24片/盒)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: A-1</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">18 <span class="slash">/ 预警: 20</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">安神补脑液</span><span class="idr-spec">(10mlx10支)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: C-1</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">18 <span class="slash">/ 预警: 20</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">益母草颗粒</span><span class="idr-spec">(15gx10袋)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: C-2</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">15 <span class="slash">/ 预警: 20</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">感冒灵颗粒</span><span class="idr-spec">(10gx20袋)</span>
+                      </div>
+                      <div class="idr-meta">货架: A-2</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock ok">35 <span class="slash">/ 预警: 20</span></span>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">艾条</span><span class="idr-spec">(10支/盒)</span>
+                      </div>
+                      <div class="idr-meta">货架: D-1</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock ok">30 <span class="slash">/ 预警: 10</span></span>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">银翘解毒片</span><span class="idr-spec">(24片/盒)</span>
+                      </div>
+                      <div class="idr-meta">货架: A-3</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock ok">50 <span class="slash">/ 预警: 20</span></span>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">六味地黄丸</span><span class="idr-spec">(360粒/瓶)</span>
+                      </div>
+                      <div class="idr-meta">货架: B-2</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock ok">25 <span class="slash">/ 预警: 20</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="inv-pagination">
+                  <button disabled>|<</button>
+                  <button disabled>&lt; 上一页</button>
+                  <span>第 1 / 2 页 &nbsp;共 12 种药品</span>
+                  <button>下一页 &gt;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 14. 库存中心 - 库存流水 tab ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">14. 库存中心 - 库存流水</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges">
+                <div class="page-header-badge">管理员: 王药师</div>
+              </div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab">库存看板</button>
+                <button class="inv-tab active">库存流水</button>
+              </div>
+              <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
+                <div class="search" style="flex:1;min-width:120px;margin-bottom:0;">
+                  <span class="s-icon"></span>
+                  <input placeholder="药品名">
+                </div>
+                <select style="width:120px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="all">类型: 全部</option>
+                </select>
+                <input type="date" value="2026-05-31" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);width:140px;">
+                <span style="font-size:13px;color:var(--text-muted);">~</span>
+                <input type="date" value="2026-06-30" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);width:140px;">
+                <button class="btn btn-primary btn-sm" style="height:40px;flex-shrink:0;">搜索</button>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);overflow-x:auto;">
+                <table class="inv-record-table">
+                  <thead>
+                    <tr>
+                      <th style="width:110px;">时间</th>
+                      <th style="min-width:160px;">药品(规格)</th>
+                      <th style="width:80px;">数量</th>
+                      <th style="width:70px;">操作人</th>
+                      <th style="width:60px;">类型</th>
+                      <th style="min-width:80px;">关联</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>06-29 10:30</td>
+                      <td>感冒灵颗粒(10gx20袋)</td>
+                      <td style="color:var(--success);font-weight:600;">+50盒</td>
+                      <td>李药师</td>
+                      <td><span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;background:var(--success-light);color:var(--success);">入库</span></td>
+                      <td style="font-size:12px;color:var(--text-muted);">RK20240629001</td>
+                    </tr>
+                    <tr>
+                      <td>06-29 09:15</td>
+                      <td>板蓝根颗粒(5gx10袋)</td>
+                      <td style="color:var(--danger);font-weight:600;">-2袋</td>
+                      <td>张药师</td>
+                      <td><span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;background:var(--danger-light);color:var(--danger);">出库</span></td>
+                      <td style="font-size:12px;color:var(--text-muted);">患者:李四</td>
+                    </tr>
+                    <tr>
+                      <td>06-28 15:20</td>
+                      <td>板蓝根颗粒(5gx10袋)</td>
+                      <td style="color:var(--success);font-weight:600;">+100袋</td>
+                      <td>张药师</td>
+                      <td><span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;background:var(--success-light);color:var(--success);">入库</span></td>
+                      <td style="font-size:12px;color:var(--text-muted);">RK20240628003</td>
+                    </tr>
+                    <tr>
+                      <td>06-28 11:00</td>
+                      <td>维生素C片(0.1gx100片)</td>
+                      <td style="color:var(--danger);font-weight:600;">-1瓶</td>
+                      <td>王药师</td>
+                      <td><span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;background:var(--danger-light);color:var(--danger);">出库</span></td>
+                      <td style="font-size:12px;color:var(--text-muted);">患者:张三</td>
+                    </tr>
+                    <tr>
+                      <td>06-27 16:40</td>
+                      <td>艾条(10支/盒)</td>
+                      <td style="color:var(--success);font-weight:600;">+30盒</td>
+                      <td>李药师</td>
+                      <td><span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;background:var(--success-light);color:var(--success);">入库</span></td>
+                      <td style="font-size:12px;color:var(--text-muted);">RK20240627005</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;">
+                  <span style="font-size:13px;color:var(--text-secondary);">共 14 条记录</span>
+                  <div class="inv-pagination" style="margin-top:0;">
+                    <button disabled>&lt; 上一页</button>
+                    <button>下一页 &gt;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 15. 库存中心 - 库存看板 筛选 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">15. 库存中心 - 库存看板 搜索"颗粒"</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges">
+                <div class="page-header-badge">管理员: 王药师</div>
+              </div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="inv-summary">
+                <div class="is-item">库存概览:</div>
+                <div class="is-item">总 <span class="is-num">276</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">低库存 <span class="is-num red">2</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">今日入库 <span class="is-num">3</span> 笔</div>
+              </div>
+              <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;">
+                <div class="search" style="flex:1;margin-bottom:0;">
+                  <span class="s-icon"></span>
+                  <input placeholder="药品名称" value="颗粒">
+                </div>
+                <select style="width:130px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="all">货架位置: 全部</option>
+                </select>
+                <button class="btn btn-primary btn-sm" style="height:40px;flex-shrink:0;">搜索</button>
+              </div>
+              <div class="inv-action-bar">
+                <button class="btn btn-primary btn-sm">入库</button>
+                <button class="btn btn-outline btn-sm">预警设置</button>
+                <button class="btn btn-outline btn-sm">药物分区</button>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: B-1</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">12 <span class="slash">/ 预警: 20</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row warning">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">益母草颗粒</span><span class="idr-spec">(15gx10袋)</span><span class="tag red">预警</span>
+                      </div>
+                      <div class="idr-meta">货架: C-2</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock warn">15 <span class="slash">/ 预警: 20</span></span>
+                      <button class="btn btn-danger btn-sm">快速补货</button>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">感冒灵颗粒</span><span class="idr-spec">(10gx20袋)</span>
+                      </div>
+                      <div class="idr-meta">货架: A-2</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock ok">35 <span class="slash">/ 预警: 20</span></span>
+                    </div>
+                  </div>
+                  <div class="inv-drug-row">
+                    <div class="idr-left">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="idr-name">天麻钩藤颗粒</span><span class="idr-spec">(5gx10袋)</span>
+                      </div>
+                      <div class="idr-meta">货架: B-3</div>
+                    </div>
+                    <div class="idr-right">
+                      <span class="idr-stock ok">22 <span class="slash">/ 预警: 20</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="inv-pagination">
+                  <span>共 4 种药品</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 16. 库存中心 - 库存看板 空搜索结果 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">16. 库存中心 - 库存看板 空搜索结果</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges">
+                <div class="page-header-badge">管理员: 王药师</div>
+              </div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="inv-summary">
+                <div class="is-item">库存概览:</div>
+                <div class="is-item">总 <span class="is-num">276</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">低库存 <span class="is-num red">2</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">今日入库 <span class="is-num">3</span> 笔</div>
+              </div>
+              <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;">
+                <div class="search" style="flex:1;margin-bottom:0;">
+                  <span class="s-icon"></span>
+                  <input placeholder="药品名称" value="阿莫西林">
+                </div>
+                <select style="width:130px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="all">货架位置: 全部</option>
+                </select>
+                <button class="btn btn-primary btn-sm" style="height:40px;flex-shrink:0;">搜索</button>
+              </div>
+              <div class="inv-action-bar">
+                <button class="btn btn-primary btn-sm">入库</button>
+                <button class="btn btn-outline btn-sm">预警设置</button>
+                <button class="btn btn-outline btn-sm">药物分区</button>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div class="empty-state">
+                  <h3>未找到匹配药品</h3>
+                  <p>请调整筛选条件</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 17. 入库弹窗 - 默认空（叠加库存看板） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">17. 入库弹窗 - 默认空状态（叠加库存看板）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges"><div class="page-header-badge">管理员: 王药师</div></div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="inv-summary">
+                <div class="is-item">库存概览:</div>
+                <div class="is-item">总 <span class="is-num">276</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">低库存 <span class="is-num red">2</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">今日入库 <span class="is-num">3</span> 笔</div>
+              </div>
+              <div class="inv-action-bar">
+                <button class="btn btn-primary btn-sm">入库</button>
+                <button class="btn btn-outline btn-sm">预警设置</button>
+                <button class="btn btn-outline btn-sm">药物分区</button>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span><span class="tag red">预警</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+                  <span style="font-size:12px;color:var(--text-secondary);">货架: B-1</span>
+                  <span class="idr-stock warn" style="font-size:14px;font-weight:700;">12 <span class="slash">/ 预警: 20</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal-box">
+          <div class="modal-header"><h3>入库操作</h3></div>
+          <div class="modal-body">
+            <div class="field">
+              <label>存放位置</label>
+              <div style="display:flex;gap:8px;">
+                <select style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="">请选择货架</option>
+                </select>
+                <select style="width:100px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="">请选择层</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>药品名称</label>
+              <input type="text" placeholder="输入药品名搜索..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">自动带出规格信息</div>
+            </div>
+            <div class="field">
+              <label>入库数量</label>
+              <div style="display:flex;gap:8px;">
+                <input type="number" value="50" min="1" style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                <select style="width:100px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);"></select>
+              </div>
+            </div>
+            <div class="modal-highlight" style="margin:0;">
+              <div>当前库存: <strong>--</strong> &nbsp;&nbsp; 入库后: <strong style="color:var(--success);">--</strong></div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-outline">取消</button>
+            <button class="btn btn-success">确认入库</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 18. 入库弹窗 - 已填写（叠加库存看板） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">18. 入库弹窗 - 已选药品（叠加库存看板）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges"><div class="page-header-badge">管理员: 王药师</div></div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="inv-summary">
+                <div class="is-item">库存概览:</div>
+                <div class="is-item">总 <span class="is-num">276</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">低库存 <span class="is-num red">2</span> 种</div>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span><span class="tag red">预警</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal-box">
+          <div class="modal-header"><h3>入库操作</h3></div>
+          <div class="modal-body">
+            <div class="field">
+              <label>存放位置</label>
+              <div style="display:flex;gap:8px;">
+                <select style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="">请选择货架</option>
+                  <option value="B" selected>货架 B</option>
+                </select>
+                <select style="width:100px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                  <option value="">请选择层</option>
+                  <option value="1" selected>第 1 层</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>药品名称</label>
+              <input type="text" value="板蓝根颗粒" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">5gx10袋</div>
+            </div>
+            <div class="field">
+              <label>入库数量</label>
+              <div style="display:flex;gap:8px;">
+                <input type="number" value="50" min="1" style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);">
+                <select style="width:100px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;background:#fafaf8;color:var(--text);"><option value="袋">袋</option></select>
+              </div>
+            </div>
+            <div class="modal-highlight" style="margin:0;">
+              <div>当前库存: <strong>12 袋</strong> &nbsp;&nbsp; 入库后: <strong style="color:var(--success);">62 袋</strong></div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-outline">取消</button>
+            <button class="btn btn-success">确认入库</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 19. 预警设置弹窗（叠加库存看板） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">19. 预警设置弹窗（叠加库存看板）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span><span class="tag red">预警</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal-box" style="max-width:560px;">
+          <div class="modal-header"><h3>预警设置</h3></div>
+          <div class="modal-body">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+              <span style="font-weight:600;font-size:13px;white-space:nowrap;">全局调整</span>
+              <span style="font-size:13px;color:var(--text-secondary);">预警阈值:</span>
+              <input type="number" value="20" min="1" style="width:70px;padding:8px 10px;border:1.5px solid var(--border);border-radius:var(--radius-xs);font-size:13px;text-align:center;font-family:inherit;outline:none;">
+              <button class="btn btn-outline btn-sm">应用至全部</button>
+            </div>
+            <div style="height:1px;background:var(--border);margin-bottom:14px;"></div>
+            <div style="font-weight:600;font-size:13px;margin-bottom:8px;">单个调整</div>
+            <div style="max-height:300px;overflow-y:auto;">
+              <table class="alert-table">
+                <thead><tr><th>药品名称</th><th>当前库存</th><th>预警值</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>感冒灵颗粒</td><td>35</td><td><input type="number" value="20" min="1"></td><td><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);">移除</button></td></tr>
+                  <tr><td>板蓝根颗粒</td><td>12</td><td><input type="number" value="20" min="1"></td><td><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);">移除</button></td></tr>
+                  <tr><td>维生素C片</td><td>8</td><td><input type="number" value="15" min="1"></td><td><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);">移除</button></td></tr>
+                  <tr><td>维生素B6</td><td>3</td><td><input type="number" value="20" min="1"></td><td><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);">移除</button></td></tr>
+                  <tr><td>银翘解毒片</td><td>50</td><td><input type="number" value="20" min="1"></td><td><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);">移除</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="height:1px;background:var(--border);margin:14px 0 10px;"></div>
+            <div style="font-weight:600;font-size:13px;margin-bottom:6px;">添加新药品</div>
+            <div class="add-row">
+              <input type="text" placeholder="输入药品名或拼音...">
+              <span style="font-size:13px;color:var(--text-secondary);white-space:nowrap;">预警值:</span>
+              <input type="number" value="20" min="1">
+              <button class="btn btn-outline btn-sm">添加到列表</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">输入时自动匹配库存药品</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-outline">关闭</button>
+            <button class="btn btn-primary">保存调整</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 20. 药物分区设置弹窗（叠加库存看板） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">20. 药物分区设置弹窗（叠加库存看板）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal-box" style="max-width:440px;">
+          <div class="modal-header"><h3>药物分区设置</h3></div>
+          <div class="modal-body">
+            <div class="field">
+              <label>货架总数</label>
+              <input type="number" value="5" min="1" max="26">
+            </div>
+            <div class="field">
+              <label>每层货架数</label>
+              <input type="number" value="4" min="1" max="20">
+            </div>
+            <div class="zone-preview">当前分区预览: A1~A4, B1~B4, C1~C4, D1~D4, E1~E4</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-outline">关闭</button>
+            <button class="btn btn-primary">保存分区</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 21. 退款弹窗（叠加配发药已发药页面） ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">21. 退款弹窗（叠加配发药已发药页面）</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item active"><span class="ni-label">配发药</span></div>
+          <div class="nav-item"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-content-inner">
+              <div class="stat-row">
+                <div class="stat-card"><div class="num">2</div><div class="lbl">待发药</div></div>
+                <div class="stat-card green"><div class="num">16</div><div class="lbl">今日完成</div></div>
+                <div class="stat-card red"><div class="num">1</div><div class="lbl">库存预警</div></div>
+              </div>
+              <div class="dispense-layout">
+                <div class="queue-panel">
+                  <div class="queue-panel-header"><h3>待发药队列</h3></div>
+                  <div class="queue-panel-body">
+                    <div class="queue-item selected"><span class="q-num">001</span><span class="q-name">李四</span><span class="q-tag done">已发药</span></div>
+                    <div class="queue-item"><span class="q-num">002</span><span class="q-name">王五</span><span class="q-tag pending">待发药</span></div>
+                  </div>
+                </div>
+                <div class="detail-panel">
+                  <div class="detail-card detail-rx">
+                    <div class="detail-card-header"><div class="icon">Rx</div>处方明细</div>
+                    <div class="detail-patient-info">
+                      <span class="patient-name">李四</span>
+                      <span class="tag green">已发药</span>
+                    </div>
+                    <div class="patient-info-grid">
+                      <div class="pi-item"><span class="pi-label">门诊号</span><span class="pi-value">20260629-002</span></div>
+                      <div class="pi-item"><span class="pi-label">科室</span><span class="pi-value">内科</span></div>
+                      <div class="pi-item"><span class="pi-label">诊断</span><span class="pi-value">风寒感冒</span></div>
+                      <div class="pi-item"><span class="pi-label">开方时间</span><span class="pi-value">10:25</span></div>
+                    </div>
+                  </div>
+                  <div class="status-bar done">
+                    <span class="sb-dot"></span><span class="sb-text">已发药 (status: 1)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal-box">
+          <div class="modal-header"><h3>确认退款</h3></div>
+          <div class="modal-body">退款后库存将自动加回，确定要对以下处方退款吗？</div>
+          <div class="modal-highlight">
+            <div class="patient-name">李四 · 感冒灵颗粒 + 板蓝根颗粒</div>
+            <div class="rx-ref">处方 #R20240115-002</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-outline">取消</button>
+            <button class="btn btn-danger">确认退款</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 22. 库存中心 - Toast 入库成功 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">22. 库存中心 - Toast 入库成功</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges"><div class="page-header-badge">管理员: 王药师</div></div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="inv-summary">
+                <div class="is-item">总 <span class="is-num">276</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">低库存 <span class="is-num red">2</span> 种</div>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div class="inv-drug-row">
+                  <div class="idr-left">
+                    <span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span>
+                  </div>
+                  <div class="idr-right">
+                    <span class="idr-stock ok">62 <span class="slash">/ 预警: 20</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast success">入库成功！板蓝根颗粒 +50袋 -> B-1</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 23. 库存中心 - Toast 预警设置已保存 ====== -->
+<div class="artboard-wrap">
+  <div class="artboard-label">23. 库存中心 - Toast 预警设置已保存</div>
+  <div class="desktop-frame">
+    <div class="app">
+      <div class="top-ornament"></div>
+      <div class="top-bar">
+        <span class="top-bar-brand">极简中医义诊 · 药房发药端</span>
+        <span class="top-bar-right">
+          <span class="tb-net"><span class="tb-dot"></span>在线</span>
+          <span>1号窗口 | 药师: 李四</span>
+          <span style="cursor:pointer;opacity:0.8;">退出</span>
+        </span>
+      </div>
+      <div class="app-body">
+        <div class="app-nav">
+          <div class="nav-item"><span class="ni-label">配发药</span></div>
+          <div class="nav-item active"><span class="ni-label">库存</span></div>
+        </div>
+        <div class="app-content">
+          <div class="page active">
+            <div class="page-header">
+              <span class="page-header-back">‹</span>
+              <span class="page-header-title">库存中心</span>
+              <div class="page-header-badges"><div class="page-header-badge">管理员: 王药师</div></div>
+            </div>
+            <div class="page-content-inner">
+              <div class="inv-tabs">
+                <button class="inv-tab active">库存看板</button>
+                <button class="inv-tab">库存流水</button>
+              </div>
+              <div class="inv-summary">
+                <div class="is-item">总 <span class="is-num">276</span> 种</div>
+                <div class="is-item">|</div>
+                <div class="is-item">低库存 <span class="is-num red">2</span> 种</div>
+              </div>
+              <div class="card" style="border-left:3px solid var(--primary);">
+                <div class="inv-drug-row">
+                  <div class="idr-left"><span class="idr-name">板蓝根颗粒</span><span class="idr-spec">(5gx10袋)</span></div>
+                  <div class="idr-right"><span class="idr-stock warn">12 <span class="slash">/ 预警: 15</span></span></div>
+                </div>
+                <div class="inv-drug-row">
+                  <div class="idr-left"><span class="idr-name">感冒灵颗粒</span><span class="idr-spec">(10gx20袋)</span></div>
+                  <div class="idr-right"><span class="idr-stock ok">35 <span class="slash">/ 预警: 15</span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast success">预警设置已保存</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /board-grid -->
+</body>
+</html>

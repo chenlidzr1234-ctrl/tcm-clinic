@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>仁安中医 · 看诊端 · Figma画板</title>
+<style>
+/* ========================================
+   ORIGINAL CSS VARIABLES (完整保留)
+   ======================================== */
+:root {
+  --primary: #0f3b5e;
+  --primary-light: #1a567a;
+  --primary-lighter: #e8f0fe;
+  --primary-dark: #0a2a45;
+  --secondary: #2563eb;
+  --secondary-light: #dbeafe;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --bg: #f7f6f3;
+  --bg-alt: #eeede9;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --border-light: #f1f0ec;
+  --shadow-sm: 0 1px 2px rgba(15,59,94,0.05);
+  --shadow: 0 2px 8px rgba(15,59,94,0.06);
+  --shadow-md: 0 4px 16px rgba(15,59,94,0.08);
+  --shadow-lg: 0 8px 30px rgba(15,59,94,0.10);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ========================================
+   FIGMA BOARD GLOBAL
+   ======================================== */
+* { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+body {
+  font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+  background: #1a1a1a;
+  color: var(--text);
+  padding: 40px 30px;
+}
+.board-title {
+  color: #fff; font-size: 32px; font-weight: 700; margin-bottom: 6px; text-align: center;
+  font-family: 'Noto Serif SC', serif; letter-spacing: 2px;
+}
+.board-subtitle {
+  color: #888; font-size: 14px; margin-bottom: 50px; text-align: center;
+}
+.board-grid {
+  display: flex; flex-wrap: wrap; gap: 60px 50px; justify-content: center;
+}
+.artboard-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.artboard-label {
+  font-size: 13px; color: #fff; font-weight: 600; text-align: center;
+  background: rgba(255,255,255,0.08); padding: 7px 18px; border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* ===== Desktop Frame ===== */
+.desktop {
+  background: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(15,59,94,0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 6px #333, 0 16px 50px rgba(0,0,0,0.35);
+  position: relative; flex-shrink: 0;
+}
+.desktop-login { width: 480px; height: 640px; }
+.desktop-dash { width: 1100px; height: 820px; }
+.desktop-ws { width: 1200px; height: 850px; }
+.desktop-complete { width: 500px; height: 720px; }
+.desktop-toast-only { width: 500px; height: 400px; }
+
+/* ========================================
+   ORIGINAL STYLES (完整复制)
+   ======================================== */
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.dot.online { background: var(--success); }
+.dot.offline { background: var(--danger); }
+
+.header { padding: 14px 28px; display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); position: relative; overflow: hidden; }
+.header::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); opacity: 0.25; pointer-events: none; }
+.header .back { font-size: 26px; cursor: pointer; padding: 2px 6px; color: rgba(255,255,255,0.85); position: relative; transition: all var(--transition); line-height: 1; font-weight: 300; }
+.header .header-left { flex: 1; position: relative; }
+.header h1 { font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 700; color: #fff; position: relative; letter-spacing: 1.5px; }
+.header .header-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 1px; position: relative; }
+.header .header-right { display: flex; align-items: center; gap: 12px; position: relative; }
+.header .doc-badge { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.12); padding: 5px 14px 5px 10px; border-radius: 20px; backdrop-filter: blur(4px); }
+.header .doc-avatar { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.header .doc-info { line-height: 1.3; }
+.header .doc-name { font-size: 13px; font-weight: 600; color: #fff; display: block; }
+.header .doc-title { font-size: 11px; color: rgba(255,255,255,0.65); display: block; }
+
+.page { display: flex; flex-direction: column; }
+.page-padded { padding: 20px 28px; padding-bottom: 92px; }
+
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); transition: box-shadow var(--transition), transform var(--transition); border: 1px solid var(--border); border-left: 3px solid var(--primary); position: relative; }
+.card-header { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--primary); }
+.card-header .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; background: var(--primary-lighter); color: var(--primary); flex-shrink: 0; }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; letter-spacing: 0.3px; }
+.field input, .field select, .field textarea { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; transition: all var(--transition); background: #fafaf8; font-family: inherit; color: var(--text); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+.field textarea { resize: vertical; min-height: 56px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 28px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all var(--transition); font-family: inherit; letter-spacing: 0.3px; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; box-shadow: 0 4px 14px rgba(15,59,94,0.25); }
+.btn-success { background: linear-gradient(135deg, var(--success), #047857); color: #fff; box-shadow: 0 4px 14px rgba(5,150,105,0.25); }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: var(--radius-xs); }
+.btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 4px; }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+.stat-row { display: flex; gap: 12px; margin-bottom: 16px; }
+.stat-card { flex: 1; text-align: center; padding: 16px 8px; background: var(--card); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+
+.patient-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border-light); }
+.patient-item:last-child { border-bottom: none; }
+.p-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 19px; font-weight: 700; color: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+.p-info { flex: 1; min-width: 0; }
+.p-info h4 { font-size: 15px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.p-info h4 span { font-weight: 400; color: var(--text-secondary); font-size: 13px; }
+.p-info p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-tag { font-size: 11px; padding: 4px 12px; border-radius: 12px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.p-tag.wait { background: var(--warning-light); color: #92400e; }
+.p-tag.ing { background: var(--primary-lighter); color: var(--primary); }
+.p-tag.done { background: var(--success-light); color: #065f46; }
+
+.segmented { display: flex; gap: 6px; padding: 4px; background: var(--bg-alt); border-radius: var(--radius-sm); margin-bottom: 16px; }
+.segmented .seg { flex: 1; padding: 8px 12px; text-align: center; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition); background: transparent; color: var(--text-secondary); font-family: inherit; }
+.segmented .seg.active { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+.diag-banner { background: var(--primary-lighter); border-left: 4px solid var(--primary); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+
+.modal-overlay { display: flex; position: absolute; inset: 0; background: rgba(15,59,94,0.35); z-index: 200; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.modal-content { background: var(--card); border-radius: 16px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(15,59,94,0.15); border: 1px solid var(--border); }
+.modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 700; }
+.modal-header .close-btn { font-size: 28px; cursor: pointer; color: var(--text-muted); padding: 0 4px; line-height: 1; background: none; border: none; font-family: inherit; }
+.modal-body { padding: 20px 24px; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+.history-item { padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+.history-item:last-child { border-bottom: none; }
+.history-item .h-date { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+.history-item .h-diagnosis { font-size: 14px; font-weight: 600; margin: 2px 0; display: flex; align-items: center; gap: 6px; }
+.history-item .h-prescription { font-size: 12px; color: var(--text-secondary); }
+
+.success-page { text-align: center; padding: 50px 20px; }
+.success-page .check-circle { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(135deg, var(--success-light), #a7f3d0); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 36px; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 4px 20px rgba(5,150,105,0.15); }
+@keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.success-page h2 { font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 700; color: var(--primary-dark); }
+.success-page .sub { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+
+.toast { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 24px; border-radius: 8px; font-size: 14px; z-index: 1000; pointer-events: none; max-width: 90%; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); white-space: nowrap; }
+.toast.success-toast { background: var(--success); }
+.toast.warning-toast { background: var(--warning); }
+.toast.error-toast { background: var(--danger); }
+
+.network-banner { background: var(--danger); color: #fff; text-align: center; padding: 7px 16px; font-size: 13px; font-weight: 500; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.record-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+.record-line:last-child { border-bottom: none; }
+.record-line .lbl { color: var(--text-secondary); }
+.record-line .val { font-weight: 500; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4d0c9; border-radius: 4px; }
+
+/* App Top Bar */
+.app-topbar { display:flex; align-items:center; justify-content:space-between; flex-shrink:0; padding:0 24px; height:48px; background:linear-gradient(135deg,var(--primary-dark),var(--primary)); color:#fff; border-bottom:1px solid rgba(255,255,255,0.06); }
+.app-topbar .at-left { display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; letter-spacing:0.5px; }
+.app-topbar .at-right { display:flex; align-items:center; gap:14px; font-size:12px; }
+.app-topbar .at-right .at-user { opacity:0.85; }
+.app-topbar .at-right .at-btn { background:rgba(255,255,255,0.12); border:none; color:#fff; padding:3px 12px; border-radius:10px; font-size:11px; cursor:pointer; font-family:inherit; }
+.app-topbar .at-right .at-sep { width:1px; height:14px; background:rgba(255,255,255,0.2); }
+
+/* Left Nav */
+.app-nav { width:56px; flex-shrink:0; background:#fff; border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; padding-top:8px; overflow:hidden; }
+.nav-item { width:44px; display:flex; align-items:center; justify-content:center; border-radius:10px; cursor:pointer; margin-bottom:4px; color:var(--text-muted); position:relative; padding:8px 0; }
+.nav-item.active { background:var(--primary-lighter); color:var(--primary); }
+.nav-item.active::before { content:''; position:absolute; left:-4px; top:50%; transform:translateY(-50%); width:3px; height:18px; background:var(--primary); border-radius:0 3px 3px 0; }
+.nav-item .ni-label { font-size:11px; line-height:1; white-space:nowrap; font-weight:500; letter-spacing:0.3px; }
+
+/* Home Page */
+.home-page { padding:20px 24px; flex:1; overflow-y:auto; background:var(--bg); }
+.home-greeting { margin-bottom:20px; }
+.home-greeting .hg-line1 { font-size:20px; font-weight:700; color:var(--text); font-family:'Noto Serif SC',serif; }
+.home-actions { display:flex; gap:10px; margin-bottom:20px; }
+.home-actions .ha-btn { padding:10px 24px; border-radius:10px; font-size:14px; font-weight:600; border:none; cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:8px; }
+.home-actions .ha-btn.primary { background:linear-gradient(135deg,var(--primary),var(--primary-light)); color:#fff; box-shadow:0 4px 14px rgba(15,59,94,0.2); }
+.home-queue-card { background:#fff; border-radius:12px; border:1px solid var(--border); margin-bottom:20px; overflow:hidden; }
+.home-queue-card .hqc-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border-light); }
+.home-queue-card .hqc-header .hqc-title { font-size:14px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.home-queue-card .hqc-header .hqc-title .hqc-count { color:var(--text-muted); font-weight:400; font-size:13px; }
+.hqc-item { display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--border-light); }
+.hqc-item:last-child { border-bottom:none; }
+.hqc-item .hqci-avatar { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px; flex-shrink:0; font-family:'Noto Serif SC',serif; }
+.hqc-item .hqci-info { flex:1; min-width:0; }
+.hqc-item .hqci-info .hqci-name { font-size:14px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.hqc-item .hqci-info .hqci-name .hqci-tag { font-size:10px; padding:1px 8px; border-radius:8px; font-weight:500; }
+.hqc-item .hqci-info .hqci-name .hqci-tag.followup { background:var(--warning-light); color:#92400e; }
+.hqc-item .hqci-info .hqci-name .hqci-tag.initial { background:var(--primary-lighter); color:var(--primary); }
+.hqc-item .hqci-info .hqci-dept { font-size:11px; color:var(--text-muted); margin-top:1px; }
+.hqc-item .hqci-btn { padding:5px 14px; border-radius:8px; font-size:12px; font-weight:500; border:1px solid var(--primary); background:#fff; color:var(--primary); cursor:pointer; font-family:inherit; white-space:nowrap; }
+.home-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+.home-metric { background:#fff; border-radius:12px; padding:16px 18px; border:1px solid var(--border); }
+.home-metric .hm-label { font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+.home-metric .hm-value { font-family:'Noto Serif SC',serif; font-size:22px; font-weight:700; color:var(--text); }
+.home-metric .hm-change { font-size:11px; margin-top:3px; }
+.home-metric .hm-change.up { color:var(--success); }
+.home-metric .hm-sub { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.home-chart-row { display:grid; grid-template-columns:1.2fr 1fr; gap:14px; margin-bottom:20px; }
+.home-chart-card { background:#fff; border-radius:12px; padding:16px 18px; border:1px solid var(--border); }
+.home-chart-card .hcc-title { font-size:14px; font-weight:600; margin-bottom:12px; }
+.hc-drug-item { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border-light); font-size:13px; }
+.hc-drug-item:last-child { border-bottom:none; }
+.hc-drug-item .hcd-num { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; flex-shrink:0; }
+.hc-drug-item .hcd-num.gold { background:#fef3c7; color:#92400e; }
+.hc-drug-item .hcd-num.silver { background:#f1f5f9; color:#475569; }
+.hc-drug-item .hcd-num.bronze { background:#fed7aa; color:#9a3412; }
+.hc-drug-item .hcd-num.normal { background:#f1f0ec; color:var(--text-muted); }
+.hc-drug-item .hcd-name { flex:1; }
+.hc-drug-item .hcd-stat { color:var(--text-muted); font-size:12px; }
+
+/* Workstation */
+.ws-flex { display:flex; flex:1; overflow:hidden; }
+.ws-queue { width:200px; flex-shrink:0; background:#fff; border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; }
+.wsq-header { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.wsq-header .wsq-title { font-size:13px; font-weight:600; display:flex; align-items:center; gap:5px; }
+.wsq-header .wsq-title .wsq-count { color:var(--text-muted); font-weight:400; }
+.wsq-header .wsq-toggle { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:13px; padding:2px 6px; border-radius:4px; font-family:inherit; }
+.wsq-list { flex:1; overflow-y:auto; }
+.wsq-group { border-bottom:1px solid var(--border-light); }
+.wsq-group .wsqg-header { display:flex; align-items:center; gap:5px; padding:6px 14px; font-size:11px; font-weight:600; color:var(--text-secondary); background:#fafaf8; letter-spacing:0.3px; }
+.wsq-item { display:flex; align-items:center; gap:8px; padding:7px 14px 7px 20px; cursor:pointer; font-size:13px; border-left:3px solid transparent; }
+.wsq-item.current { background:var(--primary-lighter); border-left-color:var(--primary); }
+.wsq-item .wsqi-name { flex:1; }
+.wsq-item .wsqi-tag { font-size:10px; padding:1px 8px; border-radius:8px; font-weight:500; background:var(--warning-light); color:#92400e; }
+.ws-main-area { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; background:#fff; position:relative; }
+
+.patient-bar { display:flex; align-items:center; gap:12px; padding:8px 20px; background:#fff; border-bottom:1px solid var(--border); flex-shrink:0; }
+.patient-bar .pb-name { font-family:'Noto Serif SC',serif; font-size:16px; font-weight:700; color:var(--text); }
+.patient-bar .pb-meta { font-size:12px; color:var(--text-secondary); display:flex; gap:10px; align-items:center; flex:1; }
+.patient-bar .pb-allergy { font-size:12px; font-weight:700; color:var(--danger); background:var(--danger-light); padding:3px 10px; border-radius:10px; white-space:nowrap; }
+.patient-bar .pb-allergy.safe { color:var(--success); background:var(--success-light); }
+.patient-bar .btn-history { font-size:12px; padding:5px 12px; border:1px solid var(--border); border-radius:14px; background:#fff; color:var(--primary); cursor:pointer; font-weight:500; font-family:inherit; white-space:nowrap; margin-left:auto; flex-shrink:0; }
+
+.ws-main-scroll { flex:1; overflow-y:auto; min-height:0; }
+.record-area { padding:8px 20px; background:#fff; flex-shrink:0; }
+.record-area .section-title { font-size:13px; font-weight:600; color:var(--text-secondary); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.record-area .complaint-row { margin-bottom:8px; }
+.record-area .complaint-row textarea { width:100%; padding:8px 12px; border:1.5px solid var(--border); border-radius:var(--radius-xs); font-size:14px; outline:none; background:#fafaf8; font-family:inherit; color:var(--text); resize:none; min-height:38px; }
+.record-area .inspect-row { display:flex; gap:10px; }
+.record-area .inspect-row .inspect-item { flex:1; }
+.record-area .inspect-row .inspect-item label { display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+.record-area .inspect-row .inspect-item textarea { width:100%; padding:8px 12px; border:1.5px solid var(--border); border-radius:var(--radius-xs); font-size:14px; outline:none; background:#fafaf8; font-family:inherit; color:var(--text); resize:none; min-height:38px; }
+
+.diag-search-area { padding:8px 20px; background:#fff; border-bottom:1px solid var(--border); flex-shrink:0; }
+.diag-search-area .ds-row-2 { display:flex; gap:12px; }
+.diag-search-area .ds-field { flex:1; position:relative; }
+.diag-search-area .ds-field label { display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px; font-weight:500; }
+.diag-search-area .ds-field input { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:14px; outline:none; background:#fafaf8; font-family:inherit; color:var(--text); }
+.diag-search-area .ds-field input.saved { border-color:var(--success); background:var(--success-light); color:var(--success); font-weight:600; }
+.diag-dropdown { display:none; position:absolute; left:0; right:0; top:100%; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); z-index:50; max-height:200px; overflow-y:auto; margin-top:2px; }
+.diag-dropdown.open { display:block; }
+.diag-dropdown .dd-hint { padding:6px 14px; font-size:11px; color:var(--text-muted); border-bottom:1px solid var(--border-light); }
+.diag-dropdown .dd-item { padding:10px 14px; cursor:pointer; font-size:14px; border-bottom:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; }
+.diag-dropdown .dd-item.active { background:var(--primary-lighter); }
+.diag-dropdown .dd-item .dd-code { font-size:11px; color:var(--text-muted); }
+.diag-dropdown .dd-empty { padding:20px; text-align:center; color:var(--text-muted); font-size:13px; }
+.ds-save-btn { padding:10px 20px; white-space:nowrap; flex-shrink:0; }
+.ds-saved-tag { display:none; padding:10px 14px; border-radius:var(--radius-sm); background:var(--success-light); color:var(--success); font-weight:600; font-size:14px; white-space:nowrap; flex-shrink:0; align-items:center; gap:4px; }
+.ds-saved-tag.visible { display:flex; }
+
+.recommend-panel { flex-shrink:0; background:#fff; border-bottom:1px solid var(--border); overflow:hidden; }
+.recommend-panel.expanded { max-height:320px; }
+.recommend-panel .rp-inner { padding:0 20px 10px; }
+.recommend-panel .rp-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; padding-top:10px; }
+.recommend-panel .rp-title { font-size:13px; font-weight:600; color:var(--primary); display:flex; align-items:center; gap:6px; }
+.recommend-panel .rp-actions { display:flex; gap:6px; align-items:center; }
+.recommend-panel .rp-drug-list { display:flex; gap:8px; flex-wrap:wrap; overflow-y:auto; max-height:120px; }
+.rp-drug-card { background:#fafaf8; border:1px solid var(--border); border-radius:var(--radius-xs); padding:10px 14px; min-width:180px; flex:0 0 auto; }
+.rp-drug-card .rpd-name { font-size:13px; font-weight:600; color:var(--text); margin-bottom:4px; }
+.rp-drug-card .rpd-meta { font-size:11px; color:var(--text-secondary); display:flex; gap:8px; align-items:center; }
+.rp-drug-card .rpd-price { font-weight:500; color:#b45309; }
+.rp-drug-card.out-of-stock { opacity:0.45; border-color:var(--border-light); }
+.rp-drug-card.out-of-stock .rpd-name { color:var(--text-muted); }
+.rp-drug-card .rpd-oos { color:var(--danger); font-weight:600; font-size:11px; }
+
+.rp-scheme-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.rp-scheme-header .rp-scheme-name { font-weight:600; font-size:13px; color:var(--text); }
+.rp-drug-line { font-size:13px; padding:2px 0; color:var(--text); }
+.rp-drug-line.out-of-stock { opacity:0.5; }
+.rp-drug-line .rpd-name-strike { text-decoration:line-through; }
+.rp-drug-line .rpd-oos-tag { color:var(--danger); font-weight:600; font-size:12px; }
+
+.rx-table-wrap { flex:1; display:flex; flex-direction:column; background:#fff; overflow:hidden; min-height:0; }
+.rx-table-header { display:flex; background:#fafaf8; border-bottom:2px solid var(--border); flex-shrink:0; font-size:12px; font-weight:600; color:var(--text-secondary); }
+.rx-table-header .rx-th { padding:10px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rx-table-body { flex:1; overflow-y:auto; overflow-x:hidden; }
+.rx-row { display:flex; border-bottom:1px solid var(--border-light); align-items:center; }
+.rx-row .rx-td { padding:6px 8px; display:flex; align-items:center; }
+.rx-row .rx-td input { width:100%; padding:7px 8px; border:1px solid transparent; border-radius:4px; font-size:13px; font-family:inherit; color:var(--text); background:transparent; outline:none; }
+.rx-row .rx-td .rx-delete { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:16px; padding:4px 6px; border-radius:4px; line-height:1; font-family:inherit; }
+.rx-row.locked { pointer-events:none; opacity:0.5; }
+.rx-row.locked .rx-td input { background:#f5f3ee; color:var(--text-muted); }
+
+.rx-col-idx { width:36px; justify-content:center; flex-shrink:0; }
+.rx-col-drug { flex:2.5; min-width:140px; }
+.rx-col-spec { flex:1.5; min-width:80px; }
+.rx-col-price { width:80px; flex-shrink:0; }
+.rx-col-usage { flex:2; min-width:100px; }
+.rx-col-qty { width:80px; flex-shrink:0; }
+.rx-col-actions { width:44px; flex-shrink:0; justify-content:center; }
+.rx-row .rx-td.rx-col-idx { font-size:12px; color:var(--text-muted); text-align:center; justify-content:center; }
+
+.bottom-bar { flex-shrink:0; display:flex; gap:10px; padding:6px 20px; background:#fff; border-top:1px solid var(--border); justify-content:flex-end; }
+.rx-locked-placeholder { text-align:center; padding:40px 20px; color:var(--text-muted); font-size:14px; }
+.rx-locked-placeholder .lock-icon { font-size:36px; display:block; margin-bottom:10px; opacity:0.4; }
+.rx-summary-bar { padding:6px 20px; background:#fffef9; border-bottom:1px solid var(--border-light); font-size:13px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+.rx-summary-bar .total-amount { font-family:'Noto Serif SC',serif; font-size:16px; font-weight:700; color:#b45309; }
+
+/* History Drawer */
+.history-overlay { display:block; position:absolute; inset:0; background:rgba(15,59,94,0.25); z-index:150; }
+.history-drawer { position:absolute; top:0; right:0; width:380px; height:100%; background:#fff; z-index:151; box-shadow:-4px 0 30px rgba(15,59,94,0.12); display:flex; flex-direction:column; overflow:hidden; }
+.history-drawer .hd-header { padding:14px 18px; background:linear-gradient(135deg,var(--primary),var(--primary-light)); color:#fff; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.history-drawer .hd-header h3 { font-family:'Noto Serif SC',serif; font-size:15px; font-weight:700; }
+.history-drawer .hd-close { font-size:22px; cursor:pointer; padding:4px 8px; color:rgba(255,255,255,0.7); background:none; border:none; font-family:inherit; }
+.history-drawer .hd-body { flex:1; overflow-y:auto; padding:14px 18px; }
+.history-drawer .hd-empty { text-align:center; padding:60px 20px; color:var(--text-muted); }
+.history-drawer .hd-empty .hd-empty-icon { font-size:48px; margin-bottom:10px; opacity:0.4; }
+.hd-visit-card { background:#fafaf8; border:1px solid var(--border); border-left:3px solid var(--primary); border-radius:var(--radius-sm); padding:12px; margin-bottom:10px; }
+.hd-visit-card .hdv-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+.hd-visit-card .hdv-date { font-size:13px; font-weight:600; color:var(--text); }
+.hd-visit-card .hdv-diag { font-size:12px; color:var(--primary); background:var(--primary-lighter); padding:2px 10px; border-radius:8px; font-weight:500; }
+.hd-visit-card .hdv-drugs { font-size:12px; color:var(--text-secondary); line-height:1.6; margin-bottom:8px; }
+.hd-visit-card .hdv-actions { display:flex; gap:6px; justify-content:flex-end; }
+.hd-visit-card .btn-hd-copy { padding:5px 12px; font-size:12px; border:1px solid var(--primary); border-radius:var(--radius-xs); background:#fff; color:var(--primary); cursor:pointer; font-weight:500; font-family:inherit; }
+
+/* Physio Modal */
+.physio-layout { display:flex; gap:14px; min-height:180px; }
+.physio-left { width:120px; flex-shrink:0; border-right:1px solid var(--border); padding-right:10px; display:flex; flex-direction:column; gap:8px; }
+.physio-left .physio-cat { padding:10px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; font-size:14px; font-weight:600; text-align:center; background:#fafaf8; color:var(--text); }
+.physio-left .physio-cat.active { border-color:var(--primary); background:var(--primary-lighter); color:var(--primary); box-shadow:0 0 0 3px rgba(15,59,94,0.08); }
+.physio-right { flex:1; display:flex; flex-direction:column; gap:8px; }
+.physio-right .physio-type { padding:10px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; font-size:13px; background:#fafaf8; display:flex; align-items:center; gap:10px; }
+.physio-right .physio-type.selected { border-color:var(--primary); background:var(--primary-lighter); box-shadow:0 0 0 3px rgba(15,59,94,0.08); }
+.physio-right .physio-type .pt-check { width:20px; height:20px; border-radius:4px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:11px; color:transparent; }
+.physio-right .physio-type.selected .pt-check { border-color:var(--primary); background:var(--primary); color:#fff; }
+
+/* Selection Cards */
+.selection-cards { display:flex; flex-direction:column; gap:8px; }
+.selection-card { display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; background:#fafaf8; }
+.selection-card.selected { border-color:var(--primary); background:var(--primary-lighter); box-shadow:0 0 0 3px rgba(15,59,94,0.08); }
+.selection-card .sc-check { width:20px; height:20px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:11px; color:transparent; }
+.selection-card.selected .sc-check { border-color:var(--primary); background:var(--primary); color:#fff; }
+.selection-card .sc-info { flex:1; }
+.selection-card .sc-info .sc-title { font-size:14px; font-weight:600; color:var(--text); }
+.selection-card .sc-info .sc-desc { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+
+.complete-rx-table { width:100%; border-collapse:collapse; font-size:13px; }
+.complete-rx-table th { background:#fafaf8; padding:8px 12px; text-align:left; font-weight:600; color:var(--text-secondary); border-bottom:2px solid var(--border); font-size:12px; }
+.complete-rx-table td { padding:8px 12px; border-bottom:1px solid var(--border-light); }
+
+/* Loading skeleton */
+.skeleton { background:linear-gradient(90deg,#eeede9 25%,#e6e4df 50%,#eeede9 75%); background-size:200% 100%; animation:skeleton-shimmer 1.5s infinite; border-radius:4px; }
+@keyframes skeleton-shimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
+.skeleton-row { display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--border-light); }
+
+/* Loading spinner */
+.loading-overlay { display:flex; position:absolute; inset:0; background:rgba(255,255,255,0.7); z-index:150; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-overlay p { font-size:13px; color:var(--text-secondary); }
+</style>
+</head>
+<body>
+
+<div class="board-title">仁安中医 · 看诊端 · Figma 导入画板</div>
+<div class="board-subtitle">共 20 个画板 — 覆盖登录/首页/接诊工作站/弹窗/Toast/完成页所有状态</div>
+
+<div class="board-grid">
+
+<!-- ================================================================
+     ARTBOARD 1: Login - 默认（表单已填写）
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">1. 登录 — 默认（表单已填写）</div>
+  <div class="desktop desktop-login" style="background:var(--bg);">
+    <div class="page page-padded active" style="display:flex;">
+      <div style="padding:48px 0 28px;text-align:center;">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-lighter);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;"></div>
+        <h2 style="font-size:24px;font-weight:700;color:var(--primary-dark);letter-spacing:2px;font-family:'Noto Serif SC',serif;">医生工作台</h2>
+        <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">仁安中医诊所</p>
+      </div>
+      <div class="card" style="max-width:400px;">
+        <div class="field"><label>工号</label><input placeholder="请输入工号" value="D001"></div>
+        <div class="field"><label>密码</label><input type="password" placeholder="请输入密码" value="......"></div>
+        <button class="btn btn-primary btn-block">登 录</button>
+      </div>
+      <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text-secondary);">王建国 主任医师</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 2: Login - 加载中
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">2. 登录 — 加载中（按钮禁用+文字变更）</div>
+  <div class="desktop desktop-login" style="background:var(--bg);">
+    <div class="page page-padded active" style="display:flex;">
+      <div style="padding:48px 0 28px;text-align:center;">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-lighter);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;"></div>
+        <h2 style="font-size:24px;font-weight:700;color:var(--primary-dark);letter-spacing:2px;font-family:'Noto Serif SC',serif;">医生工作台</h2>
+        <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">仁安中医诊所</p>
+      </div>
+      <div class="card" style="max-width:400px;">
+        <div class="field"><label>工号</label><input placeholder="请输入工号" value="D001"></div>
+        <div class="field"><label>密码</label><input type="password" placeholder="请输入密码" value="......"></div>
+        <button class="btn btn-primary btn-block" disabled style="opacity:0.5;">登录中...</button>
+      </div>
+      <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text-secondary);">王建国 主任医师</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 3: Login - Toast 错误提示
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">3. 登录 — Toast 错误提示</div>
+  <div class="desktop desktop-login" style="background:var(--bg); position:relative;">
+    <div class="toast error-toast" style="opacity:1;top:20px;">工号或密码错误，请重新输入</div>
+    <div class="page page-padded active" style="display:flex;">
+      <div style="padding:48px 0 28px;text-align:center;">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-lighter);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;"></div>
+        <h2 style="font-size:24px;font-weight:700;color:var(--primary-dark);letter-spacing:2px;font-family:'Noto Serif SC',serif;">医生工作台</h2>
+        <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">仁安中医诊所</p>
+      </div>
+      <div class="card" style="max-width:400px;">
+        <div class="field"><label>工号</label><input placeholder="请输入工号" value="D001"></div>
+        <div class="field"><label>密码</label><input type="password" placeholder="请输入密码" value="......"></div>
+        <button class="btn btn-primary btn-block">登 录</button>
+      </div>
+      <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text-secondary);">王建国 主任医师</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 4: Login - 网络断开
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">4. 登录 — 网络断开横幅</div>
+  <div class="desktop desktop-login" style="background:var(--bg);">
+    <div class="network-banner" style="display:block;">网络连接已断开，部分功能可能不可用</div>
+    <div class="page page-padded active" style="display:flex;">
+      <div style="padding:36px 0 20px;text-align:center;">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-lighter);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;"></div>
+        <h2 style="font-size:24px;font-weight:700;color:var(--primary-dark);letter-spacing:2px;font-family:'Noto Serif SC',serif;">医生工作台</h2>
+        <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">仁安中医诊所</p>
+      </div>
+      <div class="card" style="max-width:400px;">
+        <div class="field"><label>工号</label><input placeholder="请输入工号" value="D001"></div>
+        <div class="field"><label>密码</label><input placeholder="请输入密码" value="......"></div>
+        <button class="btn btn-primary btn-block">登 录</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 5: 首页数据看板 - 默认
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">5. 首页 — 数据看板（有数据）</div>
+  <div class="desktop desktop-dash" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>09:30</span></div>
+      <div class="at-right">
+        <span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.12);padding:2px 10px;border-radius:10px;font-size:11px;">诊室 102</span>
+        <span class="at-sep"></span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;"><span class="dot online"></span>已连接</span>
+        <span class="at-sep"></span>
+        <span class="at-user">张仲景</span>
+        <span class="at-sep"></span>
+        <button class="at-btn">切换科室</button>
+        <button class="at-btn">退出登录</button>
+      </div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item active"><span class="ni-label">首页</span></div>
+        <div class="nav-item"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="home-page">
+        <div class="home-greeting"><div class="hg-line1">早上好，张仲景医生</div></div>
+        <div class="home-actions">
+          <button class="ha-btn primary">开始接诊 (按排队顺序)</button>
+        </div>
+        <div class="home-queue-card">
+          <div class="hqc-header"><div class="hqc-title">今日队列速览 <span class="hqc-count">(当前候诊: 12 人)</span></div></div>
+          <div class="hqc-item"><div class="hqci-avatar" style="background:#d97706;">赵</div><div class="hqci-info"><div class="hqci-name">赵丽 <span class="hqci-tag followup">复诊</span></div><div class="hqci-dept">脾胃病</div></div><button class="hqci-btn">呼叫并接诊</button></div>
+          <div class="hqc-item"><div class="hqci-avatar" style="background:#0d9488;">李</div><div class="hqci-info"><div class="hqci-name">李芳 <span class="hqci-tag initial">初诊</span></div><div class="hqci-dept">失眠</div></div><button class="hqci-btn">呼叫并接诊</button></div>
+          <div class="hqc-item"><div class="hqci-avatar" style="background:#4f46e5;">王</div><div class="hqci-info"><div class="hqci-name">王建国 <span class="hqci-tag initial">初诊</span></div><div class="hqci-dept">高血压</div></div><button class="hqci-btn">呼叫并接诊</button></div>
+          <div class="hqc-item"><div class="hqci-avatar" style="background:#059669;">刘</div><div class="hqci-info"><div class="hqci-name">刘德福 <span class="hqci-tag followup">复诊</span></div><div class="hqci-dept">腰椎间盘突出</div></div><button class="hqci-btn">呼叫并接诊</button></div>
+          <div class="hqc-item"><div class="hqci-avatar" style="background:#7c3aed;">陈</div><div class="hqci-info"><div class="hqci-name">陈明 <span class="hqci-tag initial">初诊</span></div><div class="hqci-dept">颈椎病</div></div><button class="hqci-btn">呼叫并接诊</button></div>
+        </div>
+        <div class="home-metrics">
+          <div class="home-metric"><div class="hm-label">总接诊量</div><div class="hm-value">682 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div><div class="hm-change up">+ 环比上月 +5%</div></div>
+          <div class="home-metric"><div class="hm-label">今日接诊量</div><div class="hm-value">24 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div><div class="hm-sub">当前已完成 18 人，进行中 2 人</div></div>
+          <div class="home-metric"><div class="hm-label">本周接诊量</div><div class="hm-value">112 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div><div class="hm-change up">+ 较上周 +8%</div></div>
+        </div>
+        <div class="home-chart-row">
+          <div class="home-chart-card">
+            <div class="hcc-title">常用药品排行榜</div>
+            <div class="hc-drug-item"><div class="hcd-num gold">1</div><span class="hcd-name">参苓白术丸</span><span class="hcd-stat">150 盒</span></div>
+            <div class="hc-drug-item"><div class="hcd-num silver">2</div><span class="hcd-name">银翘解毒片</span><span class="hcd-stat">98 盒</span></div>
+            <div class="hc-drug-item"><div class="hcd-num bronze">3</div><span class="hcd-name">蒲地蓝消炎口服液</span><span class="hcd-stat">70 盒</span></div>
+            <div class="hc-drug-item"><div class="hcd-num normal">4</div><span class="hcd-name">板蓝根颗粒</span><span class="hcd-stat">65 包</span></div>
+            <div class="hc-drug-item"><div class="hcd-num normal">5</div><span class="hcd-name">连花清瘟胶囊</span><span class="hcd-stat">52 盒</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 6: 首页 - 空状态
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">6. 首页 — 空状态（无候诊患者）</div>
+  <div class="desktop desktop-dash" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>08:15</span></div>
+      <div class="at-right">
+        <span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.12);padding:2px 10px;border-radius:10px;font-size:11px;">诊室 102</span>
+        <span class="at-sep"></span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;"><span class="dot online"></span>已连接</span>
+        <span class="at-sep"></span>
+        <span class="at-user">张仲景</span>
+        <span class="at-sep"></span>
+        <button class="at-btn">切换科室</button>
+        <button class="at-btn">退出登录</button>
+      </div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item active"><span class="ni-label">首页</span></div>
+        <div class="nav-item"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="home-page">
+        <div class="home-greeting"><div class="hg-line1">早上好，张仲景医生</div></div>
+        <div class="home-actions">
+          <button class="ha-btn primary">开始接诊 (按排队顺序)</button>
+        </div>
+        <div class="home-queue-card">
+          <div class="hqc-header"><div class="hqc-title">今日队列速览 <span class="hqc-count">(当前候诊: 0 人)</span></div></div>
+          <div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;">
+            <div style="font-size:48px;margin-bottom:10px;opacity:0.3;">📋</div>
+            <p>暂无候诊患者</p>
+            <p style="font-size:12px;margin-top:4px;">新患者挂号后将自动显示</p>
+          </div>
+        </div>
+        <div class="home-metrics">
+          <div class="home-metric"><div class="hm-label">总接诊量</div><div class="hm-value">682 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div><div class="hm-change up">+ 环比上月 +5%</div></div>
+          <div class="home-metric"><div class="hm-label">今日接诊量</div><div class="hm-value">0 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div><div class="hm-sub">暂无接诊记录</div></div>
+          <div class="home-metric"><div class="hm-label">本周接诊量</div><div class="hm-value">112 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div><div class="hm-change up">+ 较上周 +8%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 7: 首页 - 加载骨架屏
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">7. 首页 — 加载骨架屏</div>
+  <div class="desktop desktop-dash" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>09:30</span></div>
+      <div class="at-right">
+        <span class="at-user">张仲景</span>
+        <span class="at-sep"></span>
+        <button class="at-btn">退出登录</button>
+      </div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item active"><span class="ni-label">首页</span></div>
+        <div class="nav-item"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="home-page">
+        <div class="home-greeting"><div class="skeleton" style="width:260px;height:28px;"></div></div>
+        <div class="home-actions"><div class="skeleton" style="width:220px;height:44px;border-radius:10px;"></div></div>
+        <div class="home-queue-card">
+          <div class="hqc-header"><div class="skeleton" style="width:160px;height:18px;"></div></div>
+          <div class="skeleton-row"><div class="skeleton" style="width:32px;height:32px;border-radius:50%;"></div><div style="flex:1;"><div class="skeleton" style="width:80px;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:120px;height:12px;"></div></div></div>
+          <div class="skeleton-row"><div class="skeleton" style="width:32px;height:32px;border-radius:50%;"></div><div style="flex:1;"><div class="skeleton" style="width:60px;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:100px;height:12px;"></div></div></div>
+          <div class="skeleton-row"><div class="skeleton" style="width:32px;height:32px;border-radius:50%;"></div><div style="flex:1;"><div class="skeleton" style="width:90px;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:80px;height:12px;"></div></div></div>
+        </div>
+        <div class="home-metrics">
+          <div class="home-metric"><div class="skeleton" style="width:60px;height:12px;margin-bottom:8px;"></div><div class="skeleton" style="width:80px;height:28px;"></div></div>
+          <div class="home-metric"><div class="skeleton" style="width:60px;height:12px;margin-bottom:8px;"></div><div class="skeleton" style="width:60px;height:28px;"></div></div>
+          <div class="home-metric"><div class="skeleton" style="width:60px;height:12px;margin-bottom:8px;"></div><div class="skeleton" style="width:70px;height:28px;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 8: 接诊工作站 - 诊断未保存（处方锁定）
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">8. 接诊工作站 — 诊断未保存（处方区域锁定）</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>09:35</span></div>
+      <div class="at-right">
+        <span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.12);padding:2px 10px;border-radius:10px;font-size:11px;">诊室 102</span>
+        <span class="at-sep"></span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;"><span class="dot online"></span>已连接</span>
+        <span class="at-sep"></span>
+        <span class="at-user">张仲景</span>
+        <span class="at-sep"></span>
+        <button class="at-btn">切换科室</button>
+        <button class="at-btn">退出登录</button>
+      </div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item"><span class="ni-label">首页</span></div>
+        <div class="nav-item active"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue">
+          <div class="wsq-header"><div class="wsq-title">患者队列 <span class="wsq-count">(12人)</span></div><button class="wsq-toggle">隐藏</button></div>
+          <div class="wsq-list">
+            <div class="wsq-group"><div class="wsqg-header"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--success);"></span>就诊中 (1人)</div><div class="wsq-item current"><span class="wsqi-name">02号 赵丽</span></div></div>
+            <div class="wsq-group"><div class="wsqg-header"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--warning);"></span>候诊中 (11人)</div><div class="wsq-item"><span class="wsqi-name">03号 王建国</span><span class="wsqi-tag">复诊</span></div><div class="wsq-item"><span class="wsqi-name">04号 李芳</span></div><div class="wsq-item"><span class="wsqi-name">05号 王芳</span></div></div>
+            <div class="wsq-group"><div class="wsqg-header"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--text-muted);"></span>已诊 (32人)</div><div class="wsq-item"><span class="wsqi-name">01号 陈明</span></div></div>
+          </div>
+        </div>
+        <div class="ws-main-area">
+          <div class="patient-bar">
+            <span class="pb-name">赵丽</span>
+            <span style="color:var(--text-muted);">|</span>
+            <div class="pb-meta"><span>女</span><span>|</span><span>32岁</span><span>|</span><span>门诊号:</span><span style="font-weight:500;">P20240002</span><span>|</span><span>过敏:</span></div>
+            <span class="pb-allergy safe">无</span>
+            <button class="btn-history">历史</button>
+          </div>
+          <div class="ws-main-scroll">
+            <div class="record-area">
+              <div class="section-title">诊疗记录</div>
+              <div class="complaint-row"><div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">主诉</div><textarea>咳嗽咽痛3天，伴有轻微发热</textarea></div>
+              <div class="inspect-row">
+                <div class="inspect-item"><label>望诊</label><textarea>舌红苔薄黄</textarea></div>
+                <div class="inspect-item"><label>切诊(脉诊)</label><textarea>脉浮数</textarea></div>
+              </div>
+            </div>
+            <div class="diag-search-area">
+              <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">中医诊断</div>
+              <div class="ds-row-2">
+                <div class="ds-field"><label>疾病病名：<span style="color:var(--danger);">*</span></label><input type="text" placeholder="拼音首字母检索, 如 frgm"></div>
+                <div class="ds-field"><label>辨证证候：<span style="color:var(--danger);">*</span></label><input type="text" placeholder="拼音首字母检索, 如 frffz"></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+                <button class="btn btn-primary btn-sm ds-save-btn">提交并保存诊断</button>
+                <div class="ds-saved-tag">诊断已保存</div>
+              </div>
+            </div>
+            <div class="rx-table-wrap">
+              <div class="rx-table-header">
+                <div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div>
+              </div>
+              <div class="rx-table-body">
+                <div class="rx-locked-placeholder"><span class="lock-icon"></span><p>请先在上方选择并保存诊断<br>即可开始开具处方</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-bar">
+            <button class="btn btn-outline">复诊</button>
+            <button class="btn btn-success">提交并打印</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 9: 接诊工作站 - 诊断已保存 + 推荐展开
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">9. 接诊工作站 — 诊断已保存 + 智能推荐展开</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>09:38</span></div>
+      <div class="at-right">
+        <span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.12);padding:2px 10px;border-radius:10px;font-size:11px;">诊室 102</span>
+        <span class="at-sep"></span>
+        <span class="at-user">张仲景</span>
+      </div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item"><span class="ni-label">首页</span></div>
+        <div class="nav-item active"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue">
+          <div class="wsq-header"><div class="wsq-title">患者队列 <span class="wsq-count">(12人)</span></div><button class="wsq-toggle">隐藏</button></div>
+          <div class="wsq-list">
+            <div class="wsq-group"><div class="wsqg-header"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--success);"></span>就诊中 (1人)</div><div class="wsq-item current"><span class="wsqi-name">02号 赵丽</span></div></div>
+            <div class="wsq-group"><div class="wsqg-header"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--warning);"></span>候诊中 (11人)</div><div class="wsq-item"><span class="wsqi-name">03号 王建国</span></div></div>
+          </div>
+        </div>
+        <div class="ws-main-area">
+          <div class="patient-bar">
+            <span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span>
+            <div class="pb-meta"><span>女</span><span>|</span><span>32岁</span><span>|</span><span>门诊号:</span><span style="font-weight:500;">P20240002</span></div>
+            <span class="pb-allergy safe">无</span>
+            <button class="btn-history">历史</button>
+          </div>
+          <div class="ws-main-scroll">
+            <div class="record-area">
+              <div class="section-title">诊疗记录</div>
+              <div class="complaint-row"><div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">主诉</div><textarea>咳嗽咽痛3天，伴有轻微发热</textarea></div>
+              <div class="inspect-row">
+                <div class="inspect-item"><label>望诊</label><textarea>舌红苔薄黄</textarea></div>
+                <div class="inspect-item"><label>切诊(脉诊)</label><textarea>脉浮数</textarea></div>
+              </div>
+            </div>
+            <div class="diag-search-area">
+              <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">中医诊断</div>
+              <div class="ds-row-2">
+                <div class="ds-field"><label>疾病病名：<span style="color:var(--danger);">*</span></label><input type="text" value="风热感冒 (BEG010)" class="saved" readonly></div>
+                <div class="ds-field"><label>辨证证候：<span style="color:var(--danger);">*</span></label><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+                <button class="btn btn-primary btn-sm ds-save-btn" style="display:none;">提交并保存诊断</button>
+                <div class="ds-saved-tag visible">诊断已保存</div>
+              </div>
+            </div>
+            <div class="recommend-panel expanded">
+              <div class="rp-inner">
+                <div class="rp-header">
+                  <div class="rp-title">智能推荐 (基于当前证候: 风热犯肺证 触发)</div>
+                  <div class="rp-actions">
+                    <button class="btn btn-xs" style="background:transparent;border:1px solid var(--border);color:var(--text-secondary);">收起</button>
+                    <button class="btn btn-xs" style="background:transparent;border:1px solid var(--border);color:var(--text-secondary);">换一批</button>
+                  </div>
+                </div>
+                <div class="rp-drug-list">
+                  <div class="rp-drug-card"><div class="rpd-name">银翘解毒片</div><div class="rpd-meta"><span>24片/盒</span><span class="rpd-price">¥28.00</span><span>库存:50</span></div></div>
+                  <div class="rp-drug-card"><div class="rpd-name">银黄含片</div><div class="rpd-meta"><span>24片/盒</span><span class="rpd-price">¥28.00</span><span>库存:30</span></div></div>
+                  <div class="rp-drug-card"><div class="rpd-name">蒲地蓝消炎口服液</div><div class="rpd-meta"><span>10支/盒</span><span class="rpd-price">¥35.00</span><span>库存:45</span></div></div>
+                  <div class="rp-drug-card"><div class="rpd-name">双黄连口服液</div><div class="rpd-meta"><span>10支/盒</span><span class="rpd-price">¥32.00</span><span>库存:25</span></div></div>
+                  <div class="rp-drug-card out-of-stock"><div class="rpd-name">桑菊饮片</div><div class="rpd-meta"><span>100片/瓶</span><span class="rpd-price">¥25.00</span><span class="rpd-oos">缺货</span></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="rx-table-wrap">
+              <div class="rx-table-header">
+                <div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div>
+              </div>
+              <div class="rx-table-body">
+                <div class="rx-row"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input type="text" placeholder="手动敲击拼音检索..."></div><div class="rx-td rx-col-spec"><input type="text" placeholder="规格"></div><div class="rx-td rx-col-price"><input type="text" placeholder="0.00"></div><div class="rx-td rx-col-usage"><input type="text" placeholder="用法用量"></div><div class="rx-td rx-col-qty"><input type="text" placeholder="数量"></div><div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-bar">
+            <button class="btn btn-outline">复诊</button>
+            <button class="btn btn-success">提交并打印</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 10: 接诊工作站 - 处方填写中（有药品数据）
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">10. 接诊工作站 — 处方填写中（已导入药品）</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>09:42</span></div>
+      <div class="at-right"><span class="at-user">张仲景</span></div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item"><span class="ni-label">首页</span></div>
+        <div class="nav-item active"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue">
+          <div class="wsq-header"><div class="wsq-title">患者队列 <span class="wsq-count">(12人)</span></div></div>
+          <div class="wsq-list">
+            <div class="wsq-group"><div class="wsqg-header"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--success);"></span>就诊中 (1人)</div><div class="wsq-item current"><span class="wsqi-name">02号 赵丽</span></div></div>
+          </div>
+        </div>
+        <div class="ws-main-area">
+          <div class="patient-bar">
+            <span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span>
+            <div class="pb-meta"><span>女</span><span>|</span><span>32岁</span><span>|</span><span>P20240002</span></div>
+            <span class="pb-allergy safe">无</span>
+            <button class="btn-history">历史</button>
+          </div>
+          <div class="ws-main-scroll">
+            <div class="record-area">
+              <div class="section-title">诊疗记录</div>
+              <div class="complaint-row"><div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">主诉</div><textarea>咳嗽咽痛3天，伴有轻微发热</textarea></div>
+              <div class="inspect-row">
+                <div class="inspect-item"><label>望诊</label><textarea>舌红苔薄黄</textarea></div>
+                <div class="inspect-item"><label>切诊(脉诊)</label><textarea>脉浮数</textarea></div>
+              </div>
+            </div>
+            <div class="diag-search-area">
+              <div class="ds-row-2">
+                <div class="ds-field"><label>疾病病名：</label><input type="text" value="风热感冒 (BEG010)" class="saved" readonly></div>
+                <div class="ds-field"><label>辨证证候：</label><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;"><div class="ds-saved-tag visible">诊断已保存</div></div>
+            </div>
+            <div class="recommend-panel expanded">
+              <div class="rp-inner">
+                <div class="rp-header"><div class="rp-title">智能推荐 (基于当前证候: 风热犯肺证 触发)</div></div>
+                <div class="rp-scheme-header">
+                  <span class="rp-scheme-name">方案 A: 经典中成药组合</span>
+                  <button class="btn btn-xs btn-outline">一键导入可用药品 (4)</button>
+                </div>
+                <div class="rp-drug-line">· 银翘解毒片 (1盒) —— ¥28.00/盒 | 库存: 50</div>
+                <div class="rp-drug-line">· 银黄含片 (1盒) —— ¥28.00/盒 | 库存: 30</div>
+                <div class="rp-drug-line">· 蒲地蓝消炎口服液 (1盒) —— ¥35.00/盒 | 库存: 45</div>
+                <div class="rp-drug-line out-of-stock"><span class="rpd-name-strike">桑菊饮片 (1瓶)</span> —— ¥25.00/瓶 | <span class="rpd-oos-tag">缺货 (可用: 0)</span></div>
+              </div>
+            </div>
+            <div class="rx-summary-bar visible"><span>处方明细 (共 3 项，总计: <span class="total-amount">¥84.00</span>)</span></div>
+            <div class="rx-table-wrap">
+              <div class="rx-table-header">
+                <div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div>
+              </div>
+              <div class="rx-table-body">
+                <div class="rx-row"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input type="text" value="银翘解毒片"></div><div class="rx-td rx-col-spec"><input type="text" value="24片/盒"></div><div class="rx-td rx-col-price"><input type="text" value="28.00"></div><div class="rx-td rx-col-usage"><input type="text" value="口服"></div><div class="rx-td rx-col-qty"><input type="text" value="1"></div><div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div></div>
+                <div class="rx-row"><div class="rx-td rx-col-idx">2</div><div class="rx-td rx-col-drug"><input type="text" value="银黄含片"></div><div class="rx-td rx-col-spec"><input type="text" value="24片/盒"></div><div class="rx-td rx-col-price"><input type="text" value="28.00"></div><div class="rx-td rx-col-usage"><input type="text" value="口服"></div><div class="rx-td rx-col-qty"><input type="text" value="1"></div><div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div></div>
+                <div class="rx-row"><div class="rx-td rx-col-idx">3</div><div class="rx-td rx-col-drug"><input type="text" value="蒲地蓝消炎口服液"></div><div class="rx-td rx-col-spec"><input type="text" value="10支/盒"></div><div class="rx-td rx-col-price"><input type="text" value="35.00"></div><div class="rx-td rx-col-usage"><input type="text" value="口服"></div><div class="rx-td rx-col-qty"><input type="text" value="1"></div><div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-bar">
+            <button class="btn btn-outline">复诊</button>
+            <button class="btn btn-success">提交并打印</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 11: 接诊工作站 - 诊断下拉展开
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">11. 接诊工作站 — 诊断检索下拉展开</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>09:36</span></div>
+      <div class="at-right"><span class="at-user">张仲景</span></div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item"><span class="ni-label">首页</span></div>
+        <div class="nav-item active"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue">
+          <div class="wsq-header"><div class="wsq-title">患者队列 <span class="wsq-count">(12人)</span></div></div>
+          <div class="wsq-list"><div class="wsq-group"><div class="wsqg-header"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--success);"></span>就诊中 (1人)</div><div class="wsq-item current"><span class="wsqi-name">02号 赵丽</span></div></div></div>
+        </div>
+        <div class="ws-main-area">
+          <div class="patient-bar">
+            <span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span>
+            <div class="pb-meta"><span>女</span><span>|</span><span>32岁</span><span>|</span><span>P20240002</span></div>
+            <span class="pb-allergy safe">无</span>
+            <button class="btn-history">历史</button>
+          </div>
+          <div class="ws-main-scroll">
+            <div class="record-area">
+              <div class="section-title">诊疗记录</div>
+              <div class="complaint-row"><textarea>咳嗽咽痛3天</textarea></div>
+              <div class="inspect-row"><div class="inspect-item"><label>望诊</label><textarea>舌红苔薄黄</textarea></div><div class="inspect-item"><label>脉诊</label><textarea>脉浮数</textarea></div></div>
+            </div>
+            <div class="diag-search-area" style="position:relative;z-index:60;">
+              <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">中医诊断</div>
+              <div class="ds-row-2">
+                <div class="ds-field" style="position:relative;z-index:61;">
+                  <label>疾病病名：</label>
+                  <input type="text" value="fr" placeholder="拼音首字母检索">
+                  <div class="diag-dropdown open" style="left:0;right:0;">
+                    <div class="dd-hint">键盘 上下移动，Enter 键确认选择</div>
+                    <div class="dd-item active"><span>▶ 风热感冒</span><span class="dd-code">编码: BEG010</span></div>
+                    <div class="dd-item"><span>  风寒感冒</span><span class="dd-code">编码: BEG005</span></div>
+                  </div>
+                </div>
+                <div class="ds-field"><label>辨证证候：</label><input type="text" placeholder="拼音首字母检索"></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;"><button class="btn btn-primary btn-sm ds-save-btn">提交并保存诊断</button></div>
+            </div>
+            <div class="rx-table-wrap">
+              <div class="rx-table-header">
+                <div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div>
+              </div>
+              <div class="rx-table-body"><div class="rx-locked-placeholder"><span class="lock-icon"></span><p>请先在上方选择并保存诊断<br>即可开始开具处方</p></div></div>
+            </div>
+          </div>
+          <div class="bottom-bar"><button class="btn btn-outline">复诊</button><button class="btn btn-success">提交并打印</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 12: 接诊工作站 - 药品搜索下拉
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">12. 接诊工作站 — 处方药品搜索下拉</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span class="at-sep" style="margin:0 10px;"></span> <span>09:43</span></div>
+      <div class="at-right"><span class="at-user">张仲景</span></div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item"><span class="ni-label">首页</span></div>
+        <div class="nav-item active"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue">
+          <div class="wsq-header"><div class="wsq-title">患者队列</div></div>
+          <div class="wsq-list"><div class="wsq-item current"><span class="wsqi-name">02号 赵丽</span></div></div>
+        </div>
+        <div class="ws-main-area">
+          <div class="patient-bar">
+            <span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span>
+            <div class="pb-meta"><span>女</span><span>|</span><span>32岁</span></div>
+            <span class="pb-allergy safe">无</span>
+            <button class="btn-history">历史</button>
+          </div>
+          <div class="ws-main-scroll">
+            <div class="record-area">
+              <div class="complaint-row"><textarea>咳嗽咽痛3天</textarea></div>
+            </div>
+            <div class="diag-search-area">
+              <div class="ds-row-2">
+                <div class="ds-field"><input type="text" value="风热感冒 (BEG010)" class="saved" readonly></div>
+                <div class="ds-field"><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;"><div class="ds-saved-tag visible">诊断已保存</div></div>
+            </div>
+            <div class="rx-table-wrap">
+              <div class="rx-table-header">
+                <div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div>
+              </div>
+              <div class="rx-table-body">
+                <div class="rx-row">
+                  <div class="rx-td rx-col-idx">1</div>
+                  <div class="rx-td rx-col-drug" style="position:relative;z-index:35;">
+                    <div style="position:relative;width:100%;">
+                      <input type="text" value="银" placeholder="手动敲击拼音检索...">
+                      <div class="rx-drug-dropdown open" style="left:0;right:0;top:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xs);box-shadow:var(--shadow-lg);z-index:30;max-height:180px;overflow-y:auto;position:absolute;">
+                        <div class="rx-dd-item active" style="padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border-light);background:var(--primary-lighter);">银翘解毒片 · 24片/盒 · ¥28.00</div>
+                        <div class="rx-dd-item" style="padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border-light);">银黄含片 · 24片/盒 · ¥28.00</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rx-td rx-col-spec"><input type="text" placeholder="规格"></div>
+                  <div class="rx-td rx-col-price"><input type="text" placeholder="0.00"></div>
+                  <div class="rx-td rx-col-usage"><input type="text" placeholder="用法用量"></div>
+                  <div class="rx-td rx-col-qty"><input type="text" placeholder="数量"></div>
+                  <div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-bar"><button class="btn btn-outline">复诊</button><button class="btn btn-success">提交并打印</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 13: 接诊工作站 - 处方已锁定（只读）
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">13. 接诊工作站 — 处方已锁定（只读状态）</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span>09:45</span></div>
+      <div class="at-right"><span class="at-user">张仲景</span></div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div class="app-nav">
+        <div class="nav-item"><span class="ni-label">首页</span></div>
+        <div class="nav-item active"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue"><div class="wsq-header"><div class="wsq-title">患者队列</div></div><div class="wsq-item current"><span>02号 赵丽</span></div></div>
+        <div class="ws-main-area">
+          <div class="patient-bar">
+            <span class="pb-name">赵丽</span>
+            <span style="color:var(--text-muted);">|</span>
+            <div class="pb-meta"><span>女</span><span>|</span><span>32岁</span><span>|</span><span>P20240002</span></div>
+            <span class="pb-allergy safe">无</span>
+          </div>
+          <div class="ws-main-scroll">
+            <div class="diag-search-area">
+              <div class="ds-row-2">
+                <div class="ds-field"><input type="text" value="风热感冒 (BEG010)" class="saved" readonly></div>
+                <div class="ds-field"><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;"><div class="ds-saved-tag visible">诊断已保存</div></div>
+            </div>
+            <div class="rx-summary-bar visible"><span>处方明细 (共 2 项，总计: <span class="total-amount">¥56.00</span>)</span></div>
+            <div class="rx-table-wrap">
+              <div class="rx-table-header">
+                <div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div>
+              </div>
+              <div class="rx-table-body">
+                <div class="rx-row locked"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input type="text" value="银翘解毒片"></div><div class="rx-td rx-col-spec"><input type="text" value="24片/盒"></div><div class="rx-td rx-col-price"><input type="text" value="28.00"></div><div class="rx-td rx-col-usage"><input type="text" value="口服"></div><div class="rx-td rx-col-qty"><input type="text" value="1"></div><div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div></div>
+                <div class="rx-row locked"><div class="rx-td rx-col-idx">2</div><div class="rx-td rx-col-drug"><input type="text" value="银黄含片"></div><div class="rx-td rx-col-spec"><input type="text" value="24片/盒"></div><div class="rx-td rx-col-price"><input type="text" value="28.00"></div><div class="rx-td rx-col-usage"><input type="text" value="口服"></div><div class="rx-td rx-col-qty"><input type="text" value="1"></div><div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-bar"><button class="btn btn-outline">复诊</button><button class="btn btn-success">提交并打印</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 14: 接诊工作站 - 历史抽屉打开
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">14. 接诊工作站 — 历史复诊抽屉（侧边滑入）</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;overflow:hidden;">
+    <div class="app-topbar">
+      <div class="at-left">XX市中医药诊所 HIS 系统 <span>09:40</span></div>
+      <div class="at-right"><span class="at-user">张仲景</span></div>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;position:relative;">
+      <div class="app-nav">
+        <div class="nav-item"><span class="ni-label">首页</span></div>
+        <div class="nav-item active"><span class="ni-label">接诊</span></div>
+      </div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue"><div class="wsq-header"><div class="wsq-title">患者队列</div></div><div class="wsq-item current"><span>02号 赵丽</span></div></div>
+        <div class="ws-main-area">
+          <div class="patient-bar">
+            <span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span>
+            <div class="pb-meta"><span>女</span><span>|</span><span>32岁</span><span>|</span><span>P20240002</span></div>
+            <span class="pb-allergy safe">无</span>
+            <button class="btn-history">历史</button>
+          </div>
+          <div class="ws-main-scroll">
+            <div class="record-area"><div class="complaint-row"><textarea>咳嗽咽痛3天</textarea></div></div>
+            <div class="diag-search-area">
+              <div class="ds-row-2">
+                <div class="ds-field"><input type="text" value="风热感冒 (BEG010)" class="saved" readonly></div>
+                <div class="ds-field"><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;"><div class="ds-saved-tag visible">诊断已保存</div></div>
+            </div>
+            <div class="rx-table-wrap">
+              <div class="rx-table-header"><div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div><div class="rx-th rx-col-price">单价(元)</div><div class="rx-th rx-col-usage">用法用量</div><div class="rx-th rx-col-qty">数量</div><div class="rx-th rx-col-actions">操作</div></div>
+              <div class="rx-table-body"><div class="rx-row"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input value="银翘解毒片"></div><div class="rx-td rx-col-spec"><input value="24片/盒"></div><div class="rx-td rx-col-price"><input value="28.00"></div><div class="rx-td rx-col-usage"><input value="口服"></div><div class="rx-td rx-col-qty"><input value="1"></div><div class="rx-td rx-col-actions"><button class="rx-delete">×</button></div></div></div>
+            </div>
+          </div>
+          <div class="bottom-bar"><button class="btn btn-outline">复诊</button><button class="btn btn-success">提交并打印</button></div>
+        </div>
+      </div>
+      <!-- History Overlay + Drawer -->
+      <div class="history-overlay" style="display:block;position:absolute;inset:0;background:rgba(15,59,94,0.25);z-index:150;"></div>
+      <div class="history-drawer" style="position:absolute;top:0;right:0;width:380px;height:100%;background:#fff;z-index:151;box-shadow:-4px 0 30px rgba(15,59,94,0.12);display:flex;flex-direction:column;overflow:hidden;">
+        <div class="hd-header"><h3>历史复诊 — 赵丽</h3><button class="hd-close">&times;</button></div>
+        <div class="hd-body">
+          <div class="hd-visit-card">
+            <div class="hdv-header"><span class="hdv-date">2026-06-10</span><span class="hdv-diag">风热犯肺证</span></div>
+            <div class="hdv-drugs">· 银翘解毒片 ×2盒<br>· 银黄含片 ×1盒</div>
+            <div class="hdv-actions"><button class="btn-hd-copy">复制此方</button></div>
+          </div>
+          <div class="hd-visit-card">
+            <div class="hdv-header"><span class="hdv-date">2026-05-22</span><span class="hdv-diag">外感风寒</span></div>
+            <div class="hdv-drugs">· 感冒清热颗粒 ×3盒</div>
+            <div class="hdv-actions"><button class="btn-hd-copy">复制此方</button></div>
+          </div>
+          <div class="hd-visit-card">
+            <div class="hdv-header"><span class="hdv-date">2026-04-15</span><span class="hdv-diag">咳嗽变异性哮喘</span></div>
+            <div class="hdv-drugs">· 苏黄止咳胶囊 ×2盒<br>· 橘红痰咳液 ×1瓶</div>
+            <div class="hdv-actions"><button class="btn-hd-copy">复制此方</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 15: 接诊工作站 - 理疗弹窗（针灸 tab）
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">15. 接诊工作站 — 理疗弹窗：针灸（选中项目）</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;overflow:hidden;">
+    <div class="app-topbar"><div class="at-left">XX市中医药诊所 HIS 系统</div><div class="at-right"><span class="at-user">张仲景</span></div></div>
+    <div style="display:flex;flex:1;overflow:hidden;position:relative;">
+      <div class="app-nav"><div class="nav-item active"><span class="ni-label">接诊</span></div></div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue"><div class="wsq-item current"><span>02号 赵丽</span></div></div>
+        <div class="ws-main-area">
+          <div class="patient-bar"><span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span><span>女</span><span>|</span><span>32岁</span></div>
+          <div class="ws-main-scroll">
+            <div class="diag-search-area"><div class="ds-row-2"><div class="ds-field"><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div></div></div>
+            <div class="rx-table-wrap"><div class="rx-table-header"><div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div><div class="rx-th rx-col-spec">规格</div></div><div class="rx-table-body"><div class="rx-row"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input value="银翘解毒片"></div></div></div></div>
+          </div>
+          <div class="bottom-bar"><button class="btn btn-outline">复诊</button><button class="btn btn-success">提交并打印</button></div>
+        </div>
+      </div>
+      <!-- Physio Modal Overlay -->
+      <div class="modal-overlay" style="display:flex;position:absolute;inset:0;background:rgba(15,59,94,0.35);z-index:200;align-items:center;justify-content:center;">
+        <div class="modal-content" style="max-width:480px;">
+          <div class="modal-header"><h3>理疗申请</h3><button class="close-btn">&times;</button></div>
+          <div class="modal-body">
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">请选择理疗类别及具体项目：</p>
+            <div class="physio-layout">
+              <div class="physio-left">
+                <div class="physio-cat active">针灸</div>
+                <div class="physio-cat">艾灸</div>
+              </div>
+              <div class="physio-right">
+                <div class="physio-type selected"><div class="pt-check">✓</div><span>普通毫针刺</span></div>
+                <div class="physio-type selected"><div class="pt-check">✓</div><span>耳穴压豆</span></div>
+                <div class="physio-type"><div class="pt-check">✓</div><span>电针</span></div>
+                <div class="physio-type"><div class="pt-check">✓</div><span>皮肤针</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline">取消</button>
+            <button class="btn btn-primary">确认申请</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 16: 接诊工作站 - 理疗弹窗（艾灸 tab）
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">16. 接诊工作站 — 理疗弹窗：艾灸（不同 tab 内容）</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;overflow:hidden;">
+    <div class="app-topbar"><div class="at-left">XX市中医药诊所 HIS 系统</div><div class="at-right"><span class="at-user">张仲景</span></div></div>
+    <div style="display:flex;flex:1;overflow:hidden;position:relative;">
+      <div class="app-nav"><div class="nav-item active"><span class="ni-label">接诊</span></div></div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue"><div class="wsq-item current"><span>02号 赵丽</span></div></div>
+        <div class="ws-main-area">
+          <div class="patient-bar"><span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span><span>女</span><span>|</span><span>32岁</span></div>
+          <div class="ws-main-scroll">
+            <div class="diag-search-area"><div class="ds-row-2"><div class="ds-field"><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div></div></div>
+            <div class="rx-table-wrap"><div class="rx-table-header"><div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div></div><div class="rx-table-body"><div class="rx-row"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input value="银翘解毒片"></div></div></div></div>
+          </div>
+          <div class="bottom-bar"><button class="btn btn-outline">复诊</button><button class="btn btn-success">提交并打印</button></div>
+        </div>
+      </div>
+      <!-- Physio Modal - Moxibustion Tab -->
+      <div class="modal-overlay" style="display:flex;position:absolute;inset:0;background:rgba(15,59,94,0.35);z-index:200;align-items:center;justify-content:center;">
+        <div class="modal-content" style="max-width:480px;">
+          <div class="modal-header"><h3>理疗申请</h3><button class="close-btn">&times;</button></div>
+          <div class="modal-body">
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">请选择理疗类别及具体项目：</p>
+            <div class="physio-layout">
+              <div class="physio-left">
+                <div class="physio-cat">针灸</div>
+                <div class="physio-cat active">艾灸</div>
+              </div>
+              <div class="physio-right">
+                <div class="physio-type selected"><div class="pt-check">✓</div><span>艾条悬灸</span></div>
+                <div class="physio-type"><div class="pt-check">✓</div><span>温针灸</span></div>
+                <div class="physio-type"><div class="pt-check">✓</div><span>艾盒灸</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline">取消</button>
+            <button class="btn btn-primary">确认申请</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 17: 接诊工作站 - 复诊弹窗（已选日期）
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">17. 接诊工作站 — 复诊预约弹窗（日期已选）</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;overflow:hidden;">
+    <div class="app-topbar"><div class="at-left">XX市中医药诊所 HIS 系统</div><div class="at-right"><span class="at-user">张仲景</span></div></div>
+    <div style="display:flex;flex:1;overflow:hidden;position:relative;">
+      <div class="app-nav"><div class="nav-item active"><span class="ni-label">接诊</span></div></div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue"><div class="wsq-item current"><span>02号 赵丽</span></div></div>
+        <div class="ws-main-area">
+          <div class="patient-bar"><span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span><span>女</span><span>|</span><span>32岁</span></div>
+          <div class="ws-main-scroll">
+            <div class="diag-search-area"><div class="ds-row-2"><div class="ds-field"><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div></div></div>
+            <div class="rx-table-wrap"><div class="rx-table-header"><div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div></div><div class="rx-table-body"><div class="rx-row"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input value="银翘解毒片"></div></div></div></div>
+          </div>
+          <div class="bottom-bar"><button class="btn btn-outline">复诊</button><button class="btn btn-success">提交并打印</button></div>
+        </div>
+      </div>
+      <!-- Followup Modal Overlay -->
+      <div class="modal-overlay" style="display:flex;position:absolute;inset:0;background:rgba(15,59,94,0.35);z-index:200;align-items:center;justify-content:center;">
+        <div class="modal-content" style="max-width:440px;">
+          <div class="modal-header"><h3>复诊预约</h3><button class="close-btn">&times;</button></div>
+          <div class="modal-body">
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">请选择复诊日期：</p>
+            <div class="selection-cards">
+              <div class="selection-card selected"><div class="sc-check">✓</div><div class="sc-info"><div class="sc-title">明日（周二）</div><div class="sc-desc">2026年6月30日</div></div></div>
+              <div class="selection-card"><div class="sc-check">✓</div><div class="sc-info"><div class="sc-title">后日（周三）</div><div class="sc-desc">2026年7月1日</div></div></div>
+              <div class="selection-card"><div class="sc-check">✓</div><div class="sc-info"><div class="sc-title">第三日（周四）</div><div class="sc-desc">2026年7月2日</div></div></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline">取消</button>
+            <button class="btn btn-primary">确认预约</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 18: 接诊工作站 - 就诊历史弹窗
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">18. 接诊工作站 — 就诊历史弹窗</div>
+  <div class="desktop desktop-ws" style="display:flex;flex-direction:column;overflow:hidden;">
+    <div class="app-topbar"><div class="at-left">XX市中医药诊所 HIS 系统</div><div class="at-right"><span class="at-user">张仲景</span></div></div>
+    <div style="display:flex;flex:1;overflow:hidden;position:relative;">
+      <div class="app-nav"><div class="nav-item active"><span class="ni-label">接诊</span></div></div>
+      <div class="ws-flex" style="flex:1;">
+        <div class="ws-queue"><div class="wsq-item current"><span>02号 赵丽</span></div></div>
+        <div class="ws-main-area">
+          <div class="patient-bar"><span class="pb-name">赵丽</span><span style="color:var(--text-muted);">|</span><span>女</span><span>|</span><span>32岁</span></div>
+          <div class="ws-main-scroll">
+            <div class="diag-search-area"><div class="ds-row-2"><div class="ds-field"><input type="text" value="风热犯肺证 (BZF020)" class="saved" readonly></div></div></div>
+            <div class="rx-table-wrap"><div class="rx-table-header"><div class="rx-th rx-col-idx">序号</div><div class="rx-th rx-col-drug">药品名称</div></div><div class="rx-table-body"><div class="rx-row"><div class="rx-td rx-col-idx">1</div><div class="rx-td rx-col-drug"><input value="银翘解毒片"></div></div></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- History Modal Overlay -->
+      <div class="modal-overlay" style="display:flex;position:absolute;inset:0;background:rgba(15,59,94,0.35);z-index:200;align-items:center;justify-content:center;">
+        <div class="modal-content" style="max-width:480px;">
+          <div class="modal-header"><h3>就诊历史 — 赵丽</h3><button class="close-btn">&times;</button></div>
+          <div class="modal-body">
+            <div class="history-item"><div class="h-date">2026-06-10</div><div class="h-diagnosis">风热犯肺证</div><div class="h-prescription">银翘解毒片 × 2盒 · 银黄含片 × 1盒</div></div>
+            <div class="history-item"><div class="h-date">2026-05-22</div><div class="h-diagnosis">外感风寒</div><div class="h-prescription">感冒清热颗粒 × 3盒</div></div>
+            <div class="history-item"><div class="h-date">2026-04-15</div><div class="h-diagnosis">咳嗽变异性哮喘</div><div class="h-prescription">苏黄止咳胶囊 × 2盒 · 橘红痰咳液 × 1瓶</div></div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary">开始接诊</button>
+            <button class="btn btn-outline">关闭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 19: Toast 状态合集
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">19. Toast 提示 — 成功 / 警告 / 错误</div>
+  <div class="desktop desktop-toast-only" style="background:var(--bg);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;">
+    <div class="toast success-toast" style="position:static;opacity:1;transform:none;">诊断已保存，推荐方案已加载</div>
+    <div class="toast warning-toast" style="position:static;opacity:1;transform:none;">请先完成当前就诊</div>
+    <div class="toast error-toast" style="position:static;opacity:1;transform:none;">请先检索并选择疾病病名</div>
+    <div class="toast" style="position:static;opacity:1;transform:none;background:var(--text);">已导入 4 种可用药品</div>
+  </div>
+</div>
+
+<!-- ================================================================
+     ARTBOARD 20: 提交成功页
+     ================================================================ -->
+<div class="artboard-wrap">
+  <div class="artboard-label">20. 提交成功 — 处方已提交（含处方明细）</div>
+  <div class="desktop desktop-complete" style="background:var(--bg);">
+    <div class="header" style="border-radius:0;"><div class="header-left"><h1>完成</h1><div class="header-sub">处方已提交</div></div></div>
+    <div style="padding:20px 24px;">
+      <div class="success-page" style="padding-bottom:0;">
+        <div class="check-circle"></div>
+        <h2>处方已提交</h2>
+        <p class="sub">处方号：#R20240629-001</p>
+        <p style="font-size:13px;color:var(--text-secondary);margin-top:8px;">赵丽 · 共 2 项 · 合计 ¥56.00</p>
+        <div style="background:var(--primary-lighter);border-radius:var(--radius-sm);padding:14px;margin:22px 0;font-size:13px;color:var(--primary);text-align:left;">处方已发送至药房，待患者缴费后配药</div>
+      </div>
+      <div class="card">
+        <div class="card-header">处方明细</div>
+        <div style="overflow-x:auto;">
+          <table class="complete-rx-table">
+            <thead><tr><th>序号</th><th>药品名称</th><th>规格</th><th>数量</th><th>单价</th><th>金额</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>银翘解毒片</td><td>24片/盒</td><td>1盒</td><td>¥28.00</td><td>¥28.00</td></tr>
+              <tr><td>2</td><td>银黄含片</td><td>24片/盒</td><td>1盒</td><td>¥28.00</td><td>¥28.00</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="5" style="text-align:right;font-weight:600;padding:8px 12px;">合计：</td><td style="font-weight:700;color:#b45309;padding:8px 12px;">¥56.00</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:320px;margin:20px auto 0;">
+        <button class="btn btn-primary">接诊下一位</button>
+        <button class="btn btn-outline">返回列表</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /board-grid -->
+
+</body>
+</html>

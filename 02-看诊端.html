@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>XX市中医药诊所 HIS 系统</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Google Fonts removed - blocked in mainland China. Using system fonts instead. -->
 <style>
 /* ========================================
  Design System
@@ -678,6 +678,7 @@ body {
 .hc-drug-item .hcd-num.gold { background:#fef3c7; color:#92400e; }
 .hc-drug-item .hcd-num.silver { background:#f1f5f9; color:#475569; }
 .hc-drug-item .hcd-num.bronze { background:#fed7aa; color:#9a3412; }
+.hc-drug-item .hcd-num.normal { background:#f1f0ec; color:var(--text-muted); }
 .hc-drug-item .hcd-name { flex:1; }
 .hc-drug-item .hcd-stat { color:var(--text-muted); font-size:12px; }
 .hc-report-link { display:block; text-align:right; padding:8px 0 0; font-size:12px; color:var(--primary); cursor:pointer; }
@@ -735,6 +736,37 @@ body {
 
 
 .app-body { display:flex; flex:1; overflow:hidden; min-height:0; }
+
+/* Physio & Follow-up Selection Cards */
+.selection-cards { display: flex; flex-direction: column; gap: 10px; }
+.selection-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition); background: #fafaf8; }
+.selection-card:hover { border-color: var(--primary); background: var(--primary-lighter); }
+.selection-card.selected { border-color: var(--primary); background: var(--primary-lighter); box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+.selection-card .sc-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all var(--transition); font-size: 12px; color: transparent; }
+.selection-card.selected .sc-check { border-color: var(--primary); background: var(--primary); color: #fff; }
+.selection-card .sc-info { flex: 1; }
+.selection-card .sc-info .sc-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.selection-card .sc-info .sc-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.selection-card .sc-icon { font-size: 24px; flex-shrink: 0; }
+
+/* Two-column physio modal */
+.physio-layout { display: flex; gap: 16px; min-height: 200px; }
+.physio-left { width: 130px; flex-shrink: 0; border-right: 1px solid var(--border); padding-right: 12px; display: flex; flex-direction: column; gap: 8px; }
+.physio-left .physio-cat { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 600; text-align: center; transition: all var(--transition); background: #fafaf8; color: var(--text); }
+.physio-left .physio-cat:hover { border-color: var(--primary); background: var(--primary-lighter); }
+.physio-left .physio-cat.active { border-color: var(--primary); background: var(--primary-lighter); color: var(--primary); box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+.physio-right { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.physio-right .physio-type { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; transition: all var(--transition); background: #fafaf8; display: flex; align-items: center; gap: 10px; }
+.physio-right .physio-type:hover { border-color: var(--primary); background: var(--primary-lighter); }
+.physio-right .physio-type.selected { border-color: var(--primary); background: var(--primary-lighter); box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+.physio-right .physio-type .pt-check { width: 20px; height: 20px; border-radius: 4px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; color: transparent; transition: all var(--transition); }
+.physio-right .physio-type.selected .pt-check { border-color: var(--primary); background: var(--primary); color: #fff; }
+.physio-right .physio-placeholder { flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:13px; }
+@media (max-width:480px) {
+ .physio-layout { flex-direction: column; }
+ .physio-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 12px; flex-direction: row; flex-wrap: wrap; }
+ .physio-left .physio-cat { flex: 1; min-width: 80px; }
+}
 </style>
 </head>
 <body>
@@ -780,9 +812,6 @@ body {
   <div class="app-nav" id="appNav">
     <div class="nav-item active" onclick="switchTab('waiting')"><span class="ni-label">首页</span></div>
     <div class="nav-item" onclick="switchTab('workstation')"><span class="ni-label">接诊</span></div>
-    <div class="nav-item" onclick="switchTab('stats')"><span class="ni-label">统计</span></div>
-    <div class="nav-item" onclick="switchTab('rxhistory')"><span class="ni-label">处方</span></div>
-    <div class="nav-item" onclick="switchTab('settings')"><span class="ni-label">设置</span></div>
   </div>
 
       <div class="app-content">
@@ -794,19 +823,16 @@ body {
     <div class="home-page">
       <div class="home-greeting">
         <div class="hg-line1">早上好，张仲景医生</div>
-        <div class="hg-line2">您今天上午共有 45 个预约号源</div>
       </div>
 
       <div class="home-actions">
         <button class="ha-btn primary" onclick="go('workstation');initWorkstation('赵丽','女','32','P20240002','无')">开始接诊 (按排队顺序)</button>
-        <button class="ha-btn outline" onclick="showToast('排班表功能')">我的排班表</button>
       </div>
 
       <!-- Queue Quick View -->
       <div class="home-queue-card">
         <div class="hqc-header">
           <div class="hqc-title">今日队列速览 <span class="hqc-count">(当前候诊: 12 人)</span></div>
-          <span class="hqc-more" onclick="showToast('查看完整候诊大屏')">查看完整候诊大屏</span>
         </div>
         <div class="hqc-item">
           <div class="hqci-avatar" style="background:#d97706;">赵</div>
@@ -832,6 +858,22 @@ body {
           </div>
           <button class="hqci-btn" onclick="showToast('请先完成当前就诊')">呼叫并接诊</button>
         </div>
+        <div class="hqc-item">
+          <div class="hqci-avatar" style="background:#059669;">刘</div>
+          <div class="hqci-info">
+            <div class="hqci-name">刘德福 <span class="hqci-tag followup">复诊</span></div>
+            <div class="hqci-dept">腰椎间盘突出</div>
+          </div>
+          <button class="hqci-btn" onclick="showToast('请先完成当前就诊')">呼叫并接诊</button>
+        </div>
+        <div class="hqc-item">
+          <div class="hqci-avatar" style="background:#7c3aed;">陈</div>
+          <div class="hqci-info">
+            <div class="hqci-name">陈明 <span class="hqci-tag initial">初诊</span></div>
+            <div class="hqci-dept">颈椎病</div>
+          </div>
+          <button class="hqci-btn" onclick="showToast('请先完成当前就诊')">呼叫并接诊</button>
+        </div>
       </div>
 
       <!-- Dashboard Core Metrics -->
@@ -842,37 +884,28 @@ body {
           <div class="hm-change up">+ 环比上月 +5%</div>
         </div>
         <div class="home-metric">
-          <div class="hm-label">门诊总收入</div>
-          <div class="hm-value"><span class="hm-currency">¥</span>145,200</div>
-          <div class="hm-change up">+ 环比上月 +12%</div>
+          <div class="hm-label">今日接诊量</div>
+          <div class="hm-value">24 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div>
+          <div class="hm-sub">当前已完成 18 人，进行中 2 人</div>
         </div>
         <div class="home-metric">
-          <div class="hm-label">AI 推荐方案采纳率</div>
-          <div class="hm-value">82.5<span style="font-size:13px;font-weight:400;color:var(--text-secondary);">%</span></div>
-          <div class="hm-sub">基于证候规范化开方</div>
+          <div class="hm-label">本周接诊量</div>
+          <div class="hm-value">112 <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">人次</span></div>
+          <div class="hm-change up">+ 较上周 +8%</div>
         </div>
       </div>
 
       <!-- Charts & Rankings -->
       <div class="home-chart-row">
         <div class="home-chart-card">
-          <div class="hcc-title">收入构成分析</div>
-          <div class="hc-pie-wrap">
-            <div class="hc-pie"><div class="hc-pie-inner">收入</div></div>
-            <div class="hc-legend">
-              <div class="hcl-item"><span class="hcl-dot" style="background:var(--primary);"></span><span>中成药费</span><span class="hcl-val">80%</span></div>
-              <div class="hcl-item"><span class="hcl-dot" style="background:var(--primary-lighter);"></span><span>诊查/挂号</span><span class="hcl-val">20%</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="home-chart-card">
           <div class="hcc-title">常用药品排行榜</div>
           <div class="hc-drug-list">
             <div class="hc-drug-item"><div class="hcd-num gold">1</div><span class="hcd-name">参苓白术丸</span><span class="hcd-stat">150 盒</span></div>
             <div class="hc-drug-item"><div class="hcd-num silver">2</div><span class="hcd-name">银翘解毒片</span><span class="hcd-stat">98 盒</span></div>
             <div class="hc-drug-item"><div class="hcd-num bronze">3</div><span class="hcd-name">蒲地蓝消炎口服液</span><span class="hcd-stat">70 盒</span></div>
+            <div class="hc-drug-item"><div class="hcd-num normal">4</div><span class="hcd-name">板蓝根颗粒</span><span class="hcd-stat">65 包</span></div>
+            <div class="hc-drug-item"><div class="hcd-num normal">5</div><span class="hcd-name">连花清瘟胶囊</span><span class="hcd-stat">52 盒</span></div>
           </div>
-          <div class="hc-report-link" onclick="showToast('查看完整临床数据报告')">查看完整临床数据报告</div>
         </div>
       </div>
     </div>
@@ -974,6 +1007,10 @@ body {
           </div>
         </div>
 
+        <div class="rx-toolbar" style="display:flex;align-items:center;gap:10px;padding:0 0 10px;flex-shrink:0;">
+          <button class="btn btn-outline btn-sm" onclick="openPhysioModal()">理疗</button>
+          <span id="physioSelectedLabel" style="font-size:12px;color:var(--text-secondary);display:none;"></span>
+        </div>
         <div class="rx-table-wrap">
           <div class="rx-summary-bar" id="rxSummaryBar"><span class="total-label">处方明细 (共 <span id="rxItemCount">0</span> 项，总计: ¥<span id="rxTotalAmount">0.00</span>)</span></div>
           <div class="rx-table-header" id="rxTableHeader">
@@ -986,9 +1023,8 @@ body {
         </div><!-- /ws-main-scroll -->
 
         <div class="bottom-bar">
-          <button class="btn btn-outline" onclick="confirmBack()">暂停接诊</button>
-          <button class="btn btn-outline" onclick="showToast('就诊已结束')">结束就诊</button>
-          <button class="btn btn-success" id="btnSubmitRx" onclick="submitPrescription()">提交处方</button>
+          <button class="btn btn-outline" onclick="openFollowupModal()">复诊</button>
+          <button class="btn btn-success" id="btnSubmitRx" onclick="submitPrescription()">提交并打印</button>
         </div>
       </div>
     </div>
@@ -1026,41 +1062,6 @@ body {
  </div>
  </div>
 
- <!-- ========================================
- Page: Stats
- ======================================== -->
- <div class="page page-padded" id="stats">
- <div class="header" style="margin:-20px -28px 0;border-radius:0;"><div class="header-left"><h1>统计</h1><div class="header-sub">今日诊疗数据概览</div></div><div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div></div>
- <div style="padding:20px 0 0;">
- <div class="card"><div class="card-header">今日概况</div><div class="stat-row"><div class="stat-card"><div class="num">4</div><div class="lbl">待接诊</div></div><div class="stat-card"><div class="num">2</div><div class="lbl">就诊中</div></div><div class="stat-card"><div class="num">18</div><div class="lbl">已完成</div></div></div></div>
- <div class="card"><div class="card-header"><div class="icon"></div>医生效能</div><div class="record-line"><span class="lbl">平均接诊时长</span><span class="val">12.5 分钟</span></div><div class="record-line"><span class="lbl">今日处方数</span><span class="val">16 张</span></div><div class="record-line"><span class="lbl">中药处方</span><span class="val">10 张</span></div><div class="record-line"><span class="lbl">西药处方</span><span class="val">6 张</span></div></div>
- </div>
- </div>
-
-   <!-- ========================================
-       Page: History
-       ======================================== -->
-  <div class="page page-padded" id="rxhistory">
-    <div class="header" style="margin:-20px -28px 0;border-radius:0;"><span class="back" onclick="go('waiting')">〈</span><div class="header-left"><h1>处方历史</h1><div class="header-sub">近 7 天记录</div></div><div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div></div>
-  <div style="padding:20px 0 0;">
-    <div class="card"><div class="card-header">今日处方 (8)</div>
-      <div class="history-item"><div class="h-date">2026-06-16 10:30</div><div class="h-diagnosis"><span>赵丽 · 风热犯肺证</span><span style="margin-left:auto;color:#b45309;font-weight:600;">¥84.00</span></div><div class="h-prescription">银翘解毒片 × 2盒 · 银黄含片 × 1盒</div></div>
-      <div class="history-item"><div class="h-date">2026-06-16 09:45</div><div class="h-diagnosis"><span>李明 · 腰椎间盘突出</span><span style="margin-left:auto;color:#b45309;font-weight:600;">¥126.00</span></div><div class="h-prescription">腰痛宁胶囊 × 2盒 · 活血止痛膏 × 5贴</div></div>
-      <div class="history-item"><div class="h-date">2026-06-16 09:00</div><div class="h-diagnosis"><span>王芳 · 心脾两虚证</span><span style="margin-left:auto;color:#b45309;font-weight:600;">¥98.00</span></div><div class="h-prescription">归脾丸 × 3盒 · 酸枣仁胶囊 × 2盒</div></div>
-    </div>
-  </div>
-
-<!-- ========================================
- Page: Settings
- ======================================== -->
- <div class="page page-padded" id="settings">
- <div class="header" style="margin:-20px -28px 0;border-radius:0;"><div class="header-left"><h1>设置</h1><div class="header-sub">医生信息与系统配置</div></div><div class="header-right"><div class="doc-badge"><span class="doc-avatar">王</span><div class="doc-info"><span class="doc-name">王建国</span><span class="doc-title">主任医师</span></div></div></div></div>
- <div style="padding:20px 0 0;">
- <div class="card"><div class="card-header">医生信息</div><div class="record-line"><span class="lbl">姓名</span><span class="val">王建国</span></div><div class="record-line"><span class="lbl">职称</span><span class="val">主任医师</span></div><div class="record-line"><span class="lbl">科室</span><span class="val">中医内科</span></div></div>
- <div class="card"><div class="card-header">诊室选择</div><div class="field"><label>当前诊室</label><select id="roomSelect"><option>诊室101</option><option selected>诊室102</option><option>诊室103</option><option>诊室104</option><option>诊室105</option></select></div></div>
- <button class="btn-danger-outline btn-block" onclick="logout()">退出登录</button>
- </div>
- </div>
 </div>
   
   
@@ -1087,6 +1088,61 @@ body {
  
  
  
+</div>
+
+<!-- ========================================
+ Physiotherapy Application Modal (Two-Column)
+ ======================================== -->
+<div class="modal-overlay" id="physioModal" onclick="closePhysioModal(event)">
+ <div class="modal-content" onclick="event.stopPropagation()">
+ <div class="modal-header"><h3>理疗申请</h3><button class="close-btn" onclick="closePhysioModal()">&times;</button></div>
+ <div class="modal-body">
+ <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">请选择理疗类别及具体项目：</p>
+ <div class="physio-layout">
+ <div class="physio-left" id="physioLeft">
+ <div class="physio-cat active" onclick="selectPhysioCategory(this)" data-cat="acupuncture">针灸</div>
+ <div class="physio-cat" onclick="selectPhysioCategory(this)" data-cat="moxibustion">艾灸</div>
+ </div>
+ <div class="physio-right" id="physioRight">
+ <!-- JS populated -->
+ </div>
+ </div>
+ </div>
+ <div class="modal-footer">
+ <button class="btn btn-outline" onclick="closePhysioModal()">取消</button>
+ <button class="btn btn-primary" id="btnConfirmPhysio" onclick="submitPhysio()" disabled>确认申请</button>
+ </div>
+ </div>
+</div>
+
+<!-- ========================================
+ Follow-up Visit Modal
+ ======================================== -->
+<div class="modal-overlay" id="followupModal" onclick="closeFollowupModal(event)">
+ <div class="modal-content" onclick="event.stopPropagation()">
+ <div class="modal-header"><h3>复诊预约</h3><button class="close-btn" onclick="closeFollowupModal()">&times;</button></div>
+ <div class="modal-body">
+ <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">请选择复诊日期：</p>
+ <div class="selection-cards" id="followupCards">
+ <div class="selection-card" onclick="selectFollowupDate(this)" data-value="2026-06-30">
+ <div class="sc-check">✓</div>
+ <div class="sc-info"><div class="sc-title">明日（周二）</div><div class="sc-desc">2026年6月30日</div></div>
+ </div>
+ <div class="selection-card" onclick="selectFollowupDate(this)" data-value="2026-07-01">
+ <div class="sc-check">✓</div>
+ <div class="sc-info"><div class="sc-title">后日（周三）</div><div class="sc-desc">2026年7月1日</div></div>
+ </div>
+ <div class="selection-card" onclick="selectFollowupDate(this)" data-value="2026-07-02">
+ <div class="sc-check">✓</div>
+ <div class="sc-info"><div class="sc-title">第三日（周四）</div><div class="sc-desc">2026年7月2日</div></div>
+ </div>
+ </div>
+ </div>
+ <div class="modal-footer">
+ <button class="btn btn-outline" onclick="closeFollowupModal()">取消</button>
+ <button class="btn btn-primary" id="btnConfirmFollowup" onclick="submitFollowup()" disabled>确认预约</button>
+ </div>
+ </div>
 </div>
 
 <!-- ========================================
@@ -1194,7 +1250,7 @@ function go(id) {
  else { frame.classList.add('active'); }
  }
  // Update left nav highlight
- var navMap = { 'waiting': 0, 'workstation': 1, 'stats': 2, 'rxhistory': 3, 'settings': 4 };
+ var navMap = { 'waiting': 0, 'workstation': 1 };
  var navItems = document.querySelectorAll('.app-nav .nav-item');
  for (var i = 0; i < navItems.length; i++) navItems[i].classList.remove('active');
  var navIdx = navMap[id];
@@ -1711,6 +1767,100 @@ function copyHistoryToCurrent(visitIdx) {
  // 静默收起抽屉
  setTimeout(function() { closeHistoryDrawer(); }, 600);
 }
+/* =====================================================================
+ PHYSIOTHERAPY APPLICATION (Two-Column)
+ ===================================================================== */
+var PHYSIO_TYPES = {
+ acupuncture: ['普通毫针刺', '耳穴压豆', '电针', '皮肤针'],
+ moxibustion: ['艾条悬灸', '温针灸', '艾盒灸']
+};
+var physioState = { category: 'acupuncture', selectedTypes: [] };
+
+function openPhysioModal() {
+ physioState = { category: 'acupuncture', selectedTypes: [] };
+ var cats = document.querySelectorAll('#physioLeft .physio-cat');
+ for (var i = 0; i < cats.length; i++) { cats[i].classList.remove('active'); }
+ cats[0].classList.add('active');
+ renderPhysioTypes();
+ document.getElementById('btnConfirmPhysio').disabled = true;
+ document.getElementById('physioModal').classList.add('active');
+}
+function closePhysioModal(e) {
+ if (!e || e.target === document.getElementById('physioModal')) {
+ document.getElementById('physioModal').classList.remove('active');
+ }
+}
+function selectPhysioCategory(el) {
+ var cats = document.querySelectorAll('#physioLeft .physio-cat');
+ for (var i = 0; i < cats.length; i++) { cats[i].classList.remove('active'); }
+ el.classList.add('active');
+ physioState.category = el.getAttribute('data-cat');
+ physioState.selectedTypes = [];
+ renderPhysioTypes();
+ document.getElementById('btnConfirmPhysio').disabled = true;
+}
+function renderPhysioTypes() {
+ var types = PHYSIO_TYPES[physioState.category] || [];
+ var html = '';
+ for (var i = 0; i < types.length; i++) {
+ var sel = physioState.selectedTypes.indexOf(types[i]) !== -1 ? ' selected' : '';
+ html += '<div class="physio-type' + sel + '" onclick="togglePhysioType(this)" data-type="' + types[i] + '">';
+ html += '<div class="pt-check">✓</div>';
+ html += '<span>' + types[i] + '</span>';
+ html += '</div>';
+ }
+ document.getElementById('physioRight').innerHTML = html;
+}
+function togglePhysioType(el) {
+ var type = el.getAttribute('data-type');
+ var idx = physioState.selectedTypes.indexOf(type);
+ if (idx !== -1) { physioState.selectedTypes.splice(idx, 1); el.classList.remove('selected'); }
+ else { physioState.selectedTypes.push(type); el.classList.add('selected'); }
+ document.getElementById('btnConfirmPhysio').disabled = physioState.selectedTypes.length === 0;
+}
+function submitPhysio() {
+ if (physioState.selectedTypes.length === 0) { showToast('请至少选择一项理疗项目'); return; }
+ var patientName = WS_patientName || document.getElementById('ws-pb-name').textContent;
+ var catLabel = physioState.category === 'acupuncture' ? '针灸' : '艾灸';
+ showToast('已为 ' + patientName + ' 提交理疗申请：' + catLabel + '——' + physioState.selectedTypes.join('、') + '，已发送至理疗科');
+ // Update the label next to the 理疗 button
+ var label = document.getElementById('physioSelectedLabel');
+ if (label) { label.textContent = '已选：' + catLabel + '——' + physioState.selectedTypes.join('、'); label.style.display = 'inline'; }
+ closePhysioModal();
+}
+
+/* =====================================================================
+ FOLLOW-UP VISIT
+ ===================================================================== */
+var selectedFollowupDate = '';
+function openFollowupModal() {
+ selectedFollowupDate = '';
+ var cards = document.querySelectorAll('#followupCards .selection-card');
+ for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('selected'); }
+ document.getElementById('btnConfirmFollowup').disabled = true;
+ document.getElementById('followupModal').classList.add('active');
+}
+function closeFollowupModal(e) {
+ if (!e || e.target === document.getElementById('followupModal')) {
+ document.getElementById('followupModal').classList.remove('active');
+ }
+}
+function selectFollowupDate(card) {
+ var cards = document.querySelectorAll('#followupCards .selection-card');
+ for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('selected'); }
+ card.classList.add('selected');
+ selectedFollowupDate = card.getAttribute('data-value');
+ document.getElementById('btnConfirmFollowup').disabled = false;
+}
+function submitFollowup() {
+ if (!selectedFollowupDate) { showToast('请选择复诊日期'); return; }
+ var patientName = WS_patientName || document.getElementById('ws-pb-name').textContent;
+ var card = document.querySelector('#followupCards .selection-card.selected');
+ var dateLabel = card ? card.querySelector('.sc-title').textContent : selectedFollowupDate;
+ showToast('已为 ' + patientName + ' 预约复诊：' + dateLabel + '（' + selectedFollowupDate + '）');
+ closeFollowupModal();
+}
+
 function escAttr(str) { if (!str) return ''; return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function showToast(msg, duration) { duration = duration | 2500; var toast = document.getElementById('toast'); if (!toast) return; toast.textContent = msg; toast.classList.add('show'); clearTimeout(toast._timer); toast._timer = setTimeout(function() { toast.classList.remove('show'); }, duration); }
 function openHistory(el) { var name = el.getAttribute('data-patient') | '患者'; document.getElementById('historyPatientName').textContent = name; document.getElementById('historyModal').classList.add('active'); }

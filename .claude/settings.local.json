@@ -77,7 +77,37 @@
       "Bash(curl -s http://localhost:8765/01-%E6%82%A3%E8%80%85%E7%AB%AF.html)",
       "Bash(sed -i '1353,1368d' \"01-患者端.html\")",
       "Bash(sed -i '1367d' \"01-患者端.html\")",
-      "mcp__figma-console__figma_set_image_fill"
+      "mcp__figma-console__figma_set_image_fill",
+      "mcp__ide__executeCode",
+      "PowerShell($response = Invoke-WebRequest -Uri \"http://localhost:3334/02-%E7%9C%8B%E8%AF%8A%E7%AB%AF.html\" -UseBasicParsing; $response.StatusCode)",
+      "PowerShell($response = Invoke-WebRequest -Uri \"http://localhost:3334/02-看诊端.html\" -UseBasicParsing; $response.Headers['Content-Type']; $response.RawContent.Substring\\(0, 200\\))",
+      "PowerShell(& \"C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\" \"D:\\\\Claude\\\\zhongyi\\\\02-看诊端.html\")",
+      "PowerShell(Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Image]::FromFile\\(\"D:\\\\Claude\\\\zhongyi\\\\1.png\"\\); $img.Save\\(\"D:\\\\Claude\\\\zhongyi\\\\1.jpg\", [System.Drawing.Imaging.ImageFormat]::Jpeg\\); $img.Dispose\\(\\); $img2 = [System.Drawing.Image]::FromFile\\(\"D:\\\\Claude\\\\zhongyi\\\\2.png\"\\); $img2.Save\\(\"D:\\\\Claude\\\\zhongyi\\\\2.jpg\", [System.Drawing.Imaging.ImageFormat]::Jpeg\\); $img2.Dispose\\(\\); $img3 = [System.Drawing.Image]::FromFile\\(\"D:\\\\Claude\\\\zhongyi\\\\3.png\"\\); $img3.Save\\(\"D:\\\\Claude\\\\zhongyi\\\\3.jpg\", [System.Drawing.Imaging.ImageFormat]::Jpeg\\); $img3.Dispose\\(\\); $img4 = [System.Drawing.Image]::FromFile\\(\"D:\\\\Claude\\\\zhongyi\\\\4.png\"\\); $img4.Save\\(\"D:\\\\Claude\\\\zhongyi\\\\4.jpg\", [System.Drawing.Imaging.ImageFormat]::Jpeg\\); $img4.Dispose\\(\\); echo \"Done\")",
+      "PowerShell(Add-Type -AssemblyName System.Drawing; foreach\\($f in @\\('1','2','3','4'\\)\\) { $img = [System.Drawing.Image]::FromFile\\(\"D:\\\\Claude\\\\zhongyi\\\\$f.png\"\\); $thumb = $img.GetThumbnailImage\\(400, 200, $null, [IntPtr]::Zero\\); $thumb.Save\\(\"D:\\\\Claude\\\\zhongyi\\\\$f-thumb.png\", [System.Drawing.Imaging.ImageFormat]::Png\\); $img.Dispose\\(\\); }; echo \"done\")",
+      "PowerShell(Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Image]::FromFile\\(\"D:\\\\Claude\\\\zhongyi\\\\1.png\"\\); $thumb = $img.GetThumbnailImage\\(300, 144, $null, [IntPtr]::Zero\\); $thumb.Save\\(\"D:\\\\Claude\\\\zhongyi\\\\1t.bmp\", [System.Drawing.Imaging.ImageFormat]::Bmp\\); $thumb.Save\\(\"D:\\\\Claude\\\\zhongyi\\\\1t.gif\", [System.Drawing.Imaging.ImageFormat]::Gif\\); $img.Dispose\\(\\); echo \"bmp+gif done\")",
+      "Bash(npx skills *)",
+      "PowerShell(if \\(Test-Path \"D:\\\\Claude\\\\zhongyi\\\\figma-screenshots\"\\) { $items = Get-ChildItem \"D:\\\\Claude\\\\zhongyi\\\\figma-screenshots\"; if \\($items.Count -eq 0\\) { Remove-Item \"D:\\\\Claude\\\\zhongyi\\\\figma-screenshots\" -Force; Write-Output \"已删除空的 figma-screenshots 目录\" } else { Write-Output \"目录非空，保留\" } })",
+      "PowerShell(code *)",
+      "PowerShell($codePath = Get-ChildItem -Path \"$env:LOCALAPPDATA\\\\Programs\\\\Microsoft VS Code\" -Filter \"code.cmd\" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName; if \\(-not $codePath\\) { $codePath = Get-ChildItem -Path \"C:\\\\Program Files\\\\Microsoft VS Code\" -Filter \"code.cmd\" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }; if \\($codePath\\) { & $codePath --command workbench.action.closeActiveEditor } else { Write-Output \"未找到 VS Code 安装路径\" })",
+      "PowerShell(\\(Get-Item \"D:\\\\Claude\\\\zhongyi\\\\figma-import-ysd.html\"\\).Length / 1KB)",
+      "Bash(Get-ChildItem \"C:\\\\Users\\\\messi\\\\AppData\\\\Roaming\\\\Cursor\\\\User\" -Name)",
+      "Bash(Sort-Object)",
+      "Bash(powershell *)",
+      "Bash(node *)",
+      "Bash(Remove-Item *)",
+      "Bash(Get-Content *)",
+      "PowerShell(Get-Content *)",
+      "PowerShell($content = Get-Content \"D:\\\\Claude\\\\zhongyi\\\\02-管理端.html\" -Raw; $divOpen = \\([regex]::Matches\\($content, '<div'\\)\\).Count; $divClose = \\([regex]::Matches\\($content, '</div>'\\)\\).Count; Write-Host \"div open: $divOpen, div close: $divClose\"; $pages = \\([regex]::Matches\\($content, 'class=\"page\"'\\)\\).Count; Write-Host \"Page divs: $pages\"; $modals = \\([regex]::Matches\\($content, 'modal-overlay'\\)\\).Count; Write-Host \"Modals: $modals\")",
+      "mcp__playwright__browser_close",
+      "PowerShell(Set-Content *)",
+      "PowerShell($lines = Get-Content \"D:\\\\Claude\\\\zhongyi\\\\02-管理端.html\" -Encoding UTF8; Write-Host \"Total lines: $\\($lines.Length\\)\"; Write-Host \"Line 841 \\(0-based 840\\): $\\($lines[840]\\)\"; Write-Host \"Line 842 \\(0-based 841\\): $\\($lines[841]\\)\"; Write-Host \"Line 961 \\(0-based 960\\): $\\($lines[960]\\)\"; Write-Host \"Line 962 \\(0-based 961\\): $\\($lines[961]\\)\")",
+      "PowerShell($lines = Get-Content \"D:\\\\Claude\\\\zhongyi\\\\02-管理端.html\" -Encoding UTF8; for \\($i = 0; $i -lt $lines.Length; $i++\\) { if \\($lines[$i] -match 'id=\"regDetailModal\"|id=\"rxDetailModal\"|id=\"drugFormModal\"|id=\"announceModal\"'\\) { Write-Host \"Line $\\($i+1\\): $\\($lines[$i].Substring\\(0, [Math]::Min\\(80, $lines[$i].Length\\)\\)\\)\" } })",
+      "PowerShell($lines = Get-Content \"D:\\\\Claude\\\\zhongyi\\\\02-管理端.html\" -Encoding UTF8; Write-Host \"Line 1090: $\\($lines[1089]\\)\"; Write-Host \"Line 1091: $\\($lines[1090]\\)\"; Write-Host \"Line 1114: $\\($lines[1113]\\)\"; Write-Host \"Line 1115: $\\($lines[1114]\\)\"; Write-Host \"Line 1195: $\\($lines[1194]\\)\"; Write-Host \"Line 1225: $\\($lines[1224]\\)\")"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "playwright",
+    "fetch",
+    "figma-console"
+  ]
 }

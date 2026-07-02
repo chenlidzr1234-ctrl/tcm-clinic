@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Figma Import - 仁安中医后台管理端</title>
+<style>
+/* ========================================
+   DESIGN SYSTEM — 完整复制自 02-管理端.html
+   ======================================== */
+:root {
+  --primary: #0f3b5e;
+  --primary-light: #1a567a;
+  --primary-lighter: #e8f0fe;
+  --primary-dark: #0a2a45;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --info: #2563eb;
+  --info-light: #dbeafe;
+  --bg: #f7f6f3;
+  --bg-alt: #eeede9;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --border-light: #f1f0ec;
+  --shadow-sm: 0 1px 2px rgba(15,59,94,0.05);
+  --shadow: 0 2px 8px rgba(15,59,94,0.06);
+  --shadow-md: 0 4px 16px rgba(15,59,94,0.08);
+  --shadow-lg: 0 8px 30px rgba(15,59,94,0.10);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  --font-serif: 'Noto Serif SC', 'Noto Sans SC', serif;
+  --sidebar-width: 220px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; }
+body { font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif; background: #1a1a1a; color: var(--text); min-height: 100vh; overflow-x: hidden; padding: 40px; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+
+/* ===== Import Board Layout ===== */
+.boards { display: flex; flex-wrap: wrap; gap: 60px; align-items: flex-start; }
+.board { position: relative; flex-shrink: 0; }
+.board-label { color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 600; margin-bottom: 12px; letter-spacing: 0.5px; padding-left: 4px; }
+.board-canvas { position: relative; width: 1280px; height: 832px; overflow: hidden; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); background: var(--bg); background-image: radial-gradient(circle at 1px 1px, rgba(15,59,94,0.03) 1px, transparent 0); background-size: 24px 24px; }
+
+/* ===== Login ===== */
+.login-overlay { position: absolute; inset: 0; z-index: 500; background: var(--bg); display: flex; align-items: center; justify-content: center; }
+.login-overlay.hidden { display: none; }
+.login-box { width: 100%; max-width: 420px; padding: 0 24px; }
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo .logo-icon { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-lighter), #d0e0f0); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 32px; color: var(--primary); font-family: var(--font-serif); font-weight: 700; }
+.login-logo h1 { font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: var(--primary-dark); letter-spacing: 2px; }
+.login-logo p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+.login-card { background: var(--card); border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.login-hint { text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-secondary); }
+.login-hint strong { color: var(--primary); }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; }
+.field input, .field select, .field textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; transition: all var(--transition); background: #fafaf8; font-family: inherit; color: var(--text); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(15,59,94,0.08); }
+
+/* ===== Layout ===== */
+.app-main { display: block; }
+.topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 100; height: 52px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); display: flex; align-items: center; padding: 0 24px; box-shadow: var(--shadow-md); }
+.topbar-brand { font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 1.5px; display: flex; align-items: center; gap: 8px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; color: rgba(255,255,255,0.85); font-size: 12px; }
+.topbar-clock { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; font-weight: 500; font-size: 13px; }
+.topbar-role { background: rgba(255,255,255,0.12); padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.topbar-logout { background: none; border: 1px solid rgba(255,255,255,0.25); color: rgba(255,255,255,0.85); padding: 5px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; font-family: inherit; transition: all var(--transition); }
+.sidebar { position: absolute; top: 52px; left: 0; bottom: 0; width: var(--sidebar-width); background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 90; overflow-y: auto; }
+.sidebar-section { padding: 8px 12px; }
+.sidebar-section-title { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 6px 8px 4px; }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-xs); cursor: pointer; transition: all var(--transition); font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 1px; user-select: none; }
+.sidebar-item:hover { background: var(--primary-lighter); color: var(--primary); }
+.sidebar-item.active { background: var(--primary-lighter); color: var(--primary); font-weight: 600; border-left: 3px solid var(--primary); border-radius: 0; padding-left: 9px; }
+.sidebar-item .si-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; opacity: 0.7; }
+.sidebar-item.active .si-icon { opacity: 1; }
+.sidebar-item .si-arrow { font-size: 10px; margin-left: auto; transition: transform 0.2s; color: var(--text-muted); }
+.sidebar-item.open .si-arrow { transform: rotate(90deg); }
+.sidebar-sub { display: none; }
+.sidebar-sub.open { display: block; }
+.sidebar-sub-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 44px; border-radius: var(--radius-xs); cursor: pointer; transition: all var(--transition); font-size: 12px; color: var(--text-secondary); margin-bottom: 1px; user-select: none; }
+.sidebar-sub-item:hover { background: var(--primary-lighter); color: var(--primary); }
+.sidebar-sub-item.active { background: var(--primary-lighter); color: var(--primary); font-weight: 600; border-left: 3px solid var(--primary); border-radius: 0; padding-left: 41px; }
+.sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--border-light); display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.sidebar-footer-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.sidebar-footer-info { flex: 1; min-width: 0; line-height: 1.3; }
+.sidebar-footer-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.sidebar-footer-role { font-size: 11px; color: var(--text-secondary); }
+.content { position: absolute; left: var(--sidebar-width); top: 52px; right: 0; bottom: 0; padding: 24px; overflow-y: auto; }
+.page { display: block; }
+.page-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.page-title .sub { font-size: 13px; font-weight: 400; color: var(--text-secondary); font-family: 'Noto Sans SC', sans-serif; }
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); transition: box-shadow var(--transition); }
+.card-header { font-family: var(--font-serif); font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--primary); }
+.card-header .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; background: var(--primary-lighter); color: var(--primary); flex-shrink: 0; }
+.stat-row { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.stat-card { flex: 1; min-width: 140px; text-align: center; padding: 18px 12px; background: var(--card); border-radius: var(--radius-sm); border: 1px solid var(--border); transition: all var(--transition); cursor: default; }
+.stat-card .num { font-family: var(--font-serif); font-size: 28px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+.stat-card .lbl { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+.stat-card.green .num { color: var(--success); }
+.stat-card.red .num { color: var(--danger); }
+.stat-card.amber .num { color: var(--warning); }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.table thead th { padding: 11px 12px 9px; text-align: left; color: var(--text-secondary); font-weight: 600; font-size: 11px; letter-spacing: 0.3px; border-bottom: 2px solid var(--border); background: #fafaf8; white-space: nowrap; }
+.table tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); transition: background var(--transition); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: none; }
+.tag { display: inline-block; font-size: 11px; padding: 3px 12px; border-radius: 10px; font-weight: 500; white-space: nowrap; }
+.tag.green { background: var(--success-light); color: #065f46; }
+.tag.blue { background: var(--info-light); color: #1e40af; }
+.tag.amber { background: var(--warning-light); color: #92400e; }
+.tag.red { background: var(--danger-light); color: #991b1b; }
+.tag.purple { background: #ede9fe; color: #5b21b6; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 22px; border: none; border-radius: var(--radius-xs); font-size: 13px; font-weight: 600; cursor: pointer; transition: all var(--transition); font-family: inherit; user-select: none; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; box-shadow: 0 4px 14px rgba(15,59,94,0.25); }
+.btn-success { background: linear-gradient(135deg, var(--success), #047857); color: #fff; box-shadow: 0 4px 14px rgba(5,150,105,0.25); }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 4px; }
+.btn-block { width: 100%; }
+.search { position: relative; margin-bottom: 14px; }
+.search input { width: 100%; padding: 10px 14px 10px 38px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; transition: all var(--transition); background: #fafaf8; font-family: inherit; color: var(--text); }
+.search .s-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 15px; pointer-events: none; }
+.segmented { display: flex; gap: 6px; padding: 4px; background: var(--bg-alt); border-radius: var(--radius-sm); margin-bottom: 16px; }
+.segmented .seg { flex: 1; padding: 9px 12px; text-align: center; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition); background: transparent; color: var(--text-secondary); font-family: inherit; user-select: none; }
+.segmented .seg.active { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.06); font-weight: 600; }
+.segmented .seg .badge { display: inline-block; background: var(--primary); color: #fff; font-size: 10px; padding: 1px 7px; border-radius: 8px; margin-left: 4px; font-weight: 600; }
+.modal-overlay { display: flex; position: absolute; inset: 0; background: rgba(15,59,94,0.35); backdrop-filter: blur(3px); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+.modal-content { background: var(--card); border-radius: var(--radius); max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+.modal-wide { max-width: 780px; }
+.modal-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-family: var(--font-serif); font-size: 16px; font-weight: 700; }
+.modal-header .close-btn { font-size: 24px; cursor: pointer; color: var(--text-muted); padding: 0 4px; line-height: 1; transition: color var(--transition); background: none; border: none; font-family: inherit; }
+.modal-body { padding: 20px 24px; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.row-flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.record-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+.record-line:last-child { border-bottom: none; }
+.record-line .lbl { color: var(--text-secondary); }
+.record-line .val { font-weight: 500; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+.setting-row:last-child { border-bottom: none; }
+.setting-row .setting-info .setting-label { font-weight: 500; font-size: 14px; }
+.setting-row .setting-info .setting-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.toggle { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #c9cdd4; border-radius: 13px; transition: 0.3s; }
+.toggle .slider::before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+.toggle input:checked + .slider { background: var(--primary); }
+.toggle input:checked + .slider::before { transform: translateX(20px); }
+.config-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light); gap: 12px; }
+.config-item:last-child { border-bottom: none; }
+.config-item .ci { flex: 1; min-width: 0; }
+.config-item .ci h4 { font-size: 14px; font-weight: 600; }
+.config-item .ci p { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+.chart-item { margin-bottom: 12px; }
+.chart-item .chart-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.chart-item .chart-label .cl-name { color: var(--text); font-weight: 500; }
+.chart-bar { height: 8px; background: var(--border-light); border-radius: 4px; overflow: hidden; }
+.chart-bar .fill { height: 100%; border-radius: 4px; background: var(--primary); }
+.text-center { text-align: center; }
+.text-muted { color: var(--text-secondary); }
+.text-sm { font-size: 12px; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.link { color: var(--primary); font-size: 12px; cursor: pointer; font-weight: 500; }
+.link-danger { color: var(--danger); font-size: 12px; cursor: pointer; font-weight: 500; }
+.select-inline { padding: 7px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; outline: none; background: var(--card); font-family: inherit; color: var(--text); cursor: pointer; }
+.toast { position: absolute; top: 68px; left: 50%; transform: translateX(-50%) translateY(0); background: var(--text); color: #fff; padding: 12px 28px; border-radius: var(--radius-sm); font-size: 14px; z-index: 1000; box-shadow: 0 8px 32px rgba(0,0,0,0.2); white-space: nowrap; }
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state h3 { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<div class="boards">
+
+<!-- ====== 1. LOGIN DEFAULT ====== -->
+<div class="board">
+  <div class="board-label">01 — 登录 / 默认</div>
+  <div class="board-canvas">
+    <div class="login-overlay">
+      <div class="login-box">
+        <div class="login-logo"><div class="logo-icon">仁</div><h1>仁安中医 · 后台管理</h1><p>请输入账号密码登录</p></div>
+        <div class="login-card">
+          <div class="field"><label>账号</label><input placeholder="请输入工号" value="A001"></div>
+          <div class="field"><label>密码</label><input type="password" placeholder="请输入密码"></div>
+          <div class="field"><label>验证码</label><div style="display:flex;gap:10px;align-items:center;"><input placeholder="请输入验证码" style="flex:1;" maxlength="4"><canvas width="100" height="38" style="border:1.5px solid var(--border);border-radius:var(--radius-xs);cursor:pointer;flex-shrink:0;background:#fafaf8;"></canvas></div></div>
+          <button class="btn btn-primary btn-block">登 录</button>
+        </div>
+        <div class="login-hint">仁安中医诊所 · 后台管理系统 v3.0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 2. LOGIN CAPTCHA ERROR ====== -->
+<div class="board">
+  <div class="board-label">02 — 登录 / 验证码错误</div>
+  <div class="board-canvas">
+    <div class="login-overlay">
+      <div class="login-box">
+        <div class="login-logo"><div class="logo-icon">仁</div><h1>仁安中医 · 后台管理</h1><p>请输入账号密码登录</p></div>
+        <div class="login-card">
+          <div class="field"><label>账号</label><input placeholder="请输入工号" value="A001"></div>
+          <div class="field"><label>密码</label><input type="password" placeholder="请输入密码" value="test123"></div>
+          <div class="field"><label>验证码</label><div style="display:flex;gap:10px;align-items:center;"><input placeholder="请输入验证码" style="flex:1;" maxlength="4" value="WRONG"><canvas width="100" height="38" style="border:1.5px solid var(--border);border-radius:var(--radius-xs);cursor:pointer;flex-shrink:0;background:#fafaf8;"></canvas></div></div>
+          <button class="btn btn-primary btn-block">登 录</button>
+        </div>
+        <div class="login-hint">仁安中医诊所 · 后台管理系统 v3.0</div>
+      </div>
+    </div>
+    <div class="toast" style="transform:translateX(-50%) translateY(0);">验证码错误</div>
+  </div>
+</div>
+
+<!-- ====== 3. LOGIN LOADING ====== -->
+<div class="board">
+  <div class="board-label">03 — 登录 / 加载中</div>
+  <div class="board-canvas">
+    <div class="login-overlay">
+      <div class="login-box">
+        <div class="login-logo"><div class="logo-icon">仁</div><h1>仁安中医 · 后台管理</h1><p>请输入账号密码登录</p></div>
+        <div class="login-card">
+          <div class="field"><label>账号</label><input placeholder="请输入工号" value="A001"></div>
+          <div class="field"><label>密码</label><input type="password" placeholder="请输入密码" value="test123"></div>
+          <div class="field"><label>验证码</label><div style="display:flex;gap:10px;align-items:center;"><input placeholder="请输入验证码" style="flex:1;" maxlength="4" value="A3K9"><canvas width="100" height="38" style="border:1.5px solid var(--border);border-radius:var(--radius-xs);cursor:pointer;flex-shrink:0;background:#fafaf8;"></canvas></div></div>
+          <button class="btn btn-primary btn-block" disabled>登录中...</button>
+        </div>
+        <div class="login-hint">仁安中医诊所 · 后台管理系统 v3.0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 4. DASHBOARD ====== -->
+<div class="board">
+  <div class="board-label">04 — 运营仪表板</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar">
+        <div class="sidebar-section"><div class="sidebar-section-title">主菜单</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 运营仪表板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">患者管理</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 患者管理</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 科室管理</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 人员管理 <span class="si-arrow">&#9654;</span></div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">处方与诊疗</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 诊断模板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">审计</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 操作日志</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">系统设置</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 系统设置</div></div>
+        <div class="sidebar-footer"><div class="sidebar-footer-avatar">管</div><div class="sidebar-footer-info"><div class="sidebar-footer-name">系统管理员</div><div class="sidebar-footer-role">系统管理员</div></div></div>
+      </div>
+      <div class="content">
+        <div class="page">
+          <div class="page-title">运营仪表板 <span class="sub">全院实时运营概览</span></div>
+          <div class="stat-row"><div class="stat-card"><div class="num">127</div><div class="lbl">今日挂号量</div></div><div class="stat-card"><div class="num">93</div><div class="lbl">今日就诊量</div></div><div class="stat-card green"><div class="num">68</div><div class="lbl">今日发药量</div></div><div class="stat-card amber"><div class="num">5</div><div class="lbl">待处理预警</div></div></div>
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><div class="icon">&#9632;</div>实时动态</div>
+              <div style="font-size:12px;"><div style="padding:8px 0;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;"><span><span class="tag blue">挂号</span> 赵丽 挂号成功，中医内科 / 王建国</span><span style="color:var(--text-muted);">14:32</span></div><div style="padding:8px 0;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;"><span><span class="tag green">发药</span> 李明 处方 #R20260630-012 已发药</span><span style="color:var(--text-muted);">14:28</span></div><div style="padding:8px 0;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;"><span><span class="tag purple">诊断</span> 王芳 诊断完成，风热犯肺证</span><span style="color:var(--text-muted);">14:15</span></div><div style="padding:8px 0;display:flex;justify-content:space-between;"><span><span class="tag amber">预警</span> 板蓝根颗粒 库存8盒，低于阈值10盒</span><span style="color:var(--text-muted);">14:10</span></div></div></div>
+            <div class="card"><div class="card-header"><div class="icon">&#9632;</div>近7天挂号趋势</div><div class="chart-item"><div class="chart-label"><span class="cl-name">周一</span><span>115</span></div><div class="chart-bar"><div class="fill" style="width:92%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">周二</span><span>132</span></div><div class="chart-bar"><div class="fill" style="width:100%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">周三</span><span>108</span></div><div class="chart-bar"><div class="fill" style="width:82%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">周四</span><span>145</span></div><div class="chart-bar"><div class="fill" style="width:100%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">周五</span><span>121</span></div><div class="chart-bar"><div class="fill" style="width:83%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">周六</span><span>98</span></div><div class="chart-bar"><div class="fill" style="width:68%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">今日</span><span>127</span></div><div class="chart-bar"><div class="fill" style="width:88%"></div></div></div></div>
+          </div>
+          <div class="grid-2"><div class="card"><div class="card-header"><div class="icon">&#9632;</div>科室接诊量排名</div><div class="chart-item"><div class="chart-label"><span class="cl-name">中医内科</span><span>42</span></div><div class="chart-bar"><div class="fill" style="width:100%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">针灸推拿科</span><span>28</span></div><div class="chart-bar"><div class="fill" style="width:67%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">骨伤科</span><span>21</span></div><div class="chart-bar"><div class="fill" style="width:50%"></div></div></div></div><div class="card"><div class="card-header"><div class="icon">&#9632;</div>药品消耗排名 (近7天)</div><div class="chart-item"><div class="chart-label"><span class="cl-name">银翘解毒片</span><span>186盒</span></div><div class="chart-bar"><div class="fill" style="width:100%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">板蓝根颗粒</span><span>142盒</span></div><div class="chart-bar"><div class="fill" style="width:76%"></div></div></div><div class="chart-item"><div class="chart-label"><span class="cl-name">六味地黄丸</span><span>115瓶</span></div><div class="chart-bar"><div class="fill" style="width:62%"></div></div></div></div></div>
+          <div class="card"><div class="card-header"><div class="icon">&#9632;</div>预警汇总</div><div style="display:flex;gap:12px;font-size:13px;"><div style="flex:1;background:var(--danger-light);padding:12px;border-radius:var(--radius-sm);"><strong>2项</strong> 库存告急</div><div style="flex:1;background:var(--warning-light);padding:12px;border-radius:var(--radius-sm);"><strong>3项</strong> 处方待审核</div><div style="flex:1;background:var(--info-light);padding:12px;border-radius:var(--radius-sm);"><strong>6项</strong> 异常流程待处理</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 5. PATIENT LIST DEFAULT ====== -->
+<div class="board">
+  <div class="board-label">05 — 患者管理 / 默认列表</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar">
+        <div class="sidebar-section"><div class="sidebar-section-title">主菜单</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 运营仪表板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">患者管理</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 患者管理</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 科室管理</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 人员管理 <span class="si-arrow">&#9654;</span></div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">处方与诊疗</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 诊断模板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">审计</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 操作日志</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">系统设置</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 系统设置</div></div>
+        <div class="sidebar-footer"><div class="sidebar-footer-avatar">管</div><div class="sidebar-footer-info"><div class="sidebar-footer-name">系统管理员</div><div class="sidebar-footer-role">系统管理员</div></div></div>
+      </div>
+      <div class="content">
+        <div class="page">
+          <div class="page-title">患者管理 <span class="sub">患者档案维护与查询</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索姓名 / 身份证号 / 档案号..." id="ps"></div><select class="select-inline"><option value="all">全部</option><option>初诊</option><option>复诊</option></select><button class="btn btn-primary btn-sm">档案合并</button></div>
+          <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>档案号</th><th>姓名</th><th>性别</th><th>年龄</th><th>身份证号</th><th>就诊次数</th><th>过敏史</th><th>操作</th></tr></thead><tbody><tr><td>P20240001</td><td>赵丽</td><td>女</td><td>32</td><td>11010119920101****</td><td>3次</td><td>无</td><td><span class="link">查看</span></td></tr><tr><td>P20240002</td><td>李明</td><td>男</td><td>45</td><td>11010119790101****</td><td>5次</td><td>青霉素过敏</td><td><span class="link">查看</span></td></tr><tr><td>P20240004</td><td>刘德福</td><td>男</td><td>68</td><td>11010119560101****</td><td>8次</td><td>无</td><td><span class="link">查看</span></td></tr><tr><td>P20240006</td><td>陈伟</td><td>男</td><td>38</td><td>11010119860101****</td><td>4次</td><td>无</td><td><span class="link">查看</span></td></tr><tr><td>P20240007</td><td>林小红</td><td>女</td><td>41</td><td>11010119830101****</td><td>6次</td><td>无</td><td><span class="link">查看</span></td></tr><tr><td>P20240008</td><td>周建国</td><td>男</td><td>52</td><td>11010119720101****</td><td>12次</td><td>无</td><td><span class="link">查看</span></td></tr><tr><td>P20240010</td><td>吴秀英</td><td>女</td><td>60</td><td>11010119640101****</td><td>2次</td><td>头孢过敏</td><td><span class="link">查看</span></td></tr></tbody></table></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--text-secondary);"><span>共 7 条记录</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 6. PATIENT LIST FILTERED + DETAIL MODAL ====== -->
+<div class="board">
+  <div class="board-label">06 — 患者管理 / 筛选初诊 + 详情弹窗</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar">
+        <div class="sidebar-section"><div class="sidebar-section-title">主菜单</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 运营仪表板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">患者管理</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 患者管理</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 科室管理</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 人员管理 <span class="si-arrow">&#9654;</span></div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">处方与诊疗</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 诊断模板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">审计</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 操作日志</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">系统设置</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 系统设置</div></div>
+        <div class="sidebar-footer"><div class="sidebar-footer-avatar">管</div><div class="sidebar-footer-info"><div class="sidebar-footer-name">系统管理员</div><div class="sidebar-footer-role">系统管理员</div></div></div>
+      </div>
+      <div class="content">
+        <div class="page">
+          <div class="page-title">患者管理 <span class="sub">患者档案维护与查询</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索姓名 / 身份证号 / 档案号..."></div><select class="select-inline"><option>全部</option><option selected>初诊</option><option>复诊</option></select><button class="btn btn-primary btn-sm">档案合并</button></div>
+          <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>档案号</th><th>姓名</th><th>性别</th><th>年龄</th><th>身份证号</th><th>就诊次数</th><th>过敏史</th><th>操作</th></tr></thead><tbody><tr><td>P20240010</td><td>吴秀英</td><td>女</td><td>60</td><td>11010119640101****</td><td>2次</td><td>头孢过敏</td><td><span class="link">查看</span></td></tr></tbody></table></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--text-secondary);"><span>共 7 条记录，筛选到 2 条</span></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- Patient Detail Modal overlaid -->
+    <div class="modal-overlay" style="display:flex;">
+      <div class="modal-content modal-wide"><div class="modal-header"><h3>患者详情 - 吴秀英 (P20240010)</h3><button class="close-btn">&times;</button></div><div class="modal-body"><div class="grid-2"><div class="record-line"><span class="lbl">档案号</span><span class="val">P20240010</span></div><div class="record-line"><span class="lbl">姓名</span><span class="val">吴秀英</span></div><div class="record-line"><span class="lbl">性别</span><span class="val">女</span></div><div class="record-line"><span class="lbl">年龄</span><span class="val">60岁</span></div><div class="record-line"><span class="lbl">身份证号</span><span class="val">11010119640101****</span></div><div class="record-line"><span class="lbl">过敏史</span><span class="val">头孢过敏</span></div></div><div class="mt-4" style="background:var(--success-light);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;">闭环状态 <span class="tag green">已完成</span> 上次就诊: 2026-06-28，外感风寒，已发药离院</div><div class="mt-4"><strong style="font-size:14px;">就诊历史 (共2次)</strong></div><div style="font-size:13px;margin-top:8px;"><div style="padding:8px 0;border-bottom:1px solid var(--border-light);"><span style="color:var(--text-muted);">2026-06-28</span> | 外感风寒 | 李淑芳 | 感冒清热颗粒 x 3盒</div><div style="padding:8px 0;"><span style="color:var(--text-muted);">2026-05-10</span> | 咳嗽 | 王建国 | 苏黄止咳胶囊 x 2盒</div></div></div><div class="modal-footer"><button class="btn btn-outline">关闭</button><button class="btn btn-primary">保存编辑</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 7. PATIENT MERGE MODAL ====== -->
+<div class="board">
+  <div class="board-label">07 — 患者管理 / 档案合并弹窗</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar">
+        <div class="sidebar-section"><div class="sidebar-section-title">主菜单</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 运营仪表板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">患者管理</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 患者管理</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 科室管理</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 人员管理 <span class="si-arrow">&#9654;</span></div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">处方与诊疗</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 诊断模板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">审计</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 操作日志</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">系统设置</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 系统设置</div></div>
+        <div class="sidebar-footer"><div class="sidebar-footer-avatar">管</div><div class="sidebar-footer-info"><div class="sidebar-footer-name">系统管理员</div><div class="sidebar-footer-role">系统管理员</div></div></div>
+      </div>
+      <div class="content">
+        <div class="page"><div class="page-title">患者管理 <span class="sub">患者档案维护与查询</span></div><div class="card"><p>患者列表内容（背景）</p></div></div>
+      </div>
+    </div>
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content"><div class="modal-header"><h3>档案合并</h3><button class="close-btn">&times;</button></div><div class="modal-body"><div style="background:var(--warning-light);padding:12px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:13px;">检测到可能重复的患者档案，请选择主档案后合并。</div><div class="config-item"><div class="ci"><h4>赵丽 (P20240001)</h4><p>女, 32岁, 139****1234 | 3次就诊记录</p></div><span class="tag blue">主档案</span></div><div class="config-item"><div class="ci"><h4>赵丽 (P20240125)</h4><p>女, 33岁, 139****1234 | 1次就诊记录</p></div><span class="tag amber">疑似重复</span></div><div style="font-size:12px;color:var(--text-secondary);margin-top:8px;">合并后就诊记录将归入主档案，旧档案标记为"已合并"。</div></div><div class="modal-footer"><button class="btn btn-outline">取消</button><button class="btn btn-primary">确认合并</button></div></div></div>
+  </div>
+</div>
+
+<!-- ====== 8. DEPARTMENT LIST + ADD MODAL ====== -->
+<div class="board">
+  <div class="board-label">08 — 科室管理 / 列表 + 新增弹窗</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar">
+        <div class="sidebar-section"><div class="sidebar-section-title">主菜单</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 运营仪表板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">患者管理</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 患者管理</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 科室管理</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 人员管理 <span class="si-arrow">&#9654;</span></div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">处方与诊疗</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 诊断模板</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">审计</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 操作日志</div></div>
+        <div class="sidebar-section"><div class="sidebar-section-title">系统设置</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 系统设置</div></div>
+        <div class="sidebar-footer"><div class="sidebar-footer-avatar">管</div><div class="sidebar-footer-info"><div class="sidebar-footer-name">系统管理员</div><div class="sidebar-footer-role">系统管理员</div></div></div>
+      </div>
+      <div class="content">
+        <div class="page"><div class="page-title">科室管理 <span class="sub">诊所科室维护与配置</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索科室名称..."></div><button class="btn btn-primary btn-sm">+ 新增科室</button></div>
+          <div class="card"><div class="config-item"><div class="ci"><h4>中医内科</h4><p>诊室: 101, 102, 103, 104, 105</p></div><div style="display:flex;gap:8px;"><span class="link">编辑</span><span class="link-danger">删除</span></div></div><div class="config-item"><div class="ci"><h4>针灸推拿科</h4><p>诊室: 201, 202, 203</p></div><div style="display:flex;gap:8px;"><span class="link">编辑</span><span class="link-danger">删除</span></div></div><div class="config-item"><div class="ci"><h4>骨伤科</h4><p>诊室: 301, 302</p></div><div style="display:flex;gap:8px;"><span class="link">编辑</span><span class="link-danger">删除</span></div></div><div class="config-item"><div class="ci"><h4>中医妇科</h4><p>诊室: 401, 402</p></div><div style="display:flex;gap:8px;"><span class="link">编辑</span><span class="link-danger">删除</span></div></div><div class="config-item"><div class="ci"><h4>中医儿科</h4><p>诊室: 501</p></div><div style="display:flex;gap:8px;"><span class="link">编辑</span><span class="link-danger">删除</span></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content"><div class="modal-header"><h3>新增科室</h3><button class="close-btn">&times;</button></div><div class="modal-body"><div class="field"><label>科室名称</label><input placeholder="请输入科室名称"></div><div class="field"><label>诊室 (逗号分隔)</label><input placeholder="如 101, 102, 103"></div></div><div class="modal-footer"><button class="btn btn-outline">取消</button><button class="btn btn-primary">保存</button></div></div></div>
+  </div>
+</div>
+
+<!-- ====== 9. DEPARTMENT DELETE CONFIRM ====== -->
+<div class="board">
+  <div class="board-label">09 — 科室管理 / 删除确认弹窗</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar"><div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 科室管理</div></div></div>
+      <div class="content"><div class="page"><div class="page-title">科室管理 <span class="sub">诊所科室维护与配置</span></div><div class="card"><div class="config-item"><div class="ci"><h4>中医内科</h4><p>诊室: 101-105</p></div></div><div class="config-item"><div class="ci"><h4>针灸推拿科</h4><p>诊室: 201-203</p></div></div><div class="config-item"><div class="ci"><h4>骨伤科</h4><p>诊室: 301-302</p></div></div><div class="config-item"><div class="ci"><h4>中医妇科</h4><p>诊室: 401-402</p></div></div><div class="config-item"><div class="ci"><h4>中医儿科</h4><p>诊室: 501</p></div><div style="display:flex;gap:8px;"><span class="link">编辑</span><span class="link-danger">删除</span></div></div></div></div></div>
+    </div>
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content" style="max-width:400px;"><div style="text-align:center;padding:32px 24px 24px;"><div style="width:48px;height:48px;border-radius:50%;background:var(--warning-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;color:var(--warning);">!</div><h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">删除科室</h3><p style="font-size:14px;color:var(--text-secondary);margin-bottom:22px;line-height:1.6;">确定要删除科室「中医儿科」吗？删除后不可恢复。</p><div style="display:flex;gap:12px;"><button class="btn btn-outline btn-block">取消</button><button class="btn btn-danger btn-block">确认</button></div></div></div></div>
+  </div>
+</div>
+
+<!-- ====== 10. DOCTOR LIST + ADD MODAL ====== -->
+<div class="board">
+  <div class="board-label">10 — 医生管理 / 列表 + 新增弹窗</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar">
+        <div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item"><span class="si-icon">&#9632;</span> 科室管理</div><div class="sidebar-item open"><span class="si-icon">&#9632;</span> 人员管理 <span class="si-arrow" style="transform:rotate(90deg);">&#9654;</span></div><div class="sidebar-sub open" style="display:block;"><div class="sidebar-sub-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:41px;">医生管理</div><div class="sidebar-sub-item">药师管理</div><div class="sidebar-sub-item">操作员管理</div></div></div>
+        <div class="sidebar-footer"><div class="sidebar-footer-avatar">管</div><div class="sidebar-footer-info"><div class="sidebar-footer-name">系统管理员</div></div></div>
+      </div>
+      <div class="content">
+        <div class="page"><div class="page-title">医生管理 <span class="sub">医生信息与科室关联</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索姓名 / 工号..."></div><button class="btn btn-primary btn-sm">+ 新增医生</button></div>
+          <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>工号</th><th>姓名</th><th>科室</th><th>诊室</th><th>手机号</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td>D001</td><td>王建国</td><td>中医内科</td><td>102</td><td>138****1001</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr><tr><td>D002</td><td>李淑芳</td><td>中医内科</td><td>103</td><td>138****1002</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr><tr><td>D003</td><td>张伟</td><td>针灸推拿科</td><td>201</td><td>138****1003</td><td><span class="tag amber">休息</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr><tr><td>D005</td><td>赵国强</td><td>中医妇科</td><td>401</td><td>138****1005</td><td><span class="tag red">已禁用</span></td><td><span class="link">编辑</span> <span class="link">启用</span> <span class="link-danger">删除</span></td></tr></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content"><div class="modal-header"><h3>新增医生</h3><button class="close-btn">&times;</button></div><div class="modal-body"><div class="field"><label>姓名</label><input placeholder="请输入姓名"></div><div class="field"><label>工号</label><input placeholder="如 D006"></div><div class="field"><label>密码</label><input type="password" placeholder="请输入初始密码"></div><div class="grid-2"><div class="field"><label>科室</label><select><option>中医内科</option><option>针灸推拿科</option><option>骨伤科</option></select></div><div class="field"><label>诊室</label><select><option>101</option><option>102</option><option>103</option><option>201</option><option>301</option></select></div></div><div class="field"><label>手机号</label><input placeholder="请输入手机号"></div></div><div class="modal-footer"><button class="btn btn-outline">取消</button><button class="btn btn-primary">保存</button></div></div></div>
+  </div>
+</div>
+
+<!-- ====== 11. PHARMACIST LIST + ADD MODAL ====== -->
+<div class="board">
+  <div class="board-label">11 — 药师管理 / 列表 + 新增弹窗</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar"><div class="sidebar-section"><div class="sidebar-section-title">组织与人员</div><div class="sidebar-item open"><span class="si-icon">&#9632;</span> 人员管理 <span class="si-arrow" style="transform:rotate(90deg);">&#9654;</span></div><div class="sidebar-sub open" style="display:block;"><div class="sidebar-sub-item">医生管理</div><div class="sidebar-sub-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:41px;">药师管理</div><div class="sidebar-sub-item">操作员管理</div></div></div></div>
+      <div class="content">
+        <div class="page"><div class="page-title">药师管理 <span class="sub">药房人员与窗口关联</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索姓名 / 工号..."></div><button class="btn btn-primary btn-sm">+ 新增药师</button></div>
+          <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>工号</th><th>姓名</th><th>窗口</th><th>手机号</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td>P001</td><td>李药师</td><td>1号窗口</td><td>139****2001</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr><tr><td>P002</td><td>王药师</td><td>2号窗口</td><td>139****2002</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr><tr><td>P003</td><td>张药师</td><td>3号窗口</td><td>139****2003</td><td><span class="tag amber">休息</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content"><div class="modal-header"><h3>新增药师</h3><button class="close-btn">&times;</button></div><div class="modal-body"><div class="field"><label>姓名</label><input placeholder="请输入姓名"></div><div class="field"><label>工号</label><input placeholder="如 P004"></div><div class="field"><label>密码</label><input type="password" placeholder="请输入初始密码"></div><div class="grid-2"><div class="field" style="display:none;"><label>科室</label><select></select></div><div class="field"><label>窗口</label><select><option>1号窗口</option><option>2号窗口</option><option>3号窗口</option></select></div></div><div class="field"><label>手机号</label><input placeholder="请输入手机号"></div></div><div class="modal-footer"><button class="btn btn-outline">取消</button><button class="btn btn-primary">保存</button></div></div></div>
+  </div>
+</div>
+
+<!-- ====== 12. OPERATOR LIST + ADD MODAL ====== -->
+<div class="board">
+  <div class="board-label">12 — 操作员管理 / 列表 + 新增弹窗 (无科室诊室)</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar"><div class="sidebar-section"><div class="sidebar-sub open" style="display:block;"><div class="sidebar-sub-item">医生管理</div><div class="sidebar-sub-item">药师管理</div><div class="sidebar-sub-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:41px;">操作员管理</div></div></div></div>
+      <div class="content">
+        <div class="page"><div class="page-title">分诊操作员管理 <span class="sub">分诊台人员管理</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索姓名..."></div><button class="btn btn-primary btn-sm">+ 新增操作员</button></div>
+          <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>工号</th><th>姓名</th><th>手机号</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td>T001</td><td>周护士</td><td>137****3001</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr><tr><td>T002</td><td>吴护士</td><td>137****3002</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content"><div class="modal-header"><h3>新增操作员</h3><button class="close-btn">&times;</button></div><div class="modal-body"><div class="field"><label>姓名</label><input placeholder="请输入姓名"></div><div class="field"><label>工号</label><input placeholder="如 T003"></div><div class="field"><label>密码</label><input type="password" placeholder="请输入初始密码"></div><div class="field"><label>手机号</label><input placeholder="请输入手机号"></div></div><div class="modal-footer"><button class="btn btn-outline">取消</button><button class="btn btn-primary">保存</button></div></div></div>
+  </div>
+</div>
+
+<!-- ====== 13. TEMPLATE LIST + ADD MODAL ====== -->
+<div class="board">
+  <div class="board-label">13 — 诊断模板 / 列表 + 新增弹窗</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar"><div class="sidebar-section"><div class="sidebar-section-title">处方与诊疗</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 诊断模板</div></div></div>
+      <div class="content">
+        <div class="page"><div class="page-title">诊断模板 <span class="sub">常用疾病与证候组合管理</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索疾病名称..."></div><button class="btn btn-primary btn-sm">+ 新增模板</button></div>
+          <div class="card"><div class="config-item"><div class="ci"><h4>风热感冒</h4><p>证候: 风热犯肺证 | 推荐成药: 银翘解毒片, 板蓝根颗粒</p></div><span class="link">编辑</span></div><div class="config-item"><div class="ci"><h4>风寒感冒</h4><p>证候: 风寒束表证 | 推荐成药: 藿香正气水, 感冒清热颗粒</p></div><span class="link">编辑</span></div><div class="config-item"><div class="ci"><h4>失眠</h4><p>证候: 心脾两虚证 / 阴虚火旺证 | 推荐成药: 归脾丸, 酸枣仁胶囊, 安神补脑液</p></div><span class="link">编辑</span></div><div class="config-item"><div class="ci"><h4>高血压</h4><p>证候: 肝阳上亢证 | 推荐成药: 天麻钩藤颗粒, 牛黄降压丸</p></div><span class="link">编辑</span></div><div class="config-item"><div class="ci"><h4>腰痛</h4><p>证候: 气滞血瘀证 / 肾虚证 | 推荐成药: 腰痛宁胶囊, 活血止痛膏</p></div><span class="link">编辑</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content"><div class="modal-header"><h3>新增诊断模板</h3><button class="close-btn">&times;</button></div><div class="modal-body"><div class="field"><label>疾病名称</label><select><option>风热感冒</option><option>风寒感冒</option><option>失眠</option><option>高血压</option><option>腰痛</option></select></div><div class="field"><label>证候</label><select><option>风热犯肺证</option><option>风寒束表证</option><option>心脾两虚证</option><option>肝阳上亢证</option></select></div><div class="field"><label>推荐成药</label><input placeholder="多个药品请使用，间隔"></div></div><div class="modal-footer"><button class="btn btn-outline">取消</button><button class="btn btn-primary">保存</button></div></div></div>
+  </div>
+</div>
+
+<!-- ====== 14. OPERATION LOGS ====== -->
+<div class="board">
+  <div class="board-label">14 — 操作日志</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar"><div class="sidebar-section"><div class="sidebar-section-title">审计</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 操作日志</div></div></div>
+      <div class="content">
+        <div class="page"><div class="page-title">操作日志 <span class="sub">系统关键操作审计记录</span></div>
+          <div class="row-flex" style="margin-bottom:12px;"><div class="search" style="flex:1;margin-bottom:0;"><span class="s-icon">&#9632;</span><input placeholder="搜索操作人 / 操作内容..."></div><span class="text-sm text-muted">共 1,247 条记录</span><button class="btn btn-outline btn-sm">导出日志</button></div>
+          <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>时间</th><th>操作人</th><th>角色</th><th>IP地址</th><th>操作类型</th><th>详情</th></tr></thead><tbody><tr><td>2026-06-30 14:32</td><td>admin</td><td><span class="tag purple">管理员</span></td><td>192.168.1.100</td><td>查看</td><td>查看全流程跟踪 - 患者赵丽</td></tr><tr><td>2026-06-30 14:28</td><td>李药师</td><td><span class="tag amber">药剂师</span></td><td>192.168.1.102</td><td>发药</td><td>发药完成 - 处方R20260630-012</td></tr><tr><td>2026-06-30 13:30</td><td>王建国</td><td><span class="tag green">医生</span></td><td>192.168.1.101</td><td>提交诊断</td><td>提交处方R20260630-011 - 刘德福</td></tr><tr><td>2026-06-30 11:00</td><td>admin</td><td><span class="tag purple">管理员</span></td><td>192.168.1.100</td><td>添加</td><td>新增医生 - 赵国强</td></tr><tr><td>2026-06-30 09:00</td><td>admin</td><td><span class="tag purple">管理员</span></td><td>192.168.1.100</td><td>登录</td><td>后台管理端登录成功</td></tr></tbody></table></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--text-secondary);"><span>显示 1-5 条，共 1,247 条</span><div style="display:flex;gap:4px;"><button class="btn btn-sm btn-outline" disabled>上一页</button><button class="btn btn-sm btn-primary">1</button><button class="btn btn-sm btn-outline">2</button><button class="btn btn-sm btn-outline">下一页</button></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 15. SYSTEM SETTINGS ====== -->
+<div class="board">
+  <div class="board-label">15 — 系统设置</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar"><div class="sidebar-section"><div class="sidebar-section-title">系统设置</div><div class="sidebar-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:9px;"><span class="si-icon" style="opacity:1;">&#9632;</span> 系统设置</div></div></div>
+      <div class="content">
+        <div class="page"><div class="page-title">系统设置 <span class="sub">门诊规则与号源配置</span></div>
+          <div class="card"><div class="card-header"><div class="icon">&#9632;</div>药房窗口配置</div><div class="field"><label>窗口数量</label><select style="width:200px;"><option>1个</option><option selected>3个</option><option>5个</option></select></div></div>
+          <div class="card"><div class="card-header"><div class="icon">&#9632;</div>分诊策略</div><div class="field"><label>自动分诊方式</label><select style="width:300px;"><option selected>分配排队最少的医生</option><option>按科室随机分配</option></select></div></div>
+          <div class="card"><div class="card-header"><div class="icon">&#9632;</div>挂号规则配置</div><div style="font-size:13px;"><div class="config-item"><div class="ci"><h4>中医内科</h4><p>诊室101-105</p></div><div style="display:flex;align-items:center;gap:8px;">每日号源上限 <input type="number" value="50" style="width:70px;padding:6px 8px;border:1.5px solid var(--border);border-radius:var(--radius-xs);text-align:center;"></div></div><div class="config-item"><div class="ci"><h4>针灸推拿科</h4><p>诊室201-203</p></div><div style="display:flex;align-items:center;gap:8px;">每日号源上限 <input type="number" value="40" style="width:70px;padding:6px 8px;border:1.5px solid var(--border);border-radius:var(--radius-xs);text-align:center;"></div></div><div class="config-item"><div class="ci"><h4>骨伤科</h4><p>诊室301-302</p></div><div style="display:flex;align-items:center;gap:8px;">每日号源上限 <input type="number" value="35" style="width:70px;padding:6px 8px;border:1.5px solid var(--border);border-radius:var(--radius-xs);text-align:center;"></div></div><div class="config-item"><div class="ci"><h4>中医妇科</h4><p>诊室401-402</p></div><div style="display:flex;align-items:center;gap:8px;">每日号源上限 <input type="number" value="30" style="width:70px;padding:6px 8px;border:1.5px solid var(--border);border-radius:var(--radius-xs);text-align:center;"></div></div><div class="config-item"><div class="ci"><h4>中医儿科</h4><p>诊室501</p></div><div style="display:flex;align-items:center;gap:8px;">每日号源上限 <input type="number" value="25" style="width:70px;padding:6px 8px;border:1.5px solid var(--border);border-radius:var(--radius-xs);text-align:center;"></div></div></div><div class="mt-2"><button class="btn btn-primary btn-sm">保存规则</button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 16. CONFIRM DELETE USER ====== -->
+<div class="board">
+  <div class="board-label">16 — 通用删除确认弹窗 (医生/药师/操作员)</div>
+  <div class="board-canvas">
+    <div class="app-main">
+      <div class="topbar"><div class="topbar-brand">仁安中医 · 后台管理</div><div class="topbar-right"><span class="topbar-clock">14:32</span><span class="topbar-role">系统管理员</span><button class="topbar-logout">退出</button></div></div>
+      <div class="sidebar"><div class="sidebar-section"><div class="sidebar-sub open" style="display:block;"><div class="sidebar-sub-item active" style="border-left:3px solid var(--primary);background:var(--primary-lighter);color:var(--primary);font-weight:600;border-radius:0;padding-left:41px;">医生管理</div></div></div></div>
+      <div class="content"><div class="page"><div class="page-title">医生管理</div><div class="card"><table class="table"><thead><tr><th>工号</th><th>姓名</th><th>科室</th><th>诊室</th><th>手机号</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td>D001</td><td>王建国</td><td>中医内科</td><td>102</td><td>138****1001</td><td><span class="tag green">在岗</span></td><td><span class="link">编辑</span> <span class="link-danger">禁用</span> <span class="link-danger">删除</span></td></tr></tbody></table></div></div></div>
+    </div>
+    <div class="modal-overlay" style="display:flex;"><div class="modal-content" style="max-width:400px;"><div style="text-align:center;padding:32px 24px 24px;"><div style="width:48px;height:48px;border-radius:50%;background:var(--warning-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;color:var(--warning);">!</div><h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">删除用户</h3><p style="font-size:14px;color:var(--text-secondary);margin-bottom:22px;line-height:1.6;">确定要删除「王建国」吗？删除后不可恢复。</p><div style="display:flex;gap:12px;"><button class="btn btn-outline btn-block">取消</button><button class="btn btn-danger btn-block">确认</button></div></div></div></div>
+  </div>
+</div>
+
+</div><!-- /boards -->
+</body>
+</html>

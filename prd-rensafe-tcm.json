@@ -1,0 +1,1235 @@
+{
+  "project": {
+    "name": "仁安中医 · 诊所管理系统",
+    "version": "1.0",
+    "description": "覆盖患者挂号、医生看诊、药房发药、后台管理的全流程中医诊所HIS系统"
+  },
+  "personas": [
+    {
+      "id": "patient",
+      "name": "患者",
+      "role": "就诊人员",
+      "description": "前往乡镇中医诊所就诊的少数民族患者，通过分诊台自助或由操作员辅助完成挂号排队"
+    },
+    {
+      "id": "doctor",
+      "name": "医生",
+      "role": "执业中医师",
+      "description": "在诊室接诊的中医师，负责望闻问切、中医辨证诊断、开具处方、申请理疗、预约复诊"
+    },
+    {
+      "id": "pharmacist",
+      "name": "药师/药剂师",
+      "role": "药房管理员",
+      "description": "负责处方发药确认、库存管理、入库补货、预警设置、药物分区等药房全流程操作"
+    },
+    {
+      "id": "admin",
+      "name": "系统管理员",
+      "role": "诊所运营管理者",
+      "description": "负责全院运营数据监控、患者档案管理、科室与人员配置、诊断模板维护、操作审计与系统设置"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "journey-patient-registration",
+      "name": "患者自助挂号与候诊",
+      "description": "患者在分诊操作员辅助下完成登录、选科选医、身份录入、排队确认及候诊调度查看的完整流程",
+      "personaId": "patient",
+      "steps": [
+        {
+          "stepId": "patient-login",
+          "stepName": "登录系统",
+          "description": "分诊操作员使用工号和密码登录患者端分诊系统",
+          "screens": [
+            {
+              "screenName": "login-page",
+              "uiStates": [
+                {
+                  "stateName": "默认（表单已填）",
+                  "visualDescription": "浅绿渐变背景，居中显示'仁安中医'绿色Logo圆形图标、标题及副标题'少数民族乡镇义诊服务系统'。白色卡片内包含工号、密码、图形验证码三行输入框，验证码右侧有canvas画布展示随机字符。底部蓝色渐变登录按钮，下方提示'默认密码：123456 · 首次登录请修改'。顶部状态栏显示9:41。",
+                  "keyComponents": ["状态栏", "Logo圆形图标", "标题文字", "副标题", "输入框x3（工号/密码/验证码）", "验证码画布(Canvas)", "登录按钮(btn-primary)", "底部提示文字"],
+                  "interactionFlow": "输入工号 → 输入密码 → 输入验证码 → 点击验证码画布刷新 → 点击登录按钮 → 前端校验 → 调用登录接口",
+                  "priority": "P0",
+                  "triggers": ["页面加载完成"],
+                  "destinations": ["分诊台首页（登录成功）", "Toast提示（校验失败）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "请输入工号提示",
+                  "visualDescription": "与默认态布局一致，但表单为空。页面中央叠加黄色半透明Toast提示框，文字'请输入工号'。Toast为浅橙色背景，圆角矩形，居中浮动显示。",
+                  "keyComponents": ["Toast警告组件", "空表单", "登录按钮"],
+                  "interactionFlow": "直接点击登录 → 前端校验工号为空 → 弹出Toast '请输入工号'",
+                  "priority": "P0",
+                  "triggers": ["工号为空时点击登录按钮"],
+                  "destinations": ["Toast自动消失", "用户填写工号后重新登录"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "验证码错误",
+                  "visualDescription": "表单中工号已填写'OP001'，密码已填写，验证码输入框显示'WRONG'。验证码输入框下方出现红色错误提示文字'验证码错误'。登录按钮仍为可点击状态。",
+                  "keyComponents": ["已填写的表单", "错误提示文字(红色)", "验证码画布"],
+                  "interactionFlow": "输入错误验证码 → 点击登录 → 接口返回验证码错误 → 显示红色错误提示 → 用户刷新验证码重新输入",
+                  "priority": "P0",
+                  "triggers": ["提交错误的验证码", "接口返回验证码校验失败"],
+                  "destinations": ["用户点击验证码刷新后重试"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "加载中",
+                  "visualDescription": "所有输入框已填写（工号OP001，密码，验证码A3K9），登录按钮变为禁用态，按钮内文字隐藏，替换为白色旋转Loading小圆环（spinner）。按钮保持渐变蓝色背景但不可点击。",
+                  "keyComponents": ["已填表单", "禁用按钮", "Loading Spinner（旋转圆环）"],
+                  "interactionFlow": "填写完整表单 → 点击登录 → 按钮进入加载态（显示spinner） → 等待接口响应 → 成功则跳转 / 失败则恢复按钮并显示错误",
+                  "priority": "P0",
+                  "triggers": ["点击登录按钮", "接口请求进行中"],
+                  "destinations": ["跳转分诊台首页（成功）", "恢复按钮+显示错误（失败）"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "select-department-doctor",
+          "stepName": "选择科室/医生",
+          "description": "操作员为患者选择就诊科室和医生，支持按科室浏览和按症状智能推荐两种模式",
+          "screens": [
+            {
+              "screenName": "department-selection",
+              "uiStates": [
+                {
+                  "stateName": "默认（未选择）",
+                  "visualDescription": "顶部绿色Header显示'极速分诊台'标题和'操作员 · OP001'角色标签，左侧有返回箭头。切换标签有两个：'选科室/医生'（激活态，白底）和'按症状推荐'。下方列出6个科室卡片（中医内科、针灸推拿科、骨伤科、妇产科、儿科、皮肤科），每个卡片含科室名称、常见疾病描述和右侧展开箭头▶。底部确认区域显示'已选定：— - —'，下一步按钮禁用。底部TabBar含'分诊台'（激活）和'候诊调度'。",
+                  "keyComponents": ["Header导航栏", "角色标签", "切换标签(Tabs)x2", "科室卡片x6", "科室名称", "疾病描述", "展开箭头", "已选定信息栏", "禁用按钮", "TabBar"],
+                  "interactionFlow": "进入页面 → 浏览科室列表 → 点击科室卡片展开医生子列表 → 选择医生 → 底部按钮激活",
+                  "priority": "P0",
+                  "triggers": ["登录成功后跳转", "Tab切换至分诊台"],
+                  "destinations": ["展开医生子列表（点击科室）", "切换至症状推荐Tab"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "已展开中医内科（已选医生）",
+                  "visualDescription": "中医内科卡片变为选中态（绿色左边框+浅绿背景），下方展开显示2位医生子列表：王建国主任医师（选中态+绿色'等待3'标签）和李淑芳副主任医师（'可挂'标签）。其他科室卡片仍为默认态。每个医生项含头像圆圈（姓氏）、姓名职称、等候人数、彩色标签。底部已选定信息更新为'中医内科 - 王建国'，下一步按钮激活（蓝色高亮）。",
+                  "keyComponents": ["选中科室卡片", "医生子列表", "医生头像圆圈", "等候标签(green/yellow/red)", "激活的下一步按钮"],
+                  "interactionFlow": "点击'中医内科' → 展开医生列表 → 点击'王建国'选中 → 底部信息更新 → 下一步按钮激活",
+                  "priority": "P0",
+                  "triggers": ["点击科室卡片"],
+                  "destinations": ["点击下一步进入身份录入"],
+                  "crossSystemDependency": {
+                    "fromRole": null,
+                    "toRole": null,
+                    "dataFlow": "选定的科室和医生将随排队记录传递至医生端今日队列"
+                  }
+                }
+              ]
+            },
+            {
+              "screenName": "symptom-recommendation",
+              "uiStates": [
+                {
+                  "stateName": "默认（未选症状）",
+                  "visualDescription": "'按症状推荐'Tab激活。上方提示'选择患者的主要症状（可多选）'，下列8个症状标签（头痛头晕、咳嗽咽痛、胃痛腹胀、关节疼痛、胸闷气短、失眠多梦、皮疹发痒、其他），均为默认白色圆角标签。中间显示灰色提示'请选择上方症状获取推荐'。底部按钮禁用。",
+                  "keyComponents": ["症状提示文字", "症状标签x8（可多选）", "空推荐占位提示", "禁用按钮"],
+                  "interactionFlow": "选择症状标签 → 系统根据症状匹配推荐科室医生 → 显示推荐结果列表",
+                  "priority": "P1",
+                  "triggers": ["点击'按症状推荐'Tab"],
+                  "destinations": ["显示智能推荐列表（选择症状后）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "已选3个症状（推荐结果）",
+                  "visualDescription": "'头痛头晕'、'胃痛腹胀'、'关节疼痛'三个标签变为选中态（绿色边框+浅绿背景）。下方出现3条推荐卡片，每条含单选圆圈、科室+医生名、症状匹配度百分比、等候人数标签（green/yellow/red）。第一条'中医内科·王建国 匹配度92% 等待3人'为选中态。底部已选定信息和按钮已激活。",
+                  "keyComponents": ["选中症状标签x3", "推荐卡片x3", "单选圆圈", "匹配度百分比", "等候标签", "激活按钮"],
+                  "interactionFlow": "点击症状标签多选 → 系统自动匹配推荐 → 点击推荐卡片选择 → 确认后进入身份录入",
+                  "priority": "P1",
+                  "triggers": ["点击症状标签", "症状标签选择变化"],
+                  "destinations": ["点击下一步进入身份录入"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "identity-entry",
+          "stepName": "录入身份信息",
+          "description": "操作员录入患者姓名、性别、年龄等基本身份信息",
+          "screens": [
+            {
+              "screenName": "identity-form",
+              "uiStates": [
+                {
+                  "stateName": "空表单",
+                  "visualDescription": "白色卡片标题'患者身份录入'。上方两个快捷操作按钮：'读卡录入'(刷身份证/医保卡)和'拍照识别'(摄像头拍摄证件)，均为虚线边框的大按钮。下方三个表单字段：姓名输入框、性别选择（男/女两个等宽按钮）、年龄数字输入框。底部蓝色'确认录入患者信息'按钮，下方状态栏显示'○ 等待录入患者信息'并有'清空'文字按钮。页面最底部'确认并进入排队'按钮禁用。",
+                  "keyComponents": ["快速录入按钮x2（读卡/拍照）", "姓名输入框", "性别选择组", "年龄输入框", "确认录入按钮", "录入状态指示条", "清空按钮", "禁用排队按钮"],
+                  "interactionFlow": "点击读卡录入/拍照识别 → 自动填充表单 → 或手动填写姓名+性别+年龄 → 点击确认录入 → 锁定信息",
+                  "priority": "P0",
+                  "triggers": ["从步骤1点击下一步进入"],
+                  "destinations": ["身份信息锁定状态"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "已填写未确认",
+                  "visualDescription": "姓名输入框已填写'吐尔逊·买买提'，性别选择'男'高亮（绿色边框+浅绿背景），年龄填写'35'。'确认录入患者信息'按钮仍可点击，状态栏仍显示'等待录入患者信息'（unlocked状态）。底部'确认并进入排队'按钮仍禁用。",
+                  "keyComponents": ["已填表单", "选中性别按钮", "unlocked状态指示", "禁用排队按钮"],
+                  "interactionFlow": "填写姓名和年龄 → 选择性别 → 表单已填但未确认锁定 → 点击'确认录入患者信息'锁定",
+                  "priority": "P0",
+                  "triggers": ["用户手动输入表单"],
+                  "destinations": ["身份信息锁定状态（点击确认录入）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "已锁定",
+                  "visualDescription": "姓名和年龄输入框变为锁定态（绿色边框+浅绿背景+禁用编辑），性别选择'男'保持选中。'确认录入患者信息'按钮变灰禁用。状态栏变为锁定态（绿色背景），文字变为'已锁定（手动录入 · T021）'，带绿色圆点图标。底部'确认并进入排队'按钮激活为蓝色高亮。",
+                  "keyComponents": ["锁定输入框(disabled+green border)", "禁用确认按钮", "锁定状态指示条(green)", "操作员工号标记", "激活排队按钮"],
+                  "interactionFlow": "点击确认录入 → 表单锁定 → 底部排队按钮激活 → 点击进入排队确认",
+                  "priority": "P0",
+                  "triggers": ["点击'确认录入患者信息'按钮"],
+                  "destinations": ["排队确认页"],
+                  "crossSystemDependency": {
+                    "fromRole": "患者(操作员)",
+                    "toRole": "医生",
+                    "dataFlow": "患者姓名、性别、年龄信息随排队记录同步至医生端患者队列"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "confirm-queue",
+          "stepName": "确认排队",
+          "description": "确认患者排队信息，获取排队号，完成挂号",
+          "screens": [
+            {
+              "screenName": "queue-confirmation",
+              "uiStates": [
+                {
+                  "stateName": "排队确认卡片",
+                  "visualDescription": "白色确认卡片居中显示，顶部绿色圆形对勾图标。标题'确认排队'，大字显示排队号'A15'（大号绿色数字），下方灰色'您的排队号'标签。卡片内含4行详细信息：患者（吐尔逊·买买提）、科室（中医内科）、医生（王建国）、预计等候（约12分钟，橙色警告色）。底部蓝色'确认排队，接待下一位'按钮和灰色'返回修改'文字按钮。",
+                  "keyComponents": ["对勾图标", "排队号数字(大号)", "信息明细行x4", "确认排队按钮", "返回修改链接"],
+                  "interactionFlow": "查看排队信息 → 点击确认排队 → 提交排队请求 → 返回分诊台并Toast提示成功",
+                  "priority": "P0",
+                  "triggers": ["从身份录入锁定状态点击排队按钮进入"],
+                  "destinations": ["分诊台首页（确认后）", "返回身份录入（点击返回修改）"],
+                  "crossSystemDependency": {
+                    "fromRole": "患者(操作员)",
+                    "toRole": "医生",
+                    "dataFlow": "排队确认后：医生端'今日队列'新增该患者记录；管理端'今日挂号量'统计+1"
+                  }
+                },
+                {
+                  "stateName": "排队成功Toast",
+                  "visualDescription": "返回分诊台科室选择页面（同步骤1默认态），页面底部弹出绿色Toast提示：'吐尔逊·买买提 已分配至 中医内科，可以接待下一位'。Toast为绿色背景圆角矩形，白色文字。",
+                  "keyComponents": ["分诊台页面(重置为默认)", "绿色Toast成功提示"],
+                  "interactionFlow": "确认排队 → 接口成功 → 重置分诊台表单 → 弹出绿色Toast → 准备接待下一位",
+                  "priority": "P0",
+                  "triggers": ["排队确认接口返回成功"],
+                  "destinations": ["Toast自动消失", "操作员可继续为下一位患者挂号"],
+                  "crossSystemDependency": {
+                    "fromRole": "患者(操作员)",
+                    "toRole": "医生",
+                    "dataFlow": "医生端候诊队列新增患者，后台管理端挂号统计实时更新"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "view-dispatch",
+          "stepName": "查看候诊调度",
+          "description": "操作员查看全院候诊调度列表，支持筛选、搜索、改号操作",
+          "screens": [
+            {
+              "screenName": "dispatch-list",
+              "uiStates": [
+                {
+                  "stateName": "默认列表（全部记录）",
+                  "visualDescription": "顶部Header显示'候诊调度'标题和'共15条'计数标签。下方筛选栏含两个下拉框（全部状态/全部科室）和搜索框。记录列表每行显示：档案号(T006)、姓名、状态标签（就诊中=蓝色/等待中=橙色/已完成=绿色）、性别年龄、科室医生、时间。等待中记录右侧有'改号'按钮。底部分页器显示'1/3'，含上下页按钮。底部TabBar'候诊调度'激活。",
+                  "keyComponents": ["Header+计数标签", "状态筛选下拉框", "科室筛选下拉框", "搜索输入框+按钮", "记录列表卡片x5", "状态Tag(consulting/waiting/done)", "改号按钮", "分页器", "TabBar"],
+                  "interactionFlow": "浏览记录列表 → 筛选状态/科室 → 搜索姓名/档案号 → 点击改号按钮 → 弹窗修改",
+                  "priority": "P1",
+                  "triggers": ["TabBar切换至候诊调度"],
+                  "destinations": ["改号弹窗（点击改号）", "筛选结果列表"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "筛选等待中",
+                  "visualDescription": "状态筛选下拉框选中'等待中'，计数标签变为'共7条'。列表仅显示等待中状态的记录，每条保留'改号'按钮。分页器显示'1/2'。",
+                  "keyComponents": ["激活的状态筛选", "筛选后列表", "改号按钮"],
+                  "interactionFlow": "选择'等待中'筛选 → 列表过滤 → 显示等待中记录",
+                  "priority": "P1",
+                  "triggers": ["选择状态筛选下拉框"],
+                  "destinations": ["切换回全部状态"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "筛选就诊中",
+                  "visualDescription": "状态筛选下拉框选中'就诊中'，计数标签变为'共3条'。列表仅显示就诊中状态的记录，无改号按钮。分页器显示'1/1'，上下页均禁用。",
+                  "keyComponents": ["就诊中筛选", "就诊中记录x3", "禁用的分页按钮"],
+                  "interactionFlow": "选择'就诊中'筛选 → 列表过滤 → 查看当前就诊患者",
+                  "priority": "P1",
+                  "triggers": ["选择状态筛选为'就诊中'"],
+                  "destinations": ["切换回全部状态"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "搜索结果",
+                  "visualDescription": "搜索框中已输入'吐尔逊'，计数标签'共1条'。列表仅显示一条已完成记录：'T001 吐尔逊·买买提 男·35岁 中医内科·王建国 09:15'，状态标签'已完成'（绿色）。分页器'1/1'。",
+                  "keyComponents": ["已填充搜索框", "单条搜索结果", "已完成标签"],
+                  "interactionFlow": "输入搜索关键词 → 点击搜索 → 列表过滤为匹配结果",
+                  "priority": "P1",
+                  "triggers": ["点击搜索按钮", "输入关键词回车"],
+                  "destinations": ["清空搜索恢复默认列表"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "change-modal",
+              "uiStates": [
+                {
+                  "stateName": "弹窗-初始（未选择）",
+                  "visualDescription": "半透明黑色遮罩覆盖列表页，居中白色弹窗标题'改号·修改科室和医生'，右上角✕关闭。弹窗内容：当前信息显示'骨伤科·陈丽华'，新科室下拉框为'请选择科室'占位，确认修改按钮禁用。",
+                  "keyComponents": ["遮罩层", "弹窗标题", "关闭按钮", "当前信息展示", "科室下拉选择框", "禁用确认按钮", "取消按钮"],
+                  "interactionFlow": "点击改号 → 弹窗打开 → 选择新科室 → 选择新医生 → 确认修改按钮激活",
+                  "priority": "P1",
+                  "triggers": ["点击记录行的'改号'按钮"],
+                  "destinations": ["弹窗关闭（取消/✕）", "已选择状态"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "弹窗-已选新科室医生",
+                  "visualDescription": "弹窗中新科室下拉框已选'针灸推拿科'，新增'选择新医生'下拉框已选'张伟 主治医师'。确认修改按钮激活为蓝色高亮。",
+                  "keyComponents": ["已选科室", "已选医生", "激活确认按钮"],
+                  "interactionFlow": "选择科室 → 触发医生列表加载 → 选择医生 → 点击确认修改 → 接口调用 → Toast提示成功",
+                  "priority": "P1",
+                  "triggers": ["选择新科室后自动触发医生列表加载", "选择新医生"],
+                  "destinations": ["Toast改号成功 → 刷新列表"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "改号成功Toast",
+                  "visualDescription": "弹窗关闭，候诊调度列表页恢复。顶部弹出绿色Toast'改号成功，已更新科室和医生'。列表中对应记录已更新为新的科室医生信息。",
+                  "keyComponents": ["绿色Toast", "已更新记录"],
+                  "interactionFlow": "改号接口成功 → 弹窗关闭 → Toast提示 → 列表记录自动刷新",
+                  "priority": "P1",
+                  "triggers": ["改号接口返回成功"],
+                  "destinations": ["Toast消失", "列表刷新"],
+                  "crossSystemDependency": {
+                    "fromRole": "患者(操作员)",
+                    "toRole": "医生",
+                    "dataFlow": "改号后患者队列信息更新，医生端队列同步刷新"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journey-doctor-consultation",
+      "name": "医生接诊与处方开具",
+      "description": "医生登录后查看首页仪表板，按排队顺序接诊患者，录入诊疗记录，进行中医辨证诊断，利用智能推荐开具处方并提交",
+      "personaId": "doctor",
+      "steps": [
+        {
+          "stepId": "doctor-login",
+          "stepName": "登录系统",
+          "description": "医生使用工号和密码登录看诊端工作台",
+          "screens": [
+            {
+              "screenName": "doctor-login-page",
+              "uiStates": [
+                {
+                  "stateName": "默认（表单已填写）",
+                  "visualDescription": "480x640桌面框架，浅灰背景。顶部圆形Logo图标，标题'医生工作台'，副标题'仁安中医诊所'。白色卡片内含工号输入框（已填D001）和密码输入框（已填），蓝色登录按钮。底部灰色文字'王建国 主任医师'。",
+                  "keyComponents": ["Logo图标", "标题/副标题", "工号输入框", "密码输入框", "登录按钮", "医生姓名职称"],
+                  "interactionFlow": "输入工号→输入密码→点击登录→接口校验→跳转首页仪表板",
+                  "priority": "P0",
+                  "triggers": ["页面加载"],
+                  "destinations": ["首页仪表板（登录成功）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "加载中",
+                  "visualDescription": "登录按钮变为禁用态，文字变为'登录中...'，按钮透明度降低（opacity:0.5）。其他元素不变。",
+                  "keyComponents": ["禁用按钮", "加载中文字"],
+                  "interactionFlow": "点击登录→按钮禁用→等待接口响应",
+                  "priority": "P0",
+                  "triggers": ["点击登录按钮"],
+                  "destinations": ["首页仪表板", "错误Toast"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "Toast错误提示",
+                  "visualDescription": "页面顶部弹出红色Toast'工号或密码错误，请重新输入'，浮动在Logo上方。登录表单和按钮保持可编辑状态。",
+                  "keyComponents": ["红色错误Toast", "可编辑表单"],
+                  "interactionFlow": "接口返回错误→Toast弹出→用户修改后重试",
+                  "priority": "P0",
+                  "triggers": ["接口返回认证失败"],
+                  "destinations": ["Toast消失→用户重新填写"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "网络断开横幅",
+                  "visualDescription": "页面顶部出现红色全宽横幅'网络连接已断开，部分功能可能不可用'。下方登录区域正常显示，Logo与标题间距因横幅而缩小。",
+                  "keyComponents": ["网络断开横幅(红色背景)", "登录表单"],
+                  "interactionFlow": "检测到网络断开→横幅显示→提示用户",
+                  "priority": "P2",
+                  "triggers": ["网络状态变为离线"],
+                  "destinations": ["网络恢复后横幅消失"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "doctor-dashboard",
+          "stepName": "查看首页仪表板",
+          "description": "医生查看今日队列速览、接诊量统计和常用药品排行榜",
+          "screens": [
+            {
+              "screenName": "doctor-home",
+              "uiStates": [
+                {
+                  "stateName": "数据看板（有数据）",
+                  "visualDescription": "顶部TopBar显示'XX市中医药诊所 HIS系统'、时间09:30、诊室102标签、已连接标识、医生名'张仲景'。左侧竖导航含'首页'(激活)和'接诊'。主内容区：问候语'早上好，张仲景医生'，蓝色'开始接诊(按排队顺序)'按钮。队列速览卡片含5位患者（赵丽复诊/李芳初诊/王建国初诊/刘德福复诊/陈明初诊），每人有头像圆圈和'呼叫并接诊'按钮。三列指标卡片（总接诊量682/今日24/本周112）。常用药品排行榜（参苓白术丸150盒、银翘解毒片98盒等TOP5）。",
+                  "keyComponents": ["AppTopBar(诊室/在线状态/用户名)", "左侧竖导航", "问候语", "开始接诊按钮", "队列速览卡片", "患者列表项(头像/姓名/初复诊标签/科室)", "呼叫并接诊按钮", "指标卡片x3", "药品排行榜"],
+                  "interactionFlow": "查看今日队列→查看指标数据→点击'开始接诊'或'呼叫并接诊'→进入接诊工作站",
+                  "priority": "P0",
+                  "triggers": ["登录成功后自动跳转"],
+                  "destinations": ["接诊工作站（点击接诊按钮）"],
+                  "crossSystemDependency": {
+                    "fromRole": "患者(操作员)",
+                    "toRole": "医生",
+                    "dataFlow": "患者端分诊台排队成功后，医生端今日队列同步新增患者记录"
+                  }
+                },
+                {
+                  "stateName": "空状态（无候诊患者）",
+                  "visualDescription": "队列速览卡片标题显示'(当前候诊: 0人)'，列表区域替换为居中的空状态占位（灰色提示'暂无候诊患者'，副文字'新患者挂号后将自动显示'）。今日接诊量显示0人次。其他区域与有数据状态相同。",
+                  "keyComponents": ["空状态占位(灰色icon+文字)", "零值指标"],
+                  "interactionFlow": "登录后发现无候诊→查看空状态提示→等待新患者挂号→自动刷新",
+                  "priority": "P2",
+                  "triggers": ["候诊队列为空"],
+                  "destinations": ["新患者挂号后自动更新"],
+                  "crossSystemDependency": {
+                    "fromRole": "患者(操作员)",
+                    "toRole": "医生",
+                    "dataFlow": "等待分诊台提交新排队记录触发更新"
+                  }
+                },
+                {
+                  "stateName": "加载骨架屏",
+                  "visualDescription": "所有数据区域替换为闪烁的灰色骨架占位块（skeleton shimmer动画）。问候语区域为260x28灰色条，队列区域为3行圆形+文字骨架，指标区域为3列骨架卡片。",
+                  "keyComponents": ["Skeleton骨架占位", "Shimmer动画"],
+                  "interactionFlow": "页面加载中→显示骨架屏→数据返回→替换为真实内容",
+                  "priority": "P1",
+                  "triggers": ["页面初始化数据加载"],
+                  "destinations": ["有数据/空状态（加载完成）"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "start-consultation",
+          "stepName": "开始接诊（选择患者）",
+          "description": "医生从队列中选择患者开始接诊，进入接诊工作站",
+          "screens": [
+            {
+              "screenName": "consultation-workspace",
+              "uiStates": [
+                {
+                  "stateName": "诊断未保存（处方锁定）",
+                  "visualDescription": "接诊工作站全布局：左侧200px宽患者队列面板（分组：就诊中1人/候诊中11人/已诊32人），当前患者'02号赵丽'高亮。右侧主区域：患者信息栏（姓名赵丽、女、32岁、门诊号P20240002、过敏史'无'绿色标签、历史按钮）。诊疗记录区（主诉textarea、望诊textarea、脉诊textarea）。中医诊断区（疾病病名输入框+辨证证候输入框，红色*必填标记，'提交并保存诊断'按钮）。处方表格区（显示锁定占位'请先在上方选择并保存诊断，即可开始开具处方'）。底部操作栏（复诊按钮+提交并打印按钮）。",
+                  "keyComponents": ["患者队列(3组)", "患者信息栏", "主诉/望诊/脉诊输入区", "诊断检索区(2个输入框)", "保存诊断按钮", "处方锁定占位", "操作按钮(复诊/提交)"],
+                  "interactionFlow": "进入工作站→填写诊疗记录→检索诊断→保存诊断→处方解锁→开具处方",
+                  "priority": "P0",
+                  "triggers": ["点击'呼叫并接诊'或'开始接诊'按钮"],
+                  "destinations": ["诊断已保存状态（保存诊断后）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "诊断已保存+智能推荐展开",
+                  "visualDescription": "疾病病名输入框显示'风热感冒 (BEG010)'绿色锁定态，辨证证候显示'风热犯肺证 (BZF020)'绿色锁定态。'诊断已保存'绿色标签显示。下方展开智能推荐面板：标题'智能推荐(基于当前证候:风热犯肺证触发)'，含收起/换一批按钮。推荐药品卡片x5（银翘解毒片¥28.00库存50、银黄含片¥28.00库存30、蒲地蓝消炎口服液¥35.00库存45、双黄连口服液¥32.00库存25、桑菊饮片缺货灰色）。处方表格解锁，第一行可输入药品。",
+                  "keyComponents": ["已保存诊断(绿色锁定)", "诊断已保存标签", "智能推荐面板", "药品卡片x5", "缺货标识", "解锁的处方表格"],
+                  "interactionFlow": "提交保存诊断→接口返回→诊断输入框锁定变绿→智能推荐面板展开→处方区域解锁→开始添加药品",
+                  "priority": "P0",
+                  "triggers": ["点击'提交并保存诊断'按钮", "诊断保存接口返回成功"],
+                  "destinations": ["处方填写状态"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "处方填写中（已导入药品）",
+                  "visualDescription": "智能推荐面板展示'方案A：经典中成药组合'含一键导入按钮。推荐药品列表每行显示药品名、规格、价格、库存。缺货药品'桑菊饮片'灰色删除线+红色缺货标记。处方表格已填充3行药品（银翘解毒片/银黄含片/蒲地蓝消炎口服液，各含规格、单价、用法用量'口服'、数量1）。处方汇总栏显示'处方明细(共3项，总计¥84.00)'。",
+                  "keyComponents": ["方案A推荐", "一键导入按钮", "处方药品行x3", "用法用量输入", "删除按钮", "处方汇总栏(总计金额)"],
+                  "interactionFlow": "点击一键导入→自动填充处方表格→手动调整用法用量/数量→查看总计金额",
+                  "priority": "P0",
+                  "triggers": ["点击'一键导入可用药品'按钮"],
+                  "destinations": ["提交处方"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "处方已锁定（只读）",
+                  "visualDescription": "处方行均变为锁定态（opacity:0.5, pointer-events:none），输入框灰色背景不可编辑。删除按钮仍可见但不可点击。处方汇总栏显示'处方明细(共2项，总计¥56.00)'。底部提交按钮仍可点击。",
+                  "keyComponents": ["锁定处方行(灰色)", "不可编辑输入框", "总计金额"],
+                  "interactionFlow": "处方提交后锁定→用户不可再修改→点击提交按钮进行最终确认",
+                  "priority": "P0",
+                  "triggers": ["处方提交接口调用成功"],
+                  "destinations": ["提交成功页"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "诊断检索下拉展开",
+                  "visualDescription": "疾病病名输入框已输入'fr'（拼音检索），下方展开下拉列表：提示行'键盘上下移动，Enter键确认选择'，两个匹配项：'▶风热感冒 编码:BEG010'（激活态蓝色高亮）和'风寒感冒 编码:BEG005'。辨证证候输入框仍为空。",
+                  "keyComponents": ["拼音输入框", "诊断下拉列表", "匹配项(名称+编码)", "键盘导航提示", "激活高亮行"],
+                  "interactionFlow": "输入拼音首字母→触发联想搜索→下拉展示匹配疾病→键盘上下选择→Enter确认选择",
+                  "priority": "P1",
+                  "triggers": ["在疾病病名输入框输入拼音"],
+                  "destinations": ["选中疾病后关闭下拉", "自动触发证候下拉"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "药品搜索下拉展开",
+                  "visualDescription": "处方第一行药品名称输入框已输入'银'，下方弹出药品搜索下拉列表：'银翘解毒片·24片/盒·¥28.00'（激活高亮行）和'银黄含片·24片/盒·¥28.00'。每项显示药品名+规格+单价。",
+                  "keyComponents": ["药品输入框(拼音检索)", "药品下拉列表", "匹配药品(名称+规格+价格)", "激活高亮行"],
+                  "interactionFlow": "在药品列输入拼音→触发联想搜索→下拉展示匹配药品→选择后自动填充规格和单价",
+                  "priority": "P1",
+                  "triggers": ["在药品名称输入框输入文字"],
+                  "destinations": ["选中药品后自动填充行数据"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "历史复诊抽屉（侧边滑入）",
+                  "visualDescription": "右侧380px宽的历史抽屉从右侧滑入覆盖工作站。抽屉Header深蓝渐变背景，标题'历史复诊——赵丽'，右侧×关闭按钮。抽屉Body含3张历史就诊卡片（2026-06-10风热犯肺证、2026-05-22外感风寒、2026-04-15咳嗽变异性哮喘），每张含日期、诊断标签、药品列表、'复制此方'按钮。背景半透明遮罩覆盖工作站。",
+                  "keyComponents": ["历史抽屉(侧滑面板)", "遮罩层", "就诊历史卡片x3", "诊断标签", "药品列表", "复制此方按钮", "关闭按钮"],
+                  "interactionFlow": "点击患者信息栏'历史'按钮→遮罩+抽屉从右侧滑入→浏览历史处方→点击'复制此方'导入→关闭抽屉",
+                  "priority": "P1",
+                  "triggers": ["点击患者信息栏的'历史'按钮"],
+                  "destinations": ["关闭抽屉（点击×或遮罩）", "复制处方到当前表格"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "就诊历史弹窗",
+                  "visualDescription": "居中弹窗显示'就诊历史——赵丽'，内容为3条历史记录（日期+诊断+处方），底部含'开始接诊'和'关闭'按钮。",
+                  "keyComponents": ["弹窗", "历史记录列表", "开始接诊按钮"],
+                  "interactionFlow": "点击历史→弹窗打开→查看记录→关闭或开始接诊",
+                  "priority": "P2",
+                  "triggers": ["点击患者信息栏历史按钮（弹窗模式）"],
+                  "destinations": ["弹窗关闭"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "physiotherapy-modal",
+          "stepName": "申请理疗",
+          "description": "医生为患者申请针灸或艾灸理疗项目",
+          "screens": [
+            {
+              "screenName": "physiotherapy-application",
+              "uiStates": [
+                {
+                  "stateName": "针灸Tab（已选项目）",
+                  "visualDescription": "居中弹窗标题'理疗申请'，说明文字'请选择理疗类别及具体项目'。左侧竖排分类按钮：'针灸'（激活态绿色边框+浅蓝背景）和'艾灸'。右侧项目列表：'普通毫针刺'（选中✓）、'耳穴压豆'（选中✓）、'电针'（未选）、'皮肤针'（未选）。每个项目含勾选框和名称。底部取消/确认申请按钮。",
+                  "keyComponents": ["理疗类别按钮(针灸/艾灸)", "具体项目列表", "勾选框(checked/unchecked)", "确认申请按钮"],
+                  "interactionFlow": "选择理疗类别→多选具体项目→点击确认申请→提交理疗请求",
+                  "priority": "P1",
+                  "triggers": ["点击工作站中理疗相关按钮"],
+                  "destinations": ["弹窗关闭（确认后）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "艾灸Tab（不同内容）",
+                  "visualDescription": "左侧分类'艾灸'为激活态，'针灸'为默认态。右侧项目列表切换为：'艾条悬灸'（选中✓）、'温针灸'（未选）、'艾盒灸'（未选）。",
+                  "keyComponents": ["切换激活的艾灸Tab", "艾灸项目列表"],
+                  "interactionFlow": "点击艾灸Tab→项目列表切换→选择项目→确认申请",
+                  "priority": "P1",
+                  "triggers": ["点击'艾灸'分类按钮"],
+                  "destinations": ["弹窗关闭"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "followup-booking",
+          "stepName": "预约复诊",
+          "description": "医生为患者预约复诊日期",
+          "screens": [
+            {
+              "screenName": "followup-modal",
+              "uiStates": [
+                {
+                  "stateName": "日期已选",
+                  "visualDescription": "居中弹窗标题'复诊预约'，说明'请选择复诊日期'。3个日期选择卡片（圆形选择器+标题+具体日期）：明日2026年6月30日（选中态绿色边框+浅蓝背景✓）、后日2026年7月1日（未选）、第三日2026年7月2日（未选）。底部取消/确认预约按钮。",
+                  "keyComponents": ["日期选择卡片x3", "圆形选择器", "确认预约按钮"],
+                  "interactionFlow": "打开弹窗→点击选择复诊日期→卡片高亮→点击确认预约→提交",
+                  "priority": "P2",
+                  "triggers": ["点击工作站底部'复诊'按钮"],
+                  "destinations": ["弹窗关闭（确认后）"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "submit-prescription",
+          "stepName": "提交处方",
+          "description": "医生最终提交处方完成本次接诊",
+          "screens": [
+            {
+              "screenName": "prescription-complete",
+              "uiStates": [
+                {
+                  "stateName": "提交成功页",
+                  "visualDescription": "500x720框架，顶栏显示'完成'标题和'处方已提交'副标题。内容区：绿色圆形对勾动画图标（popIn缩放动画），大字'处方已提交'，处方号'#R20240629-001'，患者信息'赵丽·共2项·合计¥56.00'。蓝色提示卡片'处方已发送至药房，待患者缴费后配药'。处方明细卡片含表格（序号/药品名称/规格/数量/单价/金额），底部合计行¥56.00橙色加粗。两个按钮：'接诊下一位'（蓝色）和'返回列表'（边框）。",
+                  "keyComponents": ["完成Header", "对勾动画图标", "处方号", "患者与金额信息", "提示卡片（已发送至药房）", "处方明细表格", "合计金额", "接诊下一位按钮", "返回列表按钮"],
+                  "interactionFlow": "点击提交并打印→接口提交→显示成功页→点击接诊下一位→返回工作站接诊下一患者",
+                  "priority": "P0",
+                  "triggers": ["点击'提交并打印'按钮", "接口提交成功"],
+                  "destinations": ["接诊下一位（返回工作站）", "返回列表（返回首页）"],
+                  "crossSystemDependency": {
+                    "fromRole": "医生",
+                    "toRole": "药剂师",
+                    "dataFlow": "处方提交后：药房端'待发药队列'新增该处方记录；库存系统标记预约扣减；管理端'今日就诊量'统计+1"
+                  }
+                },
+                {
+                  "stateName": "Toast提示合集",
+                  "visualDescription": "4种Toast并排展示在500x400框架中：绿色'诊断已保存，推荐方案已加载'（成功）、橙色'请先完成当前就诊'（警告）、红色'请先检索并选择疾病病名'（错误）、深灰'已导入4种可用药品'（信息）。",
+                  "keyComponents": ["成功Toast(绿色)", "警告Toast(橙色)", "错误Toast(红色)", "信息Toast(深灰)"],
+                  "interactionFlow": "各操作触发对应Toast→显示2-3秒→自动消失",
+                  "priority": "P1",
+                  "triggers": ["保存诊断成功/失败", "导入药品", "操作前置条件不满足"],
+                  "destinations": ["Toast自动消失"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journey-pharmacist-dispense",
+      "name": "药剂师配发药与库存管理",
+      "description": "药剂师登录药房端，查看待发药队列，核查处方明细，确认发药，并管理库存看板、入库、预警和分区设置",
+      "personaId": "pharmacist",
+      "steps": [
+        {
+          "stepId": "pharmacist-login",
+          "stepName": "登录系统",
+          "description": "药师使用工号和密码登录药房发药端",
+          "screens": [
+            {
+              "screenName": "pharmacy-login",
+              "uiStates": [
+                {
+                  "stateName": "默认（表单已填）",
+                  "visualDescription": "1280x900桌面框架，顶部3px渐变装饰线。TopBar显示'极简中医义诊·药房发药端'、在线状态（绿点）、'1号窗口|药师:李四'、退出链接。居中登录卡片内含工号输入框（已填P001）、密码输入框、蓝色登录按钮。底部提示'李药师·1号窗口'。",
+                  "keyComponents": ["TopBar(品牌/在线状态/窗口信息)", "Login卡片", "工号输入框", "密码输入框", "登录按钮", "底部署名"],
+                  "interactionFlow": "输入工号→输入密码→点击登录→接口校验",
+                  "priority": "P0",
+                  "triggers": ["页面加载"],
+                  "destinations": ["配发药页面（登录成功）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "Toast请输入工号",
+                  "visualDescription": "与默认态相同但表单为空，橙色Toast'请输入工号'浮动显示。",
+                  "keyComponents": ["橙色Toast", "空表单"],
+                  "interactionFlow": "直接点击登录→前端校验失败→Toast提示",
+                  "priority": "P0",
+                  "triggers": ["工号为空时提交"],
+                  "destinations": ["Toast消失后重新填写"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "Toast密码错误",
+                  "visualDescription": "工号已填P001，密码输入错误。红色Toast'密码错误，请重试'浮动显示。",
+                  "keyComponents": ["已填表单", "红色错误Toast"],
+                  "interactionFlow": "输入错误密码→接口返回错误→Toast提示",
+                  "priority": "P0",
+                  "triggers": ["接口返回密码错误"],
+                  "destinations": ["Toast消失后重新输入密码"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "加载中",
+                  "visualDescription": "登录按钮变为禁用态，文字变为'验证中...'并显示旋转Loading Spinner。表单已填但不可操作。",
+                  "keyComponents": ["禁用按钮", "Loading Spinner", "验证中...文字"],
+                  "interactionFlow": "点击登录→按钮加载态→等待接口响应",
+                  "priority": "P0",
+                  "triggers": ["点击登录按钮"],
+                  "destinations": ["配发药页面（成功）", "错误Toast（失败）"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "view-dispense-queue",
+          "stepName": "查看待发药队列",
+          "description": "药师登录后查看待发药统计和队列概况",
+          "screens": [
+            {
+              "screenName": "dispense-dashboard",
+              "uiStates": [
+                {
+                  "stateName": "初始状态（未选择患者）",
+                  "visualDescription": "左侧竖导航含'配发药'(激活)和'库存'。主区域：3个统计卡片（待发药3/今日完成15/库存预警1）。工作流提示栏（蓝底绿点+提示文字'选择患者开始发药'）。下方双栏布局：左侧280px队列面板含3个待发药患者（李四/王五/赵六，各带待发药标签），底部总计'3人待发'。右侧详情面板为空状态占位（提示'请在左侧选择患者，查看发药单详情'）。",
+                  "keyComponents": ["竖导航(配发药/库存)", "统计卡片x3", "工作流提示栏", "队列面板(列表+总计)", "空状态占位"],
+                  "interactionFlow": "浏览队列→查看统计→点击患者→右侧显示处方详情",
+                  "priority": "P0",
+                  "triggers": ["登录成功后自动跳转"],
+                  "destinations": ["患者处方详情（点击队列项）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "已选择患者李四（库存预警）",
+                  "visualDescription": "队列中'001李四'高亮选中（蓝色左边框+浅蓝背景）。右侧详情面板显示：处方明细卡片（患者李四+已缴费标签、门诊号/科室/诊断/开方时间信息网格、处方号、2种药品明细：感冒灵颗粒x2盒库存35充足+板蓝根颗粒x1袋库存5预警红色）。操作栏含绿色'确认发药'按钮。状态栏显示'待发药'蓝点。底部黄色提示'点击上方按钮一键完成发药流程'。",
+                  "keyComponents": ["选中队列项", "处方明细卡片", "患者信息网格", "药品明细行(药品名+数量+库存状态)", "库存预警标识(红色)", "确认发药按钮(绿色)", "状态指示条", "操作提示"],
+                  "interactionFlow": "点击队列患者→加载处方明细→查看药品库存状态→注意库存预警→点击确认发药",
+                  "priority": "P0",
+                  "triggers": ["点击队列中的患者"],
+                  "destinations": ["发药完成状态", "Toast发药成功"],
+                  "crossSystemDependency": {
+                    "fromRole": "医生",
+                    "toRole": "药剂师",
+                    "dataFlow": "医生提交处方后，该处方出现在药房待发药队列中"
+                  }
+                },
+                {
+                  "stateName": "已选择患者王五（库存充足）",
+                  "visualDescription": "与李四类似，但库存状态不同。王五处方仅1种药品：六味地黄丸x3瓶，库存25瓶充足（绿色库存标签）。无预警提示。",
+                  "keyComponents": ["处方明细", "库存充足标签(绿色)", "确认发药按钮"],
+                  "interactionFlow": "切换选择患者→查看处方→确认库存→发药",
+                  "priority": "P0",
+                  "triggers": ["点击队列中王五"],
+                  "destinations": ["发药完成"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "发药完成状态（已发药可退款）",
+                  "visualDescription": "队列中'001李四'标签变为'已发药'绿色标签。工作流提示变为绿色'已发药'。状态栏变为绿色背景'已发药(status:1)'。确认发药按钮禁用。底部提示变为'该处方已完成发药，可申请退款'（红色下划线链接）。",
+                  "keyComponents": ["已发药标签(绿色)", "绿色状态栏", "禁用发药按钮", "退款链接"],
+                  "interactionFlow": "点击确认发药→接口成功→状态变为已发药→可点击退款链接",
+                  "priority": "P0",
+                  "triggers": ["点击确认发药", "接口返回发药成功"],
+                  "destinations": ["退款弹窗"],
+                  "crossSystemDependency": {
+                    "fromRole": "药剂师",
+                    "toRole": null,
+                    "dataFlow": "确认发药后：库存自动扣减对应药品数量；管理端'今日发药量'统计+1"
+                  }
+                },
+                {
+                  "stateName": "全部发药完成（空队列）",
+                  "visualDescription": "待发药统计变为0，今日完成变为18。队列面板显示空状态：'队列已清空，暂无待发药处方'。右侧详情面板显示'全部发药完成！今日已无待发药处方'。",
+                  "keyComponents": ["零值统计", "空状态(队列面板)", "空状态(详情面板)"],
+                  "interactionFlow": "全部发药完成→队列清空→显示完成状态",
+                  "priority": "P2",
+                  "triggers": ["所有待发药处方均已发药"],
+                  "destinations": ["等待新处方进入队列"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "骨架屏加载",
+                  "visualDescription": "所有数据区域替换为灰色骨架卡片，左侧3个骨架队列项，右侧2个骨架详情块。Shimmer闪烁动画。",
+                  "keyComponents": ["骨架卡片", "Shimmer动画"],
+                  "interactionFlow": "页面加载中→显示骨架屏→数据返回→替换真实内容",
+                  "priority": "P1",
+                  "triggers": ["页面初始化"],
+                  "destinations": ["真实数据渲染"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "Toast发药成功",
+                  "visualDescription": "待发药数减为2，队列中王五变为当前选中，绿色Toast'发药成功！'浮动显示。",
+                  "keyComponents": ["绿色Toast", "更新后的队列"],
+                  "interactionFlow": "确认发药→接口成功→Toast提示→队列自动刷新",
+                  "priority": "P0",
+                  "triggers": ["确认发药接口返回成功"],
+                  "destinations": ["Toast消失→队列更新"],
+                  "crossSystemDependency": {
+                    "fromRole": "药剂师",
+                    "toRole": null,
+                    "dataFlow": "发药成功触发库存扣减，管理端操作日志记录"
+                  }
+                },
+                {
+                  "stateName": "Toast请先选择患者",
+                  "visualDescription": "队列和详情均为初始状态（未选择任何患者），橙色Toast'请先在左侧选择患者'浮动显示。",
+                  "keyComponents": ["橙色Toast", "初始状态页面"],
+                  "interactionFlow": "未选患者直接点发药→Toast提示",
+                  "priority": "P2",
+                  "triggers": ["未选择患者时尝试发药操作"],
+                  "destinations": ["Toast消失后选择患者"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "process-refund",
+          "stepName": "处理退款",
+          "description": "药师对已发药处方执行退款操作",
+          "screens": [
+            {
+              "screenName": "refund-modal",
+              "uiStates": [
+                {
+                  "stateName": "退款确认弹窗",
+                  "visualDescription": "半透明遮罩叠加配发药页面。居中弹窗标题'确认退款'，说明文字'退款后库存将自动加回，确定要对以下处方退款吗？'，高亮卡片显示患者信息'李四·感冒灵颗粒+板蓝根颗粒'和处方号'#R20240115-002'。底部取消/确认退款（红色按钮）按钮。",
+                  "keyComponents": ["遮罩层", "确认退款弹窗", "患者与药品信息", "处方号", "取消按钮", "确认退款按钮(红色)"],
+                  "interactionFlow": "点击退款链接→弹窗打开→确认退款→库存加回",
+                  "priority": "P1",
+                  "triggers": ["点击已发药状态下的'可申请退款'链接"],
+                  "destinations": ["弹窗关闭→队列状态恢复"],
+                  "crossSystemDependency": {
+                    "fromRole": "药剂师",
+                    "toRole": null,
+                    "dataFlow": "退款后库存自动加回对应药品数量"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "manage-inventory",
+          "stepName": "管理库存",
+          "description": "药师管理药房库存：查看库存看板、流水记录、搜索筛选、入库操作、预警设置、药物分区",
+          "screens": [
+            {
+              "screenName": "inventory-dashboard",
+              "uiStates": [
+                {
+                  "stateName": "库存看板（默认）",
+                  "visualDescription": "竖导航'库存'激活。页面Header'库存中心'含返回箭头和管理员标签。Tab切换：'库存看板'(激活)/'库存流水'。库存概览栏（总276种/低库存2种/今日入库3笔）。搜索栏（药品名称+货架位置筛选+搜索按钮）。操作按钮（入库/预警设置/药物分区）。药品列表含预警行（红色背景）和正常行，每行显示药品名+规格+标签+货架位置+库存数/预警值+快速补货按钮。底部分页器（第1/2页，共12种药品）。",
+                  "keyComponents": ["库存Header", "Tab切换(看板/流水)", "库存概览统计栏", "搜索+筛选栏", "操作按钮组(入库/预警/分区)", "药品列表(预警行红色标注)", "快速补货按钮", "分页器"],
+                  "interactionFlow": "浏览库存概览→搜索药品→查看预警药品→点击快速补货→操作入库",
+                  "priority": "P0",
+                  "triggers": ["导航切换至库存Tab"],
+                  "destinations": ["库存流水Tab", "入库弹窗", "预警设置弹窗", "药物分区弹窗"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "库存看板搜索'颗粒'",
+                  "visualDescription": "搜索框已输入'颗粒'字样。列表仅显示4种匹配颗粒药品：板蓝根颗粒（预警）、益母草颗粒（预警）、感冒灵颗粒（正常）、天麻钩藤颗粒（正常）。底部显示'共4种药品'。",
+                  "keyComponents": ["已填充搜索框", "筛选结果列表", "预警/正常行"],
+                  "interactionFlow": "输入搜索关键词→列表实时筛选→显示匹配结果",
+                  "priority": "P1",
+                  "triggers": ["点击搜索按钮", "输入药品名称"],
+                  "destinations": ["清空搜索恢复完整列表"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "空搜索结果",
+                  "visualDescription": "搜索框输入'阿莫西林'，列表区域替换为空状态提示：'未找到匹配药品，请调整筛选条件'。",
+                  "keyComponents": ["空搜索结果占位", "搜索框"],
+                  "interactionFlow": "搜索不存在的药品→显示空状态→引导调整条件",
+                  "priority": "P2",
+                  "triggers": ["搜索无匹配药品"],
+                  "destinations": ["清空搜索"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "库存流水Tab",
+                  "visualDescription": "'库存流水'Tab激活。搜索条件区增加日期范围选择器（起始日期~结束日期）。下方流水表格含列：时间、药品(规格)、数量（入库绿色+/出库红色-）、操作人、类型标签（入库绿色/出库红色）、关联（入库单号/患者名）。底部分页（共14条记录）。",
+                  "keyComponents": ["日期范围选择器", "流水表格", "类型标签(入库/出库)", "数量正负色", "分页器"],
+                  "interactionFlow": "切换流水Tab→设置日期范围→搜索→查看出入库记录",
+                  "priority": "P1",
+                  "triggers": ["点击'库存流水'Tab"],
+                  "destinations": ["库存看板Tab"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "stock-in-modal",
+              "uiStates": [
+                {
+                  "stateName": "入库弹窗-默认空",
+                  "visualDescription": "半透明遮罩叠加库存看板。弹窗标题'入库操作'。表单字段：存放位置（货架下拉+层下拉）、药品名称（输入框+自动带出规格提示）、入库数量（数字输入框+单位下拉）。底部高亮栏显示'当前库存:-- 入库后:--'。取消/确认入库按钮。",
+                  "keyComponents": ["入库弹窗", "货架选择", "药品搜索输入", "数量输入", "库存预览", "确认入库按钮(绿色)"],
+                  "interactionFlow": "点击入库按钮→弹窗打开→搜索药品→选择货架→输入数量→确认入库",
+                  "priority": "P1",
+                  "triggers": ["点击'入库'操作按钮"],
+                  "destinations": ["弹窗关闭", "Toast入库成功"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "入库弹窗-已选药品",
+                  "visualDescription": "货架已选'货架B第1层'，药品已选'板蓝根颗粒(5gx10袋)'，数量50袋。高亮栏显示'当前库存:12袋 入库后:62袋'（绿色数字）。确认入库按钮可点击。",
+                  "keyComponents": ["已选货架层", "已选药品(带规格)", "当前/入库后库存对比", "激活确认按钮"],
+                  "interactionFlow": "选货架→搜药品→填数量→查看库存预览→确认入库",
+                  "priority": "P1",
+                  "triggers": ["在入库弹窗中选择药品和填写数量"],
+                  "destinations": ["Toast入库成功→列表刷新"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "alert-settings-modal",
+              "uiStates": [
+                {
+                  "stateName": "预警设置弹窗",
+                  "visualDescription": "宽560px弹窗标题'预警设置'。全局调整行：预警阈值输入框（默认20）+'应用至全部'按钮。分隔线。单个调整区含表格（药品名称/当前库存/预警值/移除按钮），5种药品各一行可单独调整预警值。分隔线。添加新药品区：药品名输入框+预警值输入框+'添加到列表'按钮，带自动匹配提示。底部关闭/保存调整按钮。",
+                  "keyComponents": ["全局阈值调整", "单个调整表格x5行", "预警值输入框", "移除按钮", "添加药品输入框", "自动匹配提示", "保存调整按钮"],
+                  "interactionFlow": "调整全局阈值→或单独调整各药品→添加新药品→保存调整→Toast提示",
+                  "priority": "P1",
+                  "triggers": ["点击'预警设置'按钮"],
+                  "destinations": ["Toast预警设置已保存"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "zone-settings-modal",
+              "uiStates": [
+                {
+                  "stateName": "药物分区设置弹窗",
+                  "visualDescription": "440px弹窗标题'药物分区设置'。表单：货架总数（数字输入框，默认5）、每层货架数（数字输入框，默认4）。分区预览区显示'当前分区预览:A1~A4,B1~B4,C1~C4,D1~D4,E1~E4'。底部关闭/保存分区按钮。",
+                  "keyComponents": ["货架总数输入", "每层货架数输入", "分区预览(字母数字组合)", "保存分区按钮"],
+                  "interactionFlow": "修改货架数/层数→实时预览分区代码→保存分区",
+                  "priority": "P2",
+                  "triggers": ["点击'药物分区'按钮"],
+                  "destinations": ["弹窗关闭→设置生效"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "inventory-toasts",
+              "uiStates": [
+                {
+                  "stateName": "Toast入库成功",
+                  "visualDescription": "库存看板页面，板蓝根颗粒库存更新为62（绿色），绿色Toast'入库成功！板蓝根颗粒+50袋 -> B-1'浮动显示。",
+                  "keyComponents": ["绿色Toast", "更新后库存数(绿色)"],
+                  "interactionFlow": "确认入库→接口成功→Toast提示→列表库存数刷新",
+                  "priority": "P1",
+                  "triggers": ["入库接口返回成功"],
+                  "destinations": ["Toast消失"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "Toast预警设置已保存",
+                  "visualDescription": "库存看板页面，药品预警值已更新（板蓝根颗粒12/预警:15，感冒灵颗粒35/预警:15），绿色Toast'预警设置已保存'浮动显示。",
+                  "keyComponents": ["绿色Toast", "更新后预警值"],
+                  "interactionFlow": "保存预警设置→Toast提示→列表预警值刷新",
+                  "priority": "P1",
+                  "triggers": ["预警设置保存成功"],
+                  "destinations": ["Toast消失"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journey-admin-management",
+      "name": "管理员运营与系统配置",
+      "description": "系统管理员登录后台管理端，查看运营仪表板，管理患者档案、科室、人员、诊断模板，查看操作日志和配置系统参数",
+      "personaId": "admin",
+      "steps": [
+        {
+          "stepId": "admin-login",
+          "stepName": "登录系统",
+          "description": "管理员使用账号密码登录后台管理端",
+          "screens": [
+            {
+              "screenName": "admin-login-page",
+              "uiStates": [
+                {
+                  "stateName": "默认",
+                  "visualDescription": "1280x832浅灰背景桌面框架，背景带24px网格点阵。居中登录框420px宽。Logo圆形图标白色'仁'字，标题'仁安中医·后台管理'，副标题'请输入账号密码登录'。卡片内含账号输入框（已填A001）、密码输入框、验证码输入框+Canvas画布。蓝灰色渐变登录按钮。底部提示'仁安中医诊所·后台管理系统v3.0'。",
+                  "keyComponents": ["Logo(仁)", "标题/副标题", "账号输入框", "密码输入框", "验证码输入框+画布", "登录按钮", "版本信息"],
+                  "interactionFlow": "输入账号→输入密码→输入验证码→点击登录→接口校验→跳转仪表板",
+                  "priority": "P0",
+                  "triggers": ["页面加载"],
+                  "destinations": ["运营仪表板（登录成功）"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "验证码错误",
+                  "visualDescription": "验证码输入框输入'WRONG'，登录按钮仍可点击。页面顶部浮动Toast'验证码错误'。其他表单字段保持不变。",
+                  "keyComponents": ["错误输入", "Toast提示"],
+                  "interactionFlow": "验证码错误→Toast提示→刷新验证码重试",
+                  "priority": "P0",
+                  "triggers": ["验证码校验失败"],
+                  "destinations": ["用户刷新验证码"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "加载中",
+                  "visualDescription": "登录按钮文字变为'登录中...'，按钮禁用。其他表单已填但不可操作。",
+                  "keyComponents": ["禁用按钮", "加载中文字"],
+                  "interactionFlow": "点击登录→按钮加载态→等待响应",
+                  "priority": "P0",
+                  "triggers": ["点击登录按钮"],
+                  "destinations": ["运营仪表板", "错误提示"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "admin-dashboard",
+          "stepName": "查看运营仪表板",
+          "description": "管理员查看全院实时运营数据概览",
+          "screens": [
+            {
+              "screenName": "operations-dashboard",
+              "uiStates": [
+                {
+                  "stateName": "运营仪表板",
+                  "visualDescription": "左侧220px深蓝主题侧边栏（运营仪表板激活），底部显示管理员头像+名称。主内容区标题'运营仪表板·全院实时运营概览'。4个统计卡片（今日挂号量127/今日就诊量93/今日发药量68绿色/待处理预警5橙色）。下方2x2网格：实时动态（挂号/发药/诊断/预警事件流x4）和近7天挂号趋势（柱状图x7条）。科室接诊量排名（中医内科42/针灸推拿科28/骨伤科21）。药品消耗排名（银翘解毒片186盒/板蓝根颗粒142盒/六味地黄丸115瓶）。预警汇总卡片（库存告急2项/处方待审核3项/异常流程6项）。",
+                  "keyComponents": ["侧边栏(多级菜单)", "管理员头像", "统计卡片x4", "实时动态流", "趋势柱状图", "科室排名", "药品消耗排名", "预警汇总卡片"],
+                  "interactionFlow": "查看全局数据→关注预警项→点击侧边栏导航至各管理模块",
+                  "priority": "P0",
+                  "triggers": ["登录成功后自动跳转"],
+                  "destinations": ["患者管理", "科室管理", "人员管理", "诊断模板", "操作日志", "系统设置（点击侧边栏）"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "manage-patients",
+          "stepName": "管理患者档案",
+          "description": "管理员维护患者基本信息档案，支持搜索、筛选、查看详情和档案合并",
+          "screens": [
+            {
+              "screenName": "patient-list",
+              "uiStates": [
+                {
+                  "stateName": "默认列表",
+                  "visualDescription": "侧边栏'患者管理'激活。页面标题'患者管理·患者档案维护与查询'。操作栏：搜索框（姓名/身份证号/档案号）、类型筛选下拉框（全部/初诊/复诊）、档案合并按钮。表格列：档案号、姓名、性别、年龄、身份证号（脱敏）、就诊次数、过敏史（红色标注青霉素/头孢过敏）、操作（查看链接）。底部'共7条记录'。",
+                  "keyComponents": ["搜索框", "类型筛选", "档案合并按钮", "患者数据表格", "过敏史高亮", "查看链接", "记录计数"],
+                  "interactionFlow": "浏览列表→搜索筛选→点击查看→详情弹窗→返回列表",
+                  "priority": "P0",
+                  "triggers": ["侧边栏点击'患者管理'"],
+                  "destinations": ["患者详情弹窗", "档案合并弹窗"],
+                  "crossSystemDependency": null
+                },
+                {
+                  "stateName": "筛选初诊+详情弹窗",
+                  "visualDescription": "筛选下拉框选中'初诊'，列表筛选为特定患者。同时叠加患者详情弹窗（modal-wide 780px）：标题'患者详情-吴秀英(P20240010)'。弹窗内2列信息网格（档案号/姓名/性别/年龄/身份证号/过敏史）。闭环状态卡片（绿色已完成+上次就诊信息）。就诊历史列表（2次就诊记录：日期+诊断+医生+药品）。底部关闭/保存编辑按钮。",
+                  "keyComponents": ["筛选下拉框(初诊)", "详情弹窗", "患者信息网格", "闭环状态卡片", "就诊历史列表", "关闭/保存按钮"],
+                  "interactionFlow": "选择筛选条件→点击查看→弹窗展示详情→查看就诊历史→关闭或保存编辑",
+                  "priority": "P1",
+                  "triggers": ["选择筛选类型"],"destinations":["弹窗关闭"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "patient-merge-modal",
+              "uiStates": [
+                {
+                  "stateName": "档案合并弹窗",
+                  "visualDescription": "弹窗标题'档案合并'。黄色提示卡片'检测到可能重复的患者档案，请选择主档案后合并'。2行配置项：赵丽P20240001（蓝色'主档案'标签，3次就诊）和赵丽P20240125（橙色'疑似重复'标签，1次就诊）。说明文字'合并后就诊记录将归入主档案，旧档案标记为已合并'。底部取消/确认合并按钮。",
+                  "keyComponents": ["合并警告提示", "主档案+疑似重复项", "标签(主档案/疑似重复)", "合并说明", "确认合并按钮"],
+                  "interactionFlow": "检测到重复→弹窗提示→选择主档案→确认合并→记录归并",
+                  "priority": "P1",
+                  "triggers": ["点击'档案合并'按钮"],
+                  "destinations": ["弹窗关闭→列表刷新"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "manage-departments",
+          "stepName": "管理科室",
+          "description": "管理员维护诊所科室及其诊室配置",
+          "screens": [
+            {
+              "screenName": "department-list",
+              "uiStates": [
+                {
+                  "stateName": "列表+新增弹窗",
+                  "visualDescription": "侧边栏'科室管理'激活。标题'科室管理·诊所科室维护与配置'。操作栏：搜索框+'新增科室'按钮。列表5行配置项（中医内科101-105/针灸推拿科201-203/骨伤科301-302/中医妇科401-402/中医儿科501），每行含科室名+诊室描述+编辑/删除链接。叠加新增弹窗：标题'新增科室'，科室名称输入框+诊室输入框（逗号分隔），取消/保存按钮。",
+                  "keyComponents": ["搜索框", "新增科室按钮", "科室配置列表", "诊室范围描述", "编辑/删除链接", "新增弹窗(科室名+诊室输入)"],
+                  "interactionFlow": "浏览科室→点击新增→弹窗填写→保存→列表刷新 →点击编辑→修改信息→点击删除→确认弹窗",
+                  "priority": "P0",
+                  "triggers": ["侧边栏点击'科室管理'"],
+                  "destinations": ["删除确认弹窗"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "department-delete-modal",
+              "uiStates": [
+                {
+                  "stateName": "删除确认弹窗",
+                  "visualDescription": "400px小弹窗居中：橙色圆形感叹号图标，标题'删除科室'，描述文字'确定要删除科室「中医儿科」吗？删除后不可恢复。'底部取消/确认（红色）按钮各占一半宽度。",
+                  "keyComponents": ["警告图标", "删除确认文字", "科室名高亮", "取消按钮", "确认删除按钮(红色)"],
+                  "interactionFlow": "点击删除链接→确认弹窗→点击确认→执行删除→列表刷新",
+                  "priority": "P1",
+                  "triggers": ["点击科室行的'删除'链接"],
+                  "destinations": ["弹窗关闭→列表刷新"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "manage-personnel",
+          "stepName": "管理人员（医生/药师/操作员）",
+          "description": "管理员维护医生、药师、操作员的人员信息，支持新增、编辑、禁用、启用和删除",
+          "screens": [
+            {
+              "screenName": "doctor-list",
+              "uiStates": [
+                {
+                  "stateName": "列表+新增弹窗",
+                  "visualDescription": "侧边栏'人员管理'>'医生管理'激活。标题'医生管理·医生信息与科室关联'。搜索框+'新增医生'按钮。表格列：工号、姓名、科室、诊室、手机号、状态（在岗绿色/休息橙色/已禁用红色）、操作（编辑/禁用/删除）。叠加新增弹窗：姓名、工号、密码、科室下拉+诊室下拉（2列布局）、手机号。取消/保存按钮。",
+                  "keyComponents": ["医生表格", "状态标签(绿/橙/红)", "操作链接x3", "新增弹窗(姓名+工号+密码+科室+诊室+手机)"],
+                  "interactionFlow": "浏览医生列表→点击新增→弹窗填写→保存→列表刷新→编辑/禁用/删除操作",
+                  "priority": "P0",
+                  "triggers": ["侧边栏展开人员管理>点击医生管理"],
+                  "destinations": ["删除确认弹窗"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "pharmacist-list",
+              "uiStates": [
+                {
+                  "stateName": "列表+新增弹窗",
+                  "visualDescription": "侧边栏'人员管理'>'药师管理'激活。标题'药师管理·药房人员与窗口关联'。搜索+'新增药师'按钮。表格列：工号、姓名、窗口、手机号、状态、操作。新增弹窗含姓名+工号+密码+窗口下拉+手机号（无科室诊室选择）。",
+                  "keyComponents": ["药师表格", "窗口信息", "新增弹窗(窗口下拉替代科室)"],
+                  "interactionFlow": "浏览药师→新增（选窗口替代科室）→保存",
+                  "priority": "P0",
+                  "triggers": ["侧边栏点击药师管理"],
+                  "destinations": ["删除确认弹窗"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "operator-list",
+              "uiStates": [
+                {
+                  "stateName": "列表+新增弹窗（无科室诊室）",
+                  "visualDescription": "侧边栏'人员管理'>'操作员管理'激活。标题'分诊操作员管理·分诊台人员管理'。搜索+'新增操作员'按钮。表格列：工号、姓名、手机号、状态、操作。新增弹窗仅含姓名+工号+密码+手机号（无科室诊室字段），体现操作员无需科室关联。",
+                  "keyComponents": ["操作员表格(无科室列)", "新增弹窗(仅4字段)"],
+                  "interactionFlow": "浏览操作员→新增（无科室关联）→保存",
+                  "priority": "P0",
+                  "triggers": ["侧边栏点击操作员管理"],
+                  "destinations": ["删除确认弹窗"],
+                  "crossSystemDependency": null
+                }
+              ]
+            },
+            {
+              "screenName": "personnel-delete-modal",
+              "uiStates": [
+                {
+                  "stateName": "通用删除确认弹窗",
+                  "visualDescription": "400px弹窗：橙色感叹号图标，标题'删除用户'，描述'确定要删除「王建国」吗？删除后不可恢复。'取消/确认（红色）按钮。背景为医生管理列表。",
+                  "keyComponents": ["警告图标", "用户名高亮", "不可恢复提示", "确认删除按钮(红色)"],
+                  "interactionFlow": "点击删除链接→确认弹窗→确认→列表刷新",
+                  "priority": "P1",
+                  "triggers": ["点击任一人员的'删除'链接"],
+                  "destinations": ["弹窗关闭→列表刷新"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "manage-templates",
+          "stepName": "管理诊断模板",
+          "description": "管理员维护常用疾病与证候的诊断模板",
+          "screens": [
+            {
+              "screenName": "diagnosis-templates",
+              "uiStates": [
+                {
+                  "stateName": "列表+新增弹窗",
+                  "visualDescription": "侧边栏'诊断模板'激活。标题'诊断模板·常用疾病与证候组合管理'。搜索框+'新增模板'按钮。列表5行配置项（风热感冒：风热犯肺证+银翘解毒片等/风寒感冒：风寒束表证+藿香正气水等/失眠：心脾两虚证/阴虚火旺证+归脾丸等/高血压：肝阳上亢证+天麻钩藤颗粒/腰痛：气滞血瘀证/肾虚证+腰痛宁胶囊）。新增弹窗含疾病名称下拉+证候下拉+推荐成药输入框。",
+                  "keyComponents": ["诊断模板列表", "疾病-证候-成药关联", "新增弹窗(疾病+证候+成药)"],
+                  "interactionFlow": "浏览模板→新增→选择疾病和证候→填写推荐成药→保存",
+                  "priority": "P1",
+                  "triggers": ["侧边栏点击'诊断模板'"],
+                  "destinations": ["弹窗关闭"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "view-audit-logs",
+          "stepName": "查看操作日志",
+          "description": "管理员审计系统关键操作记录",
+          "screens": [
+            {
+              "screenName": "operation-logs",
+              "uiStates": [
+                {
+                  "stateName": "操作日志列表",
+                  "visualDescription": "侧边栏'操作日志'激活。标题'操作日志·系统关键操作审计记录'。操作栏：搜索框+'共1,247条记录'+导出日志按钮。表格列：时间、操作人、角色（管理员紫色/药剂师橙色/医生绿色标签）、IP地址、操作类型、详情。5条示例记录（admin查看全流程跟踪/李药师发药/王建国提交诊断/admin新增医生/admin登录）。底部分页器（显示1-5条，共1,247条），含页码按钮。",
+                  "keyComponents": ["搜索框", "记录计数", "导出按钮", "日志表格(6列)", "角色标签(彩色)", "分页器(页码)"],
+                  "interactionFlow": "浏览日志列表→搜索过滤→翻页查看→导出日志",
+                  "priority": "P1",
+                  "triggers": ["侧边栏点击'操作日志'"],
+                  "destinations": ["页码跳转"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stepId": "system-settings",
+          "stepName": "系统设置",
+          "description": "管理员配置药房窗口、分诊策略和挂号规则",
+          "screens": [
+            {
+              "screenName": "settings-page",
+              "uiStates": [
+                {
+                  "stateName": "系统设置",
+                  "visualDescription": "侧边栏'系统设置'激活。标题'系统设置·门诊规则与号源配置'。3个配置卡片：药房窗口配置（窗口数量下拉1/3/5个）、分诊策略（自动分诊方式：分配排队最少医生/按科室随机分配）、挂号规则配置（5个科室各含每日号源上限数字输入框：中医内科50/针灸推拿科40/骨伤科35/中医妇科30/中医儿科25）。底部'保存规则'按钮。",
+                  "keyComponents": ["药房窗口配置卡片", "分诊策略下拉", "挂号规则列表(科室+号源输入框x5)", "保存规则按钮"],
+                  "interactionFlow": "调整窗口数量→选择分诊策略→设置各科室号源上限→保存规则",
+                  "priority": "P2",
+                  "triggers": ["侧边栏点击'系统设置'"],
+                  "destinations": ["保存成功提示"],
+                  "crossSystemDependency": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
